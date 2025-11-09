@@ -20,7 +20,6 @@ export default function Sponsors() {
   const tiers = [
     {
       name: "Bronze",
-      price: "$500/month",
       features: [
         "Logo in sponsor strip on website",
         "Mention in show intro",
@@ -30,7 +29,6 @@ export default function Sponsors() {
     },
     {
       name: "Silver",
-      price: "$1,000/month",
       features: [
         "All Bronze benefits",
         "Featured sponsor segment (30 sec)",
@@ -41,7 +39,6 @@ export default function Sponsors() {
     },
     {
       name: "Gold",
-      price: "$2,500/month",
       features: [
         "All Silver benefits",
         "Dedicated episode integration",
@@ -53,7 +50,6 @@ export default function Sponsors() {
     },
     {
       name: "Title Sponsor",
-      price: "Custom",
       features: [
         "All Gold benefits",
         "Show naming rights",
@@ -129,9 +125,12 @@ export default function Sponsors() {
         {/* Sponsorship Tiers */}
         <section className="py-12">
           <div className="container mx-auto px-4">
-            <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-8 text-center">
-              Sponsorship Tiers
+            <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-4 text-center">
+              Sponsorship Opportunities
             </h2>
+            <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
+              Contact us to discuss custom packages tailored to your brand's goals and budget.
+            </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
               {tiers.map((tier, i) => (
@@ -150,8 +149,7 @@ export default function Sponsors() {
                     </Badge>
                   )}
 
-                  <h3 className="font-display text-2xl mb-2">{tier.name}</h3>
-                  <p className="text-3xl font-bold text-primary mb-6">{tier.price}</p>
+                  <h3 className="font-display text-2xl mb-6">{tier.name}</h3>
 
                   <ul className="space-y-3 mb-6">
                     {tier.features.map((feature, j) => (
@@ -168,7 +166,7 @@ export default function Sponsors() {
                       className="w-full"
                       data-testid={`button-contact-${tier.name.toLowerCase()}`}
                     >
-                      Get Started
+                      Contact Us
                     </Button>
                   </Link>
                 </Card>
