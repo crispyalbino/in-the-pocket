@@ -368,10 +368,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const video of videos) {
         const existing = await storage.getEpisodeByVideoId(video.videoId);
         if (!existing) {
+          // Generate slug from video ID
+          const slug = `youtube-${video.videoId}`;
+          
           await storage.createEpisode({
+            slug,
             title: video.title,
             description: video.description,
             videoId: video.videoId,
+            videoUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+            platform: "youtube",
             thumbnailUrl: video.thumbnailUrl,
             publishedAt: new Date(video.publishedAt),
             season: 1,
