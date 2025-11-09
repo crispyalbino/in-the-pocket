@@ -12,6 +12,20 @@ import {
   insertForumPostSchema,
 } from "@shared/schema";
 
+// Helper function to generate YouTube thumbnail URL from video ID
+function getYouTubeThumbnail(videoId: string | null, platform: string = "youtube"): string | null {
+  if (!videoId || platform !== "youtube") return null;
+  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+}
+
+// Helper function to enrich video data with fallback thumbnails
+function enrichVideoWithThumbnail<T extends { thumbnail: string | null; videoId: string | null; platform: string }>(video: T): T {
+  return {
+    ...video,
+    thumbnail: video.thumbnail || getYouTubeThumbnail(video.videoId, video.platform),
+  };
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // ===== Episodes API =====
   
@@ -23,7 +37,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         season: season ? parseInt(season as string) : undefined,
         limit: limit ? parseInt(limit as string) : undefined,
       });
-      res.json(episodes);
+      // Enrich episodes with fallback thumbnails
+      const enrichedEpisodes = episodes.map(enrichVideoWithThumbnail);
+      res.json(enrichedEpisodes);
     } catch (error) {
       console.error("Error fetching episodes:", error);
       res.status(500).json({ error: "Failed to fetch episodes" });
@@ -41,7 +57,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const hosts = await storage.getEpisodeHosts(episode.id);
       const guests = await storage.getEpisodeGuests(episode.id);
       
-      res.json({ ...episode, hosts, guests });
+      // Enrich with fallback thumbnail
+      const enrichedEpisode = enrichVideoWithThumbnail(episode);
+      res.json({ ...enrichedEpisode, hosts, guests });
     } catch (error) {
       console.error("Error fetching episode:", error);
       res.status(500).json({ error: "Failed to fetch episode" });
@@ -68,7 +86,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isPinned: pinned === "true" ? true : undefined,
         limit: limit ? parseInt(limit as string) : undefined,
       });
-      res.json(highlights);
+      // Enrich highlights with fallback thumbnails
+      const enrichedHighlights = highlights.map(enrichVideoWithThumbnail);
+      res.json(enrichedHighlights);
     } catch (error) {
       console.error("Error fetching highlights:", error);
       res.status(500).json({ error: "Failed to fetch highlights" });
