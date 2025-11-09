@@ -47,7 +47,7 @@ export default function Contact() {
                 <div>
                   <p className="text-sm text-muted-foreground">Email</p>
                   <p className="font-medium" data-testid="text-email">
-                    booking@inthepocketlive.com
+                    jaime@streamingartistagency.com
                   </p>
                 </div>
               </div>

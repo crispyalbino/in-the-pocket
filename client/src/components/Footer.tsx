@@ -51,7 +51,7 @@ export function Footer() {
                 </Button>
               </a>
               <a
-                href="https://discord.gg/saa"
+                href="https://discord.streamingartistagency.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="link-discord"
