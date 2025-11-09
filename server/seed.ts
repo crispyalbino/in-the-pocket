@@ -64,10 +64,10 @@ async function seed() {
     slug: "darren-cohen",
     name: "Darren Cohen",
     role: "host",
-    bio: "Darren Cohen is a studio drummer, producer, and educator whose work spans live tours, music direction, and session recording. Known for technical precision and mentoring, Darren brings musical depth to In The Pocket, connecting traditional musicianship with cutting-edge performance.",
+    bio: "Darren Cohen is a former radio host (Clear Channel Radio) who started learning drums at 48. Known as \"The Student,\" Darren connects with the average player through education, budget-friendly gear advice, and relatable topics. With advanced talk show and interview experience, he brings a unique perspective to In The Pocket — proving it's never too old to drum.",
     photo: "/assets/hosts/darren-cohen.png",
     instrument: "Drums",
-    endorsements: ["Yamaha Drums", "Meinl Cymbals", "Ahead Sticks"],
+    endorsements: [],
     links: {
       instagram: "https://instagram.com/nevertoooldtodrum",
       tiktok: "https://tiktok.com/@nevertoooldtodrum",
