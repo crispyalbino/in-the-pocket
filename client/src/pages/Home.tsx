@@ -298,7 +298,7 @@ export default function Home() {
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <a
-                  href="https://discord.gg/joinsaa"
+                  href="https://discord.streamingartistagency.com"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -317,7 +317,7 @@ export default function Home() {
                   </Button>
                 </a>
                 <a
-                  href="https://tiktok.com/@saa"
+                  href="https://tiktok.com/@streamingartistagency"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
