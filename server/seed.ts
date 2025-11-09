@@ -30,7 +30,7 @@ async function seed() {
     name: "Dorothea Taylor",
     role: "host",
     bio: "Award-winning drummer and educator with a passion for innovative techniques. Featured instructor on Drumeo, Dorothea brings decades of experience and infectious energy to every show.",
-    photo: "/src/assets/hosts/dorothea-taylor.png",
+    photo: "/assets/hosts/dorothea-taylor.png",
     instrument: "Drums",
     endorsements: ["Pearl Drums", "Zildjian Cymbals", "Vic Firth Sticks"],
     links: {
@@ -47,7 +47,7 @@ async function seed() {
     name: "Jaime Gehly",
     role: "host",
     bio: "Creator of Drummer's Diary and master storyteller. Jaime combines technical expertise with a unique ability to capture the human side of drumming, making every episode memorable.",
-    photo: "/src/assets/hosts/jaime-gehly.png",
+    photo: "/assets/hosts/jaime-gehly.png",
     instrument: "Drums",
     endorsements: ["DW Drums", "Sabian", "Promark"],
     links: {
@@ -64,7 +64,7 @@ async function seed() {
     name: "Darren Cohen",
     role: "host",
     bio: "Never too old to drum! Darren inspires drummers of all ages to pursue their passion and proves that it's never too late to start or continue your drumming journey.",
-    photo: "/src/assets/hosts/darren-cohen.png",
+    photo: "/assets/hosts/darren-cohen.png",
     instrument: "Drums",
     endorsements: ["Yamaha Drums", "Meinl Cymbals", "Ahead Sticks"],
     links: {
