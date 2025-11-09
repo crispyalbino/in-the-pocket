@@ -104,7 +104,7 @@ Preferred communication style: Simple, everyday language.
 ### External Dependencies
 
 **Third-Party Services:**
-- **YouTube Data API v3**: For fetching live stream status, latest episodes, and video metadata
+- **YouTube Data API v3**: Integrated via Replit connector for real-time live stream detection, video metadata, channel info
 - **Discord OAuth**: For user authentication and identity management
 - **Neon Database**: Serverless PostgreSQL hosting with WebSocket support
 - **Email Service** (planned): nodemailer with SMTP for contact form submissions
@@ -120,7 +120,12 @@ Preferred communication style: Simple, everyday language.
 - **Build Tools**: esbuild for server bundling, vite for client bundling
 
 **API Integrations:**
-- YouTube RSS feed fallback when API key is unavailable
+- **YouTube Data API v3** (Active):
+  - Live stream status checking (30-second polling)
+  - Channel video fetching for episode ingestion
+  - Concurrent viewer counts and scheduled broadcast detection
+  - Service module: `server/youtube.ts` with OAuth token management
+  - API endpoints: `/api/live`, `/api/youtube/videos`, `/api/youtube/channel`, `/api/cron/refresh-youtube`
 - Modular feed system designed for future TikTok/Instagram integration
 - Video embed support for YouTube and TikTok live streams
 

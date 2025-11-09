@@ -38,7 +38,9 @@ async function getAccessToken() {
 
 async function getUncachableYouTubeClient() {
   const accessToken = await getAccessToken();
-  return google.youtube({ version: 'v3', auth: accessToken });
+  const auth = new google.auth.OAuth2();
+  auth.setCredentials({ access_token: accessToken });
+  return google.youtube({ version: 'v3', auth: auth });
 }
 
 export interface YouTubeLiveStatus {
