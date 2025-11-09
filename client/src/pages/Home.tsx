@@ -293,7 +293,7 @@ export default function Home() {
                 Join the SAA Creator Community
               </h2>
               <p className="text-lg text-muted-foreground mb-6">
-                The <strong>Streaming Artist Agency (SAA)</strong> is a network of professional live musicians and drummers helping creators turn passion into profession. Get coaching, accountability, and opportunities to grow your live presence.
+                The <strong>Streaming Artist Agency (SAA)</strong> is the leading Official TikTok Creator Network for drummers and musicians. Get coaching, accountability, and opportunities to grow your live presence.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
@@ -312,8 +312,8 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Button variant="outline" data-testid="button-saa-website">
-                    Visit JoinSAA.com
+                  <Button variant="outline" data-testid="button-saa-apply">
+                    Apply to Join SAA
                   </Button>
                 </a>
                 <a
