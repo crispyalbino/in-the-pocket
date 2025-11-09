@@ -1,18 +1,370 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { sql, relations } from "drizzle-orm";
+import { pgTable, text, varchar, timestamp, integer, boolean, json, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Users table for Discord OAuth authentication
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  id: serial("id").primaryKey(),
+  discordId: text("discord_id").unique().notNull(),
+  name: text("name").notNull(),
+  avatar: text("avatar"),
+  role: text("role").notNull().default("USER"), // 'ADMIN', 'MOD', 'USER'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// People (Hosts and Guests)
+export const people = pgTable("people", {
+  id: serial("id").primaryKey(),
+  role: text("role").notNull(), // 'HOST' or 'GUEST'
+  name: text("name").notNull(),
+  slug: text("slug").unique().notNull(),
+  bio: text("bio"),
+  photo: text("photo"),
+  endorsements: json("endorsements").$type<string[]>().default([]),
+  links: json("links").$type<{
+    drumeo?: string;
+    youtube?: string;
+    tiktok?: string;
+    instagram?: string;
+    website?: string;
+    [key: string]: string | undefined;
+  }>().default({}),
+  instrument: text("instrument"), // for guests: drums, bass, guitar, etc.
+  order: integer("order").default(0),
+});
+
+// Episodes
+export const episodes = pgTable("episodes", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").unique().notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  publishedAt: timestamp("published_at").notNull(),
+  videoUrl: text("video_url").notNull(),
+  videoId: text("video_id").unique(), // YouTube ID for de-duplication
+  platform: text("platform").notNull().default("youtube"), // youtube, tiktok, etc.
+  duration: integer("duration"), // in seconds
+  thumbnail: text("thumbnail"),
+  season: integer("season"),
+  episodeNumber: integer("episode_number"),
+  tags: json("tags").$type<string[]>().default([]),
+  isFeatured: boolean("is_featured").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Highlights/Clips
+export const highlights = pgTable("highlights", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  videoUrl: text("video_url").notNull(),
+  videoId: text("video_id").unique(),
+  platform: text("platform").notNull().default("youtube"),
+  publishedAt: timestamp("published_at").notNull(),
+  thumbnail: text("thumbnail"),
+  duration: integer("duration"),
+  isPinned: boolean("is_pinned").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Sponsors
+export const sponsors = pgTable("sponsors", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  logo: text("logo"),
+  url: text("url"),
+  tier: text("tier").notNull().default("bronze"), // bronze, silver, gold, title
+  blurb: text("blurb"),
+  active: boolean("active").default(true),
+  metrics: json("metrics").$type<{
+    views?: number;
+    engagement?: number;
+    reach?: number;
+    [key: string]: number | undefined;
+  }>().default({}),
+  order: integer("order").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Show Events (Schedule)
+export const showEvents = pgTable("show_events", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  startAt: timestamp("start_at").notNull(),
+  endAt: timestamp("end_at"),
+  description: text("description"),
+  status: text("status").notNull().default("SCHEDULED"), // SCHEDULED, CANCELLED, COMPLETED
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Contact Submissions
+export const contactSubmissions = pgTable("contact_submissions", {
+  id: serial("id").primaryKey(),
+  type: text("type").notNull(), // general, booking, sponsorship, press
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  subject: text("subject"),
+  message: text("message").notNull(),
+  meta: json("meta").$type<Record<string, any>>().default({}),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Settings (key-value store for social links, configuration, etc.)
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: json("value").$type<any>().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Forum Categories
+export const forumCategories = pgTable("forum_categories", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").unique().notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  order: integer("order").default(0),
+});
+
+// Forum Threads
+export const forumThreads = pgTable("forum_threads", {
+  id: serial("id").primaryKey(),
+  categoryId: integer("category_id").references(() => forumCategories.id).notNull(),
+  authorId: integer("author_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  isLocked: boolean("is_locked").default(false),
+  isPinned: boolean("is_pinned").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Forum Posts (replies to threads)
+export const forumPosts = pgTable("forum_posts", {
+  id: serial("id").primaryKey(),
+  threadId: integer("thread_id").references(() => forumThreads.id).notNull(),
+  authorId: integer("author_id").references(() => users.id).notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Reactions (for forum posts)
+export const reactions = pgTable("reactions", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").references(() => forumPosts.id).notNull(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  type: text("type").notNull(), // like, helpful, etc.
+});
+
+// Junction tables for many-to-many relationships
+export const episodeHosts = pgTable("episode_hosts", {
+  episodeId: integer("episode_id").references(() => episodes.id).notNull(),
+  personId: integer("person_id").references(() => people.id).notNull(),
+});
+
+export const episodeGuests = pgTable("episode_guests", {
+  episodeId: integer("episode_id").references(() => episodes.id).notNull(),
+  personId: integer("person_id").references(() => people.id).notNull(),
+});
+
+export const eventGuests = pgTable("event_guests", {
+  eventId: integer("event_id").references(() => showEvents.id).notNull(),
+  personId: integer("person_id").references(() => people.id).notNull(),
+});
+
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  threads: many(forumThreads),
+  posts: many(forumPosts),
+  reactions: many(reactions),
+}));
+
+export const peopleRelations = relations(people, ({ many }) => ({
+  hostedEpisodes: many(episodeHosts),
+  guestEpisodes: many(episodeGuests),
+  events: many(eventGuests),
+}));
+
+export const episodesRelations = relations(episodes, ({ many }) => ({
+  hosts: many(episodeHosts),
+  guests: many(episodeGuests),
+}));
+
+export const showEventsRelations = relations(showEvents, ({ many }) => ({
+  guests: many(eventGuests),
+}));
+
+export const forumCategoriesRelations = relations(forumCategories, ({ many }) => ({
+  threads: many(forumThreads),
+}));
+
+export const forumThreadsRelations = relations(forumThreads, ({ one, many }) => ({
+  category: one(forumCategories, {
+    fields: [forumThreads.categoryId],
+    references: [forumCategories.id],
+  }),
+  author: one(users, {
+    fields: [forumThreads.authorId],
+    references: [users.id],
+  }),
+  posts: many(forumPosts),
+}));
+
+export const forumPostsRelations = relations(forumPosts, ({ one, many }) => ({
+  thread: one(forumThreads, {
+    fields: [forumPosts.threadId],
+    references: [forumThreads.id],
+  }),
+  author: one(users, {
+    fields: [forumPosts.authorId],
+    references: [users.id],
+  }),
+  reactions: many(reactions),
+}));
+
+export const reactionsRelations = relations(reactions, ({ one }) => ({
+  post: one(forumPosts, {
+    fields: [reactions.postId],
+    references: [forumPosts.id],
+  }),
+  user: one(users, {
+    fields: [reactions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const episodeHostsRelations = relations(episodeHosts, ({ one }) => ({
+  episode: one(episodes, {
+    fields: [episodeHosts.episodeId],
+    references: [episodes.id],
+  }),
+  person: one(people, {
+    fields: [episodeHosts.personId],
+    references: [people.id],
+  }),
+}));
+
+export const episodeGuestsRelations = relations(episodeGuests, ({ one }) => ({
+  episode: one(episodes, {
+    fields: [episodeGuests.episodeId],
+    references: [episodes.id],
+  }),
+  person: one(people, {
+    fields: [episodeGuests.personId],
+    references: [people.id],
+  }),
+}));
+
+export const eventGuestsRelations = relations(eventGuests, ({ one }) => ({
+  event: one(showEvents, {
+    fields: [eventGuests.eventId],
+    references: [showEvents.id],
+  }),
+  person: one(people, {
+    fields: [eventGuests.personId],
+    references: [people.id],
+  }),
+}));
+
+// Zod schemas for validation
 export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+  discordId: true,
+  name: true,
+  avatar: true,
+  role: true,
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
+export const insertPersonSchema = createInsertSchema(people).omit({
+  id: true,
+  order: true,
+});
+
+export const insertEpisodeSchema = createInsertSchema(episodes).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertHighlightSchema = createInsertSchema(highlights).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSponsorSchema = createInsertSchema(sponsors).omit({
+  id: true,
+  createdAt: true,
+  order: true,
+});
+
+export const insertShowEventSchema = createInsertSchema(showEvents).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertContactSubmissionSchema = createInsertSchema(contactSubmissions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSettingSchema = createInsertSchema(settings).omit({
+  updatedAt: true,
+});
+
+export const insertForumCategorySchema = createInsertSchema(forumCategories).omit({
+  id: true,
+  order: true,
+});
+
+export const insertForumThreadSchema = createInsertSchema(forumThreads).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  isLocked: true,
+  isPinned: true,
+});
+
+export const insertForumPostSchema = createInsertSchema(forumPosts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertReactionSchema = createInsertSchema(reactions).omit({
+  id: true,
+});
+
+// TypeScript types
 export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type Person = typeof people.$inferSelect;
+export type InsertPerson = z.infer<typeof insertPersonSchema>;
+
+export type Episode = typeof episodes.$inferSelect;
+export type InsertEpisode = z.infer<typeof insertEpisodeSchema>;
+
+export type Highlight = typeof highlights.$inferSelect;
+export type InsertHighlight = z.infer<typeof insertHighlightSchema>;
+
+export type Sponsor = typeof sponsors.$inferSelect;
+export type InsertSponsor = z.infer<typeof insertSponsorSchema>;
+
+export type ShowEvent = typeof showEvents.$inferSelect;
+export type InsertShowEvent = z.infer<typeof insertShowEventSchema>;
+
+export type ContactSubmission = typeof contactSubmissions.$inferSelect;
+export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
+
+export type Setting = typeof settings.$inferSelect;
+export type InsertSetting = z.infer<typeof insertSettingSchema>;
+
+export type ForumCategory = typeof forumCategories.$inferSelect;
+export type InsertForumCategory = z.infer<typeof insertForumCategorySchema>;
+
+export type ForumThread = typeof forumThreads.$inferSelect;
+export type InsertForumThread = z.infer<typeof insertForumThreadSchema>;
+
+export type ForumPost = typeof forumPosts.$inferSelect;
+export type InsertForumPost = z.infer<typeof insertForumPostSchema>;
+
+export type Reaction = typeof reactions.$inferSelect;
+export type InsertReaction = z.infer<typeof insertReactionSchema>;

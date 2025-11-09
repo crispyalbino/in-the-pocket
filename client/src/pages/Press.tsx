@@ -1,0 +1,162 @@
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Download, Mail, FileText, Image as ImageIcon } from "lucide-react";
+import { Link } from "wouter";
+
+export default function Press() {
+  const pressKit = [
+    {
+      title: "Logo Pack",
+      description: "High-resolution logos in various formats (PNG, SVG, EPS)",
+      icon: ImageIcon,
+    },
+    {
+      title: "Press Release",
+      description: "Latest press release and show information",
+      icon: FileText,
+    },
+    {
+      title: "Media Assets",
+      description: "Photos, videos, and promotional materials",
+      icon: ImageIcon,
+    },
+  ];
+
+  const boilerplate = `In The Pocket is a weekly live drumming show featuring conversations with world-class drummers, industry professionals, and passionate educators. Hosted by Dorothea Taylor, Jaime Gehly, and Darren Cohen, the show combines technical expertise with authentic storytelling to create an engaging experience for drummers of all levels. Through live streaming, educational content, and community building, In The Pocket has become a central hub for the drumming community, reaching thousands of viewers worldwide each week.`;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+
+      <div className="pt-16">
+        {/* Header */}
+        <section className="bg-gradient-to-b from-card to-background py-16 border-b border-border">
+          <div className="container mx-auto px-4">
+            <h1 className="font-display text-5xl md:text-7xl tracking-tight mb-4">
+              Press & Media
+            </h1>
+            <p className="text-lg text-muted-foreground max-w-2xl">
+              Resources for media coverage, press inquiries, and brand partnerships.
+            </p>
+          </div>
+        </section>
+
+        {/* Quick Facts */}
+        <section className="py-12 bg-card">
+          <div className="container mx-auto px-4">
+            <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-8">
+              Quick Facts
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl">
+              <Card className="p-6">
+                <div className="text-3xl font-display text-primary mb-2">2019</div>
+                <div className="text-sm text-muted-foreground">Year Founded</div>
+              </Card>
+
+              <Card className="p-6">
+                <div className="text-3xl font-display text-primary mb-2">Weekly</div>
+                <div className="text-sm text-muted-foreground">Live Shows</div>
+              </Card>
+
+              <Card className="p-6">
+                <div className="text-3xl font-display text-primary mb-2">1.5K+</div>
+                <div className="text-sm text-muted-foreground">Avg Live Viewers</div>
+              </Card>
+
+              <Card className="p-6">
+                <div className="text-3xl font-display text-primary mb-2">100+</div>
+                <div className="text-sm text-muted-foreground">Episodes Produced</div>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* Boilerplate */}
+        <section className="py-12">
+          <div className="container mx-auto px-4">
+            <div className="max-w-4xl mx-auto">
+              <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-6">
+                Boilerplate
+              </h2>
+
+              <Card className="p-6 bg-muted/50">
+                <p className="text-muted-foreground leading-relaxed">{boilerplate}</p>
+              </Card>
+
+              <div className="mt-4">
+                <Button variant="outline" size="sm" data-testid="button-copy-boilerplate">
+                  Copy to Clipboard
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Press Kit */}
+        <section className="py-12 bg-card">
+          <div className="container mx-auto px-4">
+            <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-8">
+              Press Kit
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl">
+              {pressKit.map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <Card key={i} className="p-6">
+                    <Icon className="h-8 w-8 text-primary mb-4" />
+                    <h3 className="font-semibold text-lg mb-2">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground mb-4">{item.description}</p>
+                    <Button variant="outline" size="sm" data-testid={`button-download-${i}`}>
+                      <Download className="h-4 w-4 mr-2" />
+                      Download
+                    </Button>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Contact */}
+        <section className="py-12">
+          <div className="container mx-auto px-4">
+            <Card className="p-8 md:p-12 max-w-2xl mx-auto text-center">
+              <Mail className="h-12 w-12 text-primary mx-auto mb-4" />
+              <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-4">
+                Press Inquiries
+              </h2>
+              <p className="text-muted-foreground mb-6">
+                For press inquiries, interview requests, or media coverage opportunities, please
+                contact us.
+              </p>
+
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm text-muted-foreground">Email</p>
+                  <p className="font-medium">booking@inthepocketlive.com</p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-muted-foreground">Phone</p>
+                  <p className="font-medium">310-867-9730</p>
+                </div>
+              </div>
+
+              <Link href="/contact?type=press">
+                <Button size="lg" className="mt-6" data-testid="button-contact-press">
+                  Submit Press Inquiry
+                </Button>
+              </Link>
+            </Card>
+          </div>
+        </section>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}

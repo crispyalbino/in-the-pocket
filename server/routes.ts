@@ -1,15 +1,348 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import {
+  insertEpisodeSchema,
+  insertHighlightSchema,
+  insertPersonSchema,
+  insertSponsorSchema,
+  insertShowEventSchema,
+  insertContactSubmissionSchema,
+  insertForumThreadSchema,
+  insertForumPostSchema,
+} from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // ===== Episodes API =====
+  
+  app.get("/api/episodes", async (req, res) => {
+    try {
+      const { featured, season, limit } = req.query;
+      const episodes = await storage.getEpisodes({
+        isFeatured: featured === "true" ? true : undefined,
+        season: season ? parseInt(season as string) : undefined,
+        limit: limit ? parseInt(limit as string) : undefined,
+      });
+      res.json(episodes);
+    } catch (error) {
+      console.error("Error fetching episodes:", error);
+      res.status(500).json({ error: "Failed to fetch episodes" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/episodes/:slug", async (req, res) => {
+    try {
+      const episode = await storage.getEpisodeBySlug(req.params.slug);
+      if (!episode) {
+        return res.status(404).json({ error: "Episode not found" });
+      }
+      
+      // Get hosts and guests
+      const hosts = await storage.getEpisodeHosts(episode.id);
+      const guests = await storage.getEpisodeGuests(episode.id);
+      
+      res.json({ ...episode, hosts, guests });
+    } catch (error) {
+      console.error("Error fetching episode:", error);
+      res.status(500).json({ error: "Failed to fetch episode" });
+    }
+  });
+
+  app.post("/api/episodes", async (req, res) => {
+    try {
+      const data = insertEpisodeSchema.parse(req.body);
+      const episode = await storage.createEpisode(data);
+      res.status(201).json(episode);
+    } catch (error: any) {
+      console.error("Error creating episode:", error);
+      res.status(400).json({ error: error.message || "Invalid episode data" });
+    }
+  });
+
+  // ===== Highlights API =====
+  
+  app.get("/api/highlights", async (req, res) => {
+    try {
+      const { pinned, limit } = req.query;
+      const highlights = await storage.getHighlights({
+        isPinned: pinned === "true" ? true : undefined,
+        limit: limit ? parseInt(limit as string) : undefined,
+      });
+      res.json(highlights);
+    } catch (error) {
+      console.error("Error fetching highlights:", error);
+      res.status(500).json({ error: "Failed to fetch highlights" });
+    }
+  });
+
+  app.post("/api/highlights", async (req, res) => {
+    try {
+      const data = insertHighlightSchema.parse(req.body);
+      const highlight = await storage.createHighlight(data);
+      res.status(201).json(highlight);
+    } catch (error: any) {
+      console.error("Error creating highlight:", error);
+      res.status(400).json({ error: error.message || "Invalid highlight data" });
+    }
+  });
+
+  // ===== People API (Hosts & Guests) =====
+  
+  app.get("/api/people", async (req, res) => {
+    try {
+      const { role } = req.query;
+      const people = await storage.getPeople({
+        role: role as string | undefined,
+      });
+      res.json(people);
+    } catch (error) {
+      console.error("Error fetching people:", error);
+      res.status(500).json({ error: "Failed to fetch people" });
+    }
+  });
+
+  app.get("/api/people/:slug", async (req, res) => {
+    try {
+      const person = await storage.getPersonBySlug(req.params.slug);
+      if (!person) {
+        return res.status(404).json({ error: "Person not found" });
+      }
+      res.json(person);
+    } catch (error) {
+      console.error("Error fetching person:", error);
+      res.status(500).json({ error: "Failed to fetch person" });
+    }
+  });
+
+  app.post("/api/people", async (req, res) => {
+    try {
+      const data = insertPersonSchema.parse(req.body);
+      const person = await storage.createPerson(data);
+      res.status(201).json(person);
+    } catch (error: any) {
+      console.error("Error creating person:", error);
+      res.status(400).json({ error: error.message || "Invalid person data" });
+    }
+  });
+
+  // ===== Sponsors API =====
+  
+  app.get("/api/sponsors", async (req, res) => {
+    try {
+      const { active } = req.query;
+      const sponsors = await storage.getSponsors({
+        active: active === "true" ? true : active === "false" ? false : undefined,
+      });
+      res.json(sponsors);
+    } catch (error) {
+      console.error("Error fetching sponsors:", error);
+      res.status(500).json({ error: "Failed to fetch sponsors" });
+    }
+  });
+
+  app.post("/api/sponsors", async (req, res) => {
+    try {
+      const data = insertSponsorSchema.parse(req.body);
+      const sponsor = await storage.createSponsor(data);
+      res.status(201).json(sponsor);
+    } catch (error: any) {
+      console.error("Error creating sponsor:", error);
+      res.status(400).json({ error: error.message || "Invalid sponsor data" });
+    }
+  });
+
+  // ===== Schedule API =====
+  
+  app.get("/api/schedule", async (req, res) => {
+    try {
+      const { status, upcoming, limit } = req.query;
+      const events = await storage.getShowEvents({
+        status: status as string | undefined,
+        upcoming: upcoming === "true" ? true : undefined,
+        limit: limit ? parseInt(limit as string) : undefined,
+      });
+      
+      // Get guests for each event
+      const eventsWithGuests = await Promise.all(
+        events.map(async (event) => {
+          const guests = await storage.getEventGuests(event.id);
+          return { ...event, guests };
+        })
+      );
+      
+      res.json(eventsWithGuests);
+    } catch (error) {
+      console.error("Error fetching schedule:", error);
+      res.status(500).json({ error: "Failed to fetch schedule" });
+    }
+  });
+
+  app.post("/api/schedule", async (req, res) => {
+    try {
+      const data = insertShowEventSchema.parse(req.body);
+      const event = await storage.createShowEvent(data);
+      res.status(201).json(event);
+    } catch (error: any) {
+      console.error("Error creating event:", error);
+      res.status(400).json({ error: error.message || "Invalid event data" });
+    }
+  });
+
+  // ===== Contact API =====
+  
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const data = insertContactSubmissionSchema.parse(req.body);
+      const submission = await storage.createContactSubmission(data);
+      
+      // TODO: Send email via Resend integration (will be implemented in phase 3)
+      
+      res.status(201).json({ success: true, id: submission.id });
+    } catch (error: any) {
+      console.error("Error submitting contact form:", error);
+      res.status(400).json({ error: error.message || "Invalid submission data" });
+    }
+  });
+
+  // ===== Settings API =====
+  
+  app.get("/api/settings", async (req, res) => {
+    try {
+      const settings = await storage.getAllSettings();
+      const settingsObj = settings.reduce((acc, s) => {
+        acc[s.key] = s.value;
+        return acc;
+      }, {} as Record<string, any>);
+      res.json(settingsObj);
+    } catch (error) {
+      console.error("Error fetching settings:", error);
+      res.status(500).json({ error: "Failed to fetch settings" });
+    }
+  });
+
+  app.get("/api/settings/:key", async (req, res) => {
+    try {
+      const setting = await storage.getSetting(req.params.key);
+      if (!setting) {
+        return res.status(404).json({ error: "Setting not found" });
+      }
+      res.json(setting.value);
+    } catch (error) {
+      console.error("Error fetching setting:", error);
+      res.status(500).json({ error: "Failed to fetch setting" });
+    }
+  });
+
+  app.put("/api/settings/:key", async (req, res) => {
+    try {
+      const setting = await storage.setSetting(req.params.key, req.body.value);
+      res.json(setting);
+    } catch (error) {
+      console.error("Error updating setting:", error);
+      res.status(500).json({ error: "Failed to update setting" });
+    }
+  });
+
+  // ===== Forum Categories API =====
+  
+  app.get("/api/forum/categories", async (req, res) => {
+    try {
+      const categories = await storage.getForumCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching forum categories:", error);
+      res.status(500).json({ error: "Failed to fetch categories" });
+    }
+  });
+
+  // ===== Forum Threads API =====
+  
+  app.get("/api/forum/threads", async (req, res) => {
+    try {
+      const { categoryId, limit } = req.query;
+      const threads = await storage.getForumThreads(
+        categoryId ? parseInt(categoryId as string) : undefined,
+        limit ? parseInt(limit as string) : undefined
+      );
+      res.json(threads);
+    } catch (error) {
+      console.error("Error fetching forum threads:", error);
+      res.status(500).json({ error: "Failed to fetch threads" });
+    }
+  });
+
+  app.get("/api/forum/threads/:id", async (req, res) => {
+    try {
+      const thread = await storage.getForumThread(parseInt(req.params.id));
+      if (!thread) {
+        return res.status(404).json({ error: "Thread not found" });
+      }
+      
+      const posts = await storage.getForumPosts(thread.id);
+      res.json({ ...thread, posts });
+    } catch (error) {
+      console.error("Error fetching thread:", error);
+      res.status(500).json({ error: "Failed to fetch thread" });
+    }
+  });
+
+  app.post("/api/forum/threads", async (req, res) => {
+    try {
+      // TODO: Add authentication check (Discord OAuth)
+      const data = insertForumThreadSchema.parse(req.body);
+      const thread = await storage.createForumThread(data);
+      res.status(201).json(thread);
+    } catch (error: any) {
+      console.error("Error creating thread:", error);
+      res.status(400).json({ error: error.message || "Invalid thread data" });
+    }
+  });
+
+  // ===== Forum Posts API =====
+  
+  app.post("/api/forum/posts", async (req, res) => {
+    try {
+      // TODO: Add authentication check (Discord OAuth)
+      const data = insertForumPostSchema.parse(req.body);
+      const post = await storage.createForumPost(data);
+      res.status(201).json(post);
+    } catch (error: any) {
+      console.error("Error creating post:", error);
+      res.status(400).json({ error: error.message || "Invalid post data" });
+    }
+  });
+
+  // ===== Live Status API =====
+  
+  app.get("/api/live", async (req, res) => {
+    try {
+      // TODO: Implement YouTube API integration to check live status
+      // For now, return mock data
+      res.json({
+        isLive: false,
+        viewerCount: 0,
+        videoId: null,
+      });
+    } catch (error) {
+      console.error("Error fetching live status:", error);
+      res.status(500).json({ error: "Failed to fetch live status" });
+    }
+  });
+
+  // ===== YouTube Ingestion Cron (Manual trigger for now) =====
+  
+  app.post("/api/cron/refresh-youtube", async (req, res) => {
+    try {
+      // TODO: Implement YouTube Data API v3 integration
+      // This would fetch latest uploads and shorts from the channel
+      // For now, return success
+      res.json({ success: true, message: "YouTube refresh will be implemented in phase 3" });
+    } catch (error) {
+      console.error("Error refreshing YouTube:", error);
+      res.status(500).json({ error: "Failed to refresh YouTube data" });
+    }
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }
