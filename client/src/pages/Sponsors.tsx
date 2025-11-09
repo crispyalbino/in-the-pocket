@@ -5,16 +5,16 @@ import { StatCard } from "@/components/StatCard";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Eye, Clock, TrendingUp, Users, Download } from "lucide-react";
+import { Eye, Play, TrendingUp, Users, Download } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Sponsors() {
-  // Mock data - will be connected to backend in phase 3
+  // Real analytics data
   const stats = {
-    totalViews: 250000,
-    avgViewers: 1500,
-    watchTime: 45000,
-    totalReach: 500000,
+    totalViews: 200000000,
+    avgViewers: 20000,
+    followers: 3000000,
+    videoViews30Days: 13000000,
   };
 
   const tiers = [
@@ -100,27 +100,27 @@ export default function Sponsors() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
               <StatCard
                 title="Total Views"
-                value={stats.totalViews}
+                value="200M+"
                 icon={Eye}
                 description="Across all platforms"
               />
               <StatCard
-                title="Avg Live Viewers"
-                value={stats.avgViewers}
+                title="Avg Concurrent Viewers"
+                value="20K"
                 icon={Users}
                 description="Per live stream"
               />
               <StatCard
-                title="Watch Time"
-                value={`${Math.floor(stats.watchTime / 60)}K`}
-                icon={Clock}
-                description="Total minutes watched"
+                title="Followers"
+                value="3M+"
+                icon={TrendingUp}
+                description="Across all platforms"
               />
               <StatCard
-                title="Total Reach"
-                value={`${Math.floor(stats.totalReach / 1000)}K`}
-                icon={TrendingUp}
-                description="Social media impressions"
+                title="Video Views Last 30 Days"
+                value="13M+"
+                icon={Play}
+                description="Recent engagement"
               />
             </div>
           </div>
