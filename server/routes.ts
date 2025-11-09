@@ -425,6 +425,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const seedData = await import("./seed-data.json");
       let episodesCreated = 0;
       let highlightsCreated = 0;
+      let peopleCreated = 0;
+
+      // Seed people - skip if already exists (by slug check)
+      for (const person of seedData.people) {
+        try {
+          const allPeople = await storage.getPeople({});
+          const existing = allPeople.find(p => p.slug === person.slug);
+          if (!existing) {
+            await storage.createPerson({
+              role: person.role as "host" | "guest",
+              name: person.name,
+              slug: person.slug,
+              bio: person.bio,
+              photo: person.photo,
+              endorsements: person.endorsements || [],
+              links: person.links || {},
+              instrument: person.instrument,
+            });
+            peopleCreated++;
+          }
+        } catch (err) {
+          console.log(`Skipping person ${person.slug}:`, err);
+        }
+      }
 
       // Seed episodes - skip if already exists (by videoId check)
       for (const episode of seedData.episodes) {
@@ -479,8 +503,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         success: true,
         message: "Database seeded successfully",
+        peopleCreated,
         episodesCreated,
         highlightsCreated,
+        totalPeople: seedData.people.length,
         totalEpisodes: seedData.episodes.length,
         totalHighlights: seedData.highlights.length,
       });
