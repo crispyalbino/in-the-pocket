@@ -1,0 +1,263 @@
+Here’s a single, copy-paste prompt you can drop into Replit’s AI/Agent to build the full site.
+
+---
+
+**PROMPT FOR REPLIT (build the entire project end-to-end)**
+
+You are building a production-ready website for the live drumming show **“In The Pocket”**. This site is the show’s centralized hub: it must aggregate our live streams, past episodes, highlights, sponsors, host/guest bios, upcoming shows, and include a real-time-ish “live” page. It must also automate content ingestion (e.g., YouTube uploads) and include links to our personal brands and the SAA community. It needs a modern, drummer-centric aesthetic.
+
+### 0) High-level requirements
+
+* **Tech stack:** Next.js 14 (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Prisma + SQLite (file db) with easy swap to Postgres later.
+* **Auth (for admin & message board):** Discord OAuth via `next-auth`.
+* **Forms:** Server actions with validation (zod). Email via `nodemailer` (SMTP creds from env). Add hCaptcha on public forms.
+* **Video/feeds automation:** Pull latest uploads (and live status) from YouTube automatically (YouTube Data API v3; fall back to RSS if key missing). Modular feed system so we can add TikTok/Instagram later.
+* **Live page:** Embeds for YouTube Live (primary) and TikTok Live (fallback) with a toggle when off-air.
+* **Message board:** Simple forum with categories (General, Episodes, Gear, SAA), posts, comments, reactions. Rate-limited, spam-filtered (hCaptcha + basic anti-abuse).
+* **SEO:** Metadata, OpenGraph images, JSON-LD for episodes & events, sitemap & robots.
+* **Analytics:** Plausible or Google Analytics via env flag.
+* **Admin panel:** Manage upcoming shows/guests, sponsors, featured videos, homepage hero, & moderate forum.
+* **Performance & a11y:** Lighthouse ≥90 across the board; keyboard navigation; prefers-reduced-motion support.
+
+### 1) Branding & basic content (use as defaults; make editable in Admin)
+
+* **Site name:** In The Pocket
+* **Primary domain:** `www.InThePocketLive.com` (configurable)
+* **Tagline:** “Live drums. Real talk. Weekly.”
+* **Brand vibe:** Dark background, neon accents (hi-hat green / snare rim silver), clean typography (Inter + a bold display font for headings). Use subtle animated stroke patterns resembling cymbal grooves.
+* **Key people:**
+
+  * **Hosts:** Dorothea Taylor, Jaime Gehly, Darren Cohen (editable)
+  * **Show email:** `booking@inthepocketlive.com`
+  * **Press contact:** `booking@inthepocketlive.com`
+  * **Phone:** `310-867-9730`
+* **External links (show and personal):**
+
+  * Show YouTube channel (placeholder ID `UC_IN_THE_POCKET`)
+  * TikTok: `@inthepocketlive` (placeholder)
+  * Instagram: `@inthepocketlive` (placeholder)
+  * **Dorothea:** Drumeo profile link, TikTok, YouTube
+  * **Jaime / Drummer’s Diary:** TikTok `@drummersdiary`, YouTube, Website `www.drummersdiary.com`
+  * **SAA (Streaming Artist Agency):** Discord invite, YouTube, TikTok, Website `www.JoinSAA.com`
+    (Expose these in a `config/social.ts` file and in Admin ➜ Settings.)
+
+### 2) Pages & routes (App Router)
+
+* `/` **Home**
+
+  * Hero: show logo, next live countdown, “Watch Live” CTA.
+  * Live status widget (from YouTube API).
+  * Featured clip carousel (selectable in Admin).
+  * Upcoming shows (3 next items) with guest avatars.
+  * Sponsors strip (logos, click → /sponsors).
+  * Latest episodes & highlights (auto from feeds, with manual pinning).
+  * SAA promo panel (blurb + Discord/YouTube/TikTok buttons).
+* `/watch` **Live**
+
+  * When live: embed YouTube Live player.
+  * When offline: show “We’re off-air” + latest episode & schedule.
+  * Live chat embed (YouTube if available) with disclaimer.
+* `/episodes` **Episodes index** (server-side rendered, paginated)
+
+  * Filters: Season, Guest, Host, Keyword.
+  * Cards: title, date, duration, platforms.
+* `/episodes/[slug]` **Episode detail**
+
+  * Video player embed, show notes, chapters, guests, related clips, share buttons, JSON-LD episode schema.
+* `/highlights` **Shorts/clips** (auto from YouTube “Shorts” playlist; allow manual pinning).
+* `/hosts` **Hosts** (bios, portraits, endorsements; link Dorothea’s Drumeo, etc.)
+* `/guests` **Guest directory**
+
+  * Filter by instrument/role; each guest has a profile card: bio, endorsements, episode appearances, links.
+* `/schedule` **Upcoming Shows** (editable via Admin)
+
+  * ICS export button.
+* `/sponsors` **Sponsor Hub**
+
+  * Logos, tiers, testimonials, “Download Sponsor Kit” (auto-generated PDF)
+  * **Stats module:** rolling 90-day metrics (views, live concurrency, total minutes watched, socials reach—input via Admin; later wired to APIs).
+  * CTA to `/contact?type=sponsor`.
+* `/contact` **Contact**
+
+  * Tabs: General, Booking/Guest Pitch, Sponsorship/Brand, Press.
+  * On submit: email to `booking@inthepocketlive.com` + store in DB.
+* `/board` **Message board**
+
+  * Categories: General, Episodes, Gear, SAA.
+  * Auth via Discord OAuth; hCaptcha; rate limiting.
+  * Moderation tools (Admin).
+* `/about` **About the Show** (story, format, production, studio photos)
+* `/press` **Press** (logo pack, boilerplate, past coverage, contact)
+* Legal: `/privacy`, `/terms`
+* Utility: `/api/*` endpoints for feeds, webhooks, cron.
+
+### 3) Data model (Prisma)
+
+Create models for:
+
+* `Episode` { id, slug, title, description, publishedAt, videoUrl, platform, duration, thumbnail, guests[], hosts[], tags[], isFeatured }
+* `Highlight` { id, title, videoUrl, platform, publishedAt, thumbnail, isPinned }
+* `Person` { id, role: 'HOST'|'GUEST', name, bio, photo, endorsements[], links (json), episodes[] }
+* `Sponsor` { id, name, logo, url, tier, blurb, active, metrics (json), order }
+* `ShowEvent` { id, title, startAt, endAt, guests[], description, status: 'SCHEDULED'|'CANCELLED'|'COMPLETED' }
+* `ContactSubmission` { id, type, name, email, message, createdAt, meta (json) }
+* `Setting` { key, value (json) } // social links, live platform preferences, etc.
+* `ForumCategory` { id, slug, title, order }
+* `ForumThread` { id, categoryId, authorId, title, content, createdAt, updatedAt }
+* `ForumPost` { id, threadId, authorId, content, createdAt, updatedAt }
+* `User` { id, discordId, name, avatar, role: 'ADMIN'|'MOD'|'USER', createdAt }
+* `Reaction` { id, postId, userId, type }
+
+### 4) Automation: feeds & jobs
+
+* **YouTube ingestion:**
+
+  * Server route `/api/cron/refresh-youtube` pulls latest from:
+
+    * Show channel uploads playlist (episodes)
+    * Highlights/Shorts playlist (clips)
+  * Map into `Episode` and `Highlight`.
+  * De-dupe via video ID.
+  * Run every 6 hours with a simple cron using `@vercel/cron` style or Replit cron alternative.
+  * Webhook endpoint `/api/webhooks/youtube` to support push if later enabled.
+* **Live status:** Query YouTube “search.list” (eventType=live, type=video) for channel; cache for 60s; expose via `/api/live`.
+* **Sitemap & RSS:** Generate `/sitemap.xml` and `/feed.xml` for episodes.
+
+### 5) Admin panel
+
+* Path: `/admin` (Discord OAuth; only role=ADMIN)
+* Sections:
+
+  * Dashboard (KPIs, quick actions)
+  * Episodes (edit metadata, override titles, pin featured)
+  * Highlights (pin/unpin)
+  * People (Hosts/Guests CRUD)
+  * Schedule (ShowEvent CRUD + ICS export rebuild)
+  * Sponsors (CRUD, drag order, metrics JSON editor)
+  * Settings (social links, email, analytics, feature flags)
+  * Forum moderation (delete/lock, promote MODs)
+  * **Generate Sponsor Kit PDF** button: next-server action creates a branded PDF (see design below) saved to `/public/kits/sponsor-kit.pdf`.
+
+### 6) Sponsor Kit (auto PDF)
+
+* One-pager PDF, branded, created with `@react-pdf/renderer`.
+* Sections: About, Audience, Platforms, Format, Sponsor Tiers (Bronze/Silver/Gold/Title), Deliverables (logo strip, read-outs, product spotlights, giveaway segments), Recent stats (pulled from `Setting`/`Sponsor.metrics`), Contact.
+* Allow image uploads for logos and stage shots.
+* Include QR to `/sponsors`.
+
+### 7) Design system
+
+* Use shadcn/ui (Card, Button, Tabs, Accordion, Dialog, Badge).
+* Tailwind: dark theme default.
+* Add a custom “CymbalRings” background SVG with slow parallax; respect `prefers-reduced-motion`.
+* Component library:
+
+  * `LiveBadge`, `VideoCard`, `EpisodeCard`, `SponsorMarquee`, `GuestGrid`, `ScheduleList`, `StatPill`, `SocialIconLink`, `ForumEditor` (TipTap), `Captcha`.
+
+### 8) Embeds & links
+
+* **YouTube Live & VOD:** standard iframe embeds; responsive container; remember privacy-enhanced mode (`youtube-nocookie.com`).
+* **TikTok Live:** embed widget if available, otherwise link with smart deep link.
+* **Dorothea Drumeo:** prominent link on `/hosts/dorothea-taylor`.
+* **SAA:** dedicated promo panel with buttons to Discord, YouTube, TikTok, and `www.JoinSAA.com`.
+
+### 9) Forms & email
+
+* `/contact` server actions send email via nodemailer to `booking@inthepocketlive.com` and persist `ContactSubmission`.
+* Validate with zod; protect with hCaptcha; rate-limit by IP.
+* Success screen with expected reply window; add UTM capture.
+
+### 10) Message board details
+
+* Discord OAuth required to post.
+* CRUD threads/posts, edit within 10 minutes, soft delete, report flagging.
+* Simple search.
+* Markdown editor w/ preview, image upload (local `/uploads` with size limit).
+* Moderation queue; spam word list; flood control.
+
+### 11) Accessibility & performance
+
+* All interactive elements keyboard-navigable, visible focus states.
+* Provide alt text for images (from DB fields).
+* Lazy-load thumbnails, responsive images via `next/image`.
+* Incremental Static Regeneration (ISG) where applicable.
+
+### 12) SEO
+
+* Dynamic `<Metadata>` per route, OG images via `@vercel/og` (render thumbnail + logo + title).
+* JSON-LD for episodes (VideoObject) and events (Event).
+* `/sitemap.xml`, `/robots.txt`.
+
+### 13) Configuration & environment
+
+Create `.env.example` with:
+
+```
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=changeme
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=
+
+YOUTUBE_API_KEY=
+YOUTUBE_CHANNEL_ID=UC_IN_THE_POCKET
+
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM="In The Pocket <booking@inthepocketlive.com>"
+
+HCAPTCHA_SITEKEY=
+HCAPTCHA_SECRET=
+
+ANALYTICS_PROVIDER=plausible # or 'ga4' or ''
+PLAUSIBLE_DOMAIN=inthepocketlive.com
+GA_MEASUREMENT_ID=
+```
+
+### 14) Navigation & footer
+
+* **Header:** Logo, Home, Watch, Episodes, Highlights, Guests, Schedule, Sponsors, Board, Contact.
+* **Footer:** newsletter signup (stub), social icons (YouTube, TikTok, Instagram, Discord), legal links, © year.
+
+### 15) Sample seed data
+
+Create a `prisma/seed.ts` to insert:
+
+* 3 hosts with bios & links (Dorothea: include Drumeo link field).
+* 6 recent episodes (mocked), 6 highlights (mocked).
+* 6 upcoming `ShowEvent`s.
+* 6 sponsors across tiers.
+* Social settings & live preferences.
+
+### 16) Developer experience
+
+* Scripts: `dev`, `build`, `start`, `lint`, `seed`, `format`.
+* Prettier + ESLint configured.
+* Zod schemas in `/lib/validation`.
+* Reusable fetchers in `/lib/api`.
+* Error boundaries on pages.
+* README with setup steps and how to add API keys.
+
+### 17) Security & moderation
+
+* Helmet-like headers via Next middleware.
+* CSRF on forms (server actions + hCaptcha).
+* Rate limiting `/api/*` with simple in-memory map (per IP) + headers.
+
+### 18) Deliverables
+
+* Fully running project in Replit with “Run” starting Next.js server.
+* Admin login flow (Discord OAuth).
+* Automated YouTube ingestion job + manual “Refresh now” button in Admin.
+* Sponsor Kit PDF generator working.
+* Deployed preview URL.
+* README explaining how to configure social links, add episodes manually, and connect YouTube/TikTok.
+
+### 19) Stretch (if time allows)
+
+* Add iCal subscription feed for `/schedule`.
+* Minimal newsletter (Replit DB) with CSV export in Admin.
+* Basic search across episodes/highlights/guests.
+
+**Build all of the above. Start with scaffolding, then implement feeds, Admin, and key pages. Seed the DB with tasteful placeholder content and ensure the site looks polished out of the box.**
