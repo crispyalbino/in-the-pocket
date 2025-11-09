@@ -317,7 +317,7 @@ export default function Home() {
                   </Button>
                 </a>
                 <a
-                  href="https://tiktok.com/@streamingartistagency"
+                  href="https://tiktok.com/streamingartistagency"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
