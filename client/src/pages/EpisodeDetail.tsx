@@ -27,10 +27,9 @@ export default function EpisodeDetail() {
     hosts: [
       { id: 1, name: "Dorothea Taylor", photo: null },
       { id: 2, name: "Jaime Gehly", photo: null },
+      { id: 3, name: "Darren Cohen", photo: null },
     ],
-    guests: [
-      { id: 3, name: "Jazz Drummer Pro", photo: null },
-    ],
+    guests: [],
     tags: ["Jazz", "Improvisation", "Technique"],
   };
 
