@@ -60,7 +60,7 @@ export default function Hosts() {
                     {/* Photo */}
                     <div className="flex justify-center md:justify-start">
                       <Avatar className="h-48 w-48 border-4 border-primary/20">
-                        <AvatarImage src={host.photo} alt={host.name} className="object-cover object-top" />
+                        <AvatarImage src={host.photo} alt={host.name} className="object-cover object-center" />
                         <AvatarFallback className="text-4xl bg-primary/10">
                           <User className="h-24 w-24" />
                         </AvatarFallback>
