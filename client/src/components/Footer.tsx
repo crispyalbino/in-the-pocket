@@ -21,7 +21,7 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-2">
               <a
-                href="https://youtube.com/@inthepocketlive"
+                href="https://youtube.com/@inthepocketshow"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="link-youtube"
