@@ -1,6 +1,9 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
+import { people } from "@shared/schema";
 import {
   insertEpisodeSchema,
   insertHighlightSchema,
@@ -427,7 +430,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let highlightsCreated = 0;
       let peopleCreated = 0;
 
-      // Seed people - skip if already exists (by slug check)
+      // Seed people - create if new, update order if exists
       for (const person of seedData.people) {
         try {
           const allPeople = await storage.getPeople({});
@@ -444,6 +447,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
               instrument: person.instrument,
             });
             peopleCreated++;
+          } else if ((person as any).order !== undefined && existing.order !== (person as any).order) {
+            // Update order if it's different
+            await db.update(people).set({ order: (person as any).order }).where(eq(people.id, existing.id));
           }
         } catch (err) {
           console.log(`Skipping person ${person.slug}:`, err);
