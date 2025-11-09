@@ -46,6 +46,7 @@ export const episodes = pgTable("episodes", {
   platform: text("platform").notNull().default("youtube"), // youtube, tiktok, etc.
   duration: integer("duration"), // in seconds
   thumbnail: text("thumbnail"),
+  viewCount: integer("view_count"), // YouTube view count
   season: integer("season"),
   episodeNumber: integer("episode_number"),
   tags: json("tags").$type<string[]>().default([]),
@@ -62,6 +63,7 @@ export const highlights = pgTable("highlights", {
   platform: text("platform").notNull().default("youtube"),
   publishedAt: timestamp("published_at").notNull(),
   thumbnail: text("thumbnail"),
+  viewCount: integer("view_count"), // YouTube view count
   duration: integer("duration"),
   isPinned: boolean("is_pinned").default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
