@@ -430,7 +430,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let highlightsCreated = 0;
       let peopleCreated = 0;
 
-      // Seed people - create if new, update order if exists
+      // Seed people - create if new, update order/bio if exists
       for (const person of seedData.people) {
         try {
           const allPeople = await storage.getPeople({});
@@ -447,9 +447,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
               instrument: person.instrument,
             });
             peopleCreated++;
-          } else if ((person as any).order !== undefined && existing.order !== (person as any).order) {
-            // Update order if it's different
-            await db.update(people).set({ order: (person as any).order }).where(eq(people.id, existing.id));
+          } else {
+            // Update order and bio if they're different
+            const updates: any = {};
+            if ((person as any).order !== undefined && existing.order !== (person as any).order) {
+              updates.order = (person as any).order;
+            }
+            if (person.bio && existing.bio !== person.bio) {
+              updates.bio = person.bio;
+            }
+            if (Object.keys(updates).length > 0) {
+              await db.update(people).set(updates).where(eq(people.id, existing.id));
+            }
           }
         } catch (err) {
           console.log(`Skipping person ${person.slug}:`, err);
