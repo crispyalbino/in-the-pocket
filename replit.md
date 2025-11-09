@@ -6,6 +6,13 @@ In The Pocket is a web application for a weekly live drumming show featuring wor
 
 The application is built as a modern full-stack web application with a React frontend and Express backend, using PostgreSQL for data persistence. It features a dark-themed, music-forward design with neon accents inspired by modern media platforms like Spotify and Netflix.
 
+**Show Hosts:**
+- **Dorothea Taylor** (@taylor.dorothea) - Award-winning drummer and Drumeo educator
+- **Jaime Gehly** (@drummersdiary / @drummers_diary) - Creator of Drummer's Diary
+- **Darren Cohen** (@nevertoooldtodrum) - "Never too old to drum" advocate
+
+**Show Schedule:** Every Monday on TikTok at 5pm PST / 8pm EST
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -141,3 +148,9 @@ Preferred communication style: Simple, everyday language.
 - Client builds to `dist/public/`
 - Server bundles to `dist/index.js`
 - Static assets served from Vite in development, Express in production
+
+**Asset Management:**
+- Host photos stored in `client/public/assets/hosts/` for static serving (production-safe)
+- Hero/banner images imported as ES modules from `client/src/assets/` for bundling
+- Database references use public URLs (`/assets/hosts/*.png`) for runtime photo loading
+- Generated placeholder images in `attached_assets/generated_images/`
