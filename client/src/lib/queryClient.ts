@@ -29,7 +29,9 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
+    // Normalize URL by removing duplicate slashes (e.g., //api/episodes -> /api/episodes)
+    const url = queryKey.join("/").replace(/\/+/g, '/');
+    const res = await fetch(url, {
       credentials: "include",
     });
 
