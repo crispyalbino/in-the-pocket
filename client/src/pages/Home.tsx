@@ -35,9 +35,44 @@ export default function Home() {
     queryKey: ["/api/schedule?upcoming=true&limit=1"],
   });
 
+  // Calculate next Monday at 5pm PT (8pm ET)
+  const getNextMonday5pmPT = () => {
+    const now = new Date();
+    
+    // Find next Monday
+    const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+    const daysUntilMonday = currentDay === 0 ? 1 : currentDay === 1 ? 7 : (8 - currentDay);
+    
+    const nextMonday = new Date(now);
+    nextMonday.setDate(now.getDate() + daysUntilMonday);
+    
+    // Get the date parts for the target Monday
+    const year = nextMonday.getFullYear();
+    const month = String(nextMonday.getMonth() + 1).padStart(2, '0');
+    const day = String(nextMonday.getDate()).padStart(2, '0');
+    
+    // Determine if PT is in DST (PDT) or standard time (PST)
+    // PDT (UTC-7): mid-March to early November
+    // PST (UTC-8): early November to mid-March
+    // Simple approximation: use PDT from March through October
+    const monthNum = nextMonday.getMonth(); // 0-11
+    const isPDT = monthNum >= 2 && monthNum <= 9; // March(2) through October(9)
+    
+    // 5pm PT in UTC:
+    // PDT (summer) is UTC-7, so 5pm PDT = 12am UTC (same day turns to next day)
+    // PST (winter) is UTC-8, so 5pm PST = 1am UTC (next day)
+    const ptOffset = isPDT ? '-07:00' : '-08:00';
+    
+    // Create ISO string with PT timezone offset
+    const isoString = `${year}-${month}-${day}T17:00:00${ptOffset}`;
+    
+    // Parse and return as Date object
+    return new Date(isoString);
+  };
+
   const nextShowDate = upcomingShows?.[0]?.startAt 
     ? new Date(upcomingShows[0].startAt)
-    : new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    : getNextMonday5pmPT();
 
   return (
     <div className="min-h-screen bg-background">
