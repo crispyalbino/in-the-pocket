@@ -419,6 +419,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== Database Seeding Endpoint =====
+  app.post("/api/seed", async (req, res) => {
+    try {
+      const seedData = await import("./seed-data.json");
+      let episodesCreated = 0;
+      let highlightsCreated = 0;
+
+      // Seed episodes - skip if already exists (by videoId check)
+      for (const episode of seedData.episodes) {
+        try {
+          const existing = await storage.getEpisodeByVideoId(episode.videoId);
+          if (!existing) {
+            await storage.createEpisode({
+              slug: episode.slug,
+              title: episode.title,
+              description: episode.description || "",
+              videoId: episode.videoId,
+              videoUrl: episode.videoUrl,
+              platform: episode.platform as "youtube" | "tiktok",
+              thumbnail: episode.thumbnail || null,
+              publishedAt: new Date(episode.publishedAt),
+              season: episode.season,
+              episodeNumber: episode.episodeNumber,
+              tags: episode.tags || [],
+              isFeatured: episode.isFeatured || false,
+            });
+            episodesCreated++;
+          }
+        } catch (err) {
+          console.log(`Skipping episode ${episode.videoId}:`, err);
+        }
+      }
+
+      // Seed highlights - skip if already exists
+      for (const highlight of seedData.highlights) {
+        try {
+          // Check if exists by querying all highlights and filtering
+          const allHighlights = await storage.getHighlights({});
+          const existing = allHighlights.find(h => h.videoId === highlight.videoId);
+          if (!existing) {
+            await storage.createHighlight({
+              title: highlight.title,
+              videoUrl: highlight.videoUrl,
+              videoId: highlight.videoId,
+              platform: highlight.platform as "youtube" | "tiktok",
+              thumbnail: highlight.thumbnail || null,
+              publishedAt: new Date(highlight.publishedAt),
+              duration: highlight.duration,
+              isPinned: highlight.isPinned || false,
+            });
+            highlightsCreated++;
+          }
+        } catch (err) {
+          console.log(`Skipping highlight ${highlight.videoId}:`, err);
+        }
+      }
+
+      res.json({
+        success: true,
+        message: "Database seeded successfully",
+        episodesCreated,
+        highlightsCreated,
+        totalEpisodes: seedData.episodes.length,
+        totalHighlights: seedData.highlights.length,
+      });
+    } catch (error) {
+      console.error("Error seeding database:", error);
+      res.status(500).json({ error: "Failed to seed database" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -74,6 +74,7 @@ export interface IStorage {
 
   // Highlights
   getHighlight(id: number): Promise<Highlight | undefined>;
+  getHighlightByVideoId(videoId: string): Promise<Highlight | undefined>;
   getHighlights(filters?: { isPinned?: boolean; limit?: number }): Promise<Highlight[]>;
   createHighlight(highlight: InsertHighlight): Promise<Highlight>;
   updateHighlight(id: number, updates: Partial<InsertHighlight>): Promise<Highlight | undefined>;
@@ -272,6 +273,11 @@ export class DatabaseStorage implements IStorage {
   // Highlights
   async getHighlight(id: number): Promise<Highlight | undefined> {
     const [highlight] = await db.select().from(highlights).where(eq(highlights.id, id));
+    return highlight || undefined;
+  }
+
+  async getHighlightByVideoId(videoId: string): Promise<Highlight | undefined> {
+    const [highlight] = await db.select().from(highlights).where(eq(highlights.videoId, videoId));
     return highlight || undefined;
   }
 
