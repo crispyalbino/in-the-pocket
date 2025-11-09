@@ -31,8 +31,7 @@ export default function Highlights() {
               Highlights
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              Catch the best moments from our shows. Quick clips, incredible performances, and
-              unforgettable drumming moments.
+              Quick hits and standout moments from the show. Perfect for a fast dose of inspiration — and for discovering new drummers to follow.
             </p>
           </div>
         </section>

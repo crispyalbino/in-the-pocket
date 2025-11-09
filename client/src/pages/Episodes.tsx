@@ -46,8 +46,7 @@ export default function Episodes() {
               Episodes
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              Watch all episodes of In The Pocket. Dive deep into drumming techniques, industry
-              stories, and exclusive interviews with world-class musicians.
+              Full episodes of <em>In The Pocket</em> — performances, interviews, and deep dives with today's most inspiring drummers. New videos appear automatically after each show.
             </p>
           </div>
         </section>

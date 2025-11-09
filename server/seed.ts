@@ -29,12 +29,12 @@ async function seed() {
     slug: "dorothea-taylor",
     name: "Dorothea Taylor",
     role: "host",
-    bio: "Award-winning drummer and educator with a passion for innovative techniques. Featured instructor on Drumeo, Dorothea brings decades of experience and infectious energy to every show.",
+    bio: "Known worldwide as the \"Godmother of Drumming,\" Dorothea Taylor is a lifelong musician and educator with five decades behind the kit. Featured by Drumeo, Modern Drummer, and countless viral clips, she proves that groove, precision, and passion have no age limit — inspiring new drummers daily.",
     photo: "/assets/hosts/dorothea-taylor.png",
     instrument: "Drums",
     endorsements: ["Pearl Drums", "Zildjian Cymbals", "Vic Firth Sticks"],
     links: {
-      instagram: "@taylor.dorothea",
+      instagram: "https://instagram.com/taylor.dorothea",
       drumeo: "https://drumeo.com/instructors/dorothea-taylor",
       youtube: "https://youtube.com/@dorotheadrums",
       tiktok: "https://tiktok.com/@dorotheadrums",
@@ -46,15 +46,16 @@ async function seed() {
     slug: "jaime-gehly",
     name: "Jaime Gehly",
     role: "host",
-    bio: "Creator of Drummer's Diary and master storyteller. Jaime combines technical expertise with a unique ability to capture the human side of drumming, making every episode memorable.",
+    bio: "Jaime Gehly is a professional rock drummer, educator, and creator based in Malibu, CA. With 30+ years on stage — performing with Santana, Slash, Fergie, Beth Hart, and more — Jaime fuses world-class playing with modern livestreaming. As creator of Drummer's Diary and founder of SAA, he's redefining what it means to be a pro drummer in the digital era.",
     photo: "/assets/hosts/jaime-gehly.png",
     instrument: "Drums",
     endorsements: ["DW Drums", "Sabian", "Promark"],
     links: {
-      tiktok: "@drummersdiary",
-      instagram: "@drummers_diary",
+      tiktok: "https://tiktok.com/@drummersdiary",
+      instagram: "https://instagram.com/drummers_diary",
       website: "https://drummersdiary.com",
       youtube: "https://youtube.com/@drummersdiary",
+      discord: "https://discord.gg/joinsaa",
     },
     order: 2,
   });
@@ -63,13 +64,13 @@ async function seed() {
     slug: "darren-cohen",
     name: "Darren Cohen",
     role: "host",
-    bio: "Never too old to drum! Darren inspires drummers of all ages to pursue their passion and proves that it's never too late to start or continue your drumming journey.",
+    bio: "Darren Cohen is a studio drummer, producer, and educator whose work spans live tours, music direction, and session recording. Known for technical precision and mentoring, Darren brings musical depth to In The Pocket, connecting traditional musicianship with cutting-edge performance.",
     photo: "/assets/hosts/darren-cohen.png",
     instrument: "Drums",
     endorsements: ["Yamaha Drums", "Meinl Cymbals", "Ahead Sticks"],
     links: {
-      instagram: "@nevertoooldtodrum",
-      tiktok: "@nevertoooldtodrum",
+      instagram: "https://instagram.com/nevertoooldtodrum",
+      tiktok: "https://tiktok.com/@nevertoooldtodrum",
       youtube: "https://youtube.com/@nevertoooldtodrum",
     },
     order: 3,
@@ -78,29 +79,39 @@ async function seed() {
   // Create guests
   console.log("Creating guests...");
   const guest1 = await storage.createPerson({
-    slug: "mike-johnston",
-    name: "Mike Johnston",
+    slug: "gabriel-faro",
+    name: "Gabriel Faro",
     role: "guest",
-    bio: "Professional drummer and educator known for incredible technique and musicality. Over 20 years of teaching experience.",
+    bio: "Endorsed by Meinl, Varus, ProMark, and Evans, Gabriel Faro's hybrid setup and genre-bending performances have made him one of Brazil's most exciting drummers.",
     photo: null,
     instrument: "Drums",
-    endorsements: ["DW Drums", "Zildjian", "Vic Firth"],
-    links: {
-      website: "https://mikeslessons.com",
-    },
+    endorsements: ["Meinl", "Varus", "ProMark", "Evans"],
+    links: {},
     order: 4,
   });
 
   const guest2 = await storage.createPerson({
-    slug: "sarah-thawer",
-    name: "Sarah Thawer",
+    slug: "lori-peters",
+    name: "Lori Peters",
     role: "guest",
-    bio: "World-renowned session drummer who has toured with major artists across multiple genres. Known for her versatility and groove.",
+    bio: "Former drummer of Skillet, Lori Peters brings hard-hitting grooves and powerhouse energy — now inspiring a new generation of rock drummers.",
     photo: null,
     instrument: "Drums",
-    endorsements: ["Pearl", "Paiste", "Promark"],
+    endorsements: [],
     links: {},
     order: 5,
+  });
+
+  const guest3 = await storage.createPerson({
+    slug: "john-sparrow",
+    name: "John Sparrow",
+    role: "guest",
+    bio: "Grammy-winning drummer of Violent Femmes, John Sparrow blends punk-folk roots with inventive percussion — including his iconic Weber-grill performances.",
+    photo: null,
+    instrument: "Drums",
+    endorsements: [],
+    links: {},
+    order: 6,
   });
 
   // Create episodes
@@ -193,8 +204,12 @@ async function seed() {
     await storage.addEpisodeHost(episode.id, jaime.id);
     await storage.addEpisodeHost(episode.id, darren.id);
     // Add guests for some episodes
-    if ([42, 41].includes(episode.episodeNumber)) {
-      await storage.addEpisodeGuest(episode.id, episode.episodeNumber === 42 ? guest1.id : guest2.id);
+    if (episode.episodeNumber === 42) {
+      await storage.addEpisodeGuest(episode.id, guest1.id);
+    } else if (episode.episodeNumber === 41) {
+      await storage.addEpisodeGuest(episode.id, guest2.id);
+    } else if (episode.episodeNumber === 40) {
+      await storage.addEpisodeGuest(episode.id, guest3.id);
     }
   }
 
@@ -409,35 +424,35 @@ async function seed() {
   await storage.createForumCategory({
     slug: "general",
     title: "General Discussion",
-    description: "Talk about anything drumming related",
+    description: "News, ideas, and anything drumming.",
     order: 1,
   });
 
   await storage.createForumCategory({
     slug: "episodes",
-    title: "Episode Discussions",
-    description: "Discuss episodes and ask follow-up questions",
+    title: "Episodes",
+    description: "Talk about recent shows and guests.",
     order: 2,
   });
 
   await storage.createForumCategory({
     slug: "gear",
-    title: "Gear & Equipment",
-    description: "Share and discuss drum gear, setup tips, and reviews",
+    title: "Gear Talk",
+    description: "Kits, cymbals, sticks, mics, and more.",
     order: 3,
   });
 
   await storage.createForumCategory({
     slug: "saa",
-    title: "SAA Community",
-    description: "Streaming Artist Agency discussions",
+    title: "SAA Creators",
+    description: "Stream tips, milestones, and support.",
     order: 4,
   });
 
   // Set some settings
   console.log("Creating settings...");
-  await storage.setSetting("site_title", "In The Pocket");
-  await storage.setSetting("show_schedule", "Fridays at 8PM ET");
+  await storage.setSetting("site_title", "In The Pocket — Live Drumming Show");
+  await storage.setSetting("show_schedule", "Every Monday on TikTok at 5pm PST / 8pm EST");
   await storage.setSetting("youtube_channel_id", "UC_IN_THE_POCKET");
   await storage.setSetting("is_live", false);
 

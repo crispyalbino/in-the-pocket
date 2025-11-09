@@ -85,8 +85,7 @@ export default function Sponsors() {
               Sponsor In The Pocket
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              Partner with us to reach thousands of passionate drummers and musicians. Join a
-              community that values quality, innovation, and authentic engagement.
+              <em>In The Pocket</em> partners with world-class brands that share our passion for music, performance, and community. From product spotlights to on-air integrations, we build campaigns that connect directly with the global drumming audience.
             </p>
           </div>
         </section>

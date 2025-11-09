@@ -4,49 +4,14 @@ import { Card } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, User } from "lucide-react";
-import { SiYoutube, SiTiktok } from "react-icons/si";
-import dorotheaImage from "@assets/generated_images/Female_host_portrait_Dorothea_bf0f1c68.png";
-import jaimeImage from "@assets/generated_images/Male_host_portrait_Jaime_4be19cdd.png";
-import darrenImage from "@assets/generated_images/Male_host_portrait_Darren_c9321344.png";
+import { ExternalLink, User, MessageCircle } from "lucide-react";
+import { SiYoutube, SiTiktok, SiInstagram } from "react-icons/si";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Hosts() {
-  const hosts = [
-    {
-      id: 1,
-      name: "Dorothea Taylor",
-      photo: dorotheaImage,
-      bio: "Award-winning drummer and educator with a passion for innovative techniques. Featured instructor on Drumeo, Dorothea brings decades of experience and infectious energy to every show.",
-      endorsements: ["Pearl Drums", "Zildjian Cymbals", "Vic Firth Sticks"],
-      links: {
-        drumeo: "https://drumeo.com/instructors/dorothea-taylor",
-        youtube: "https://youtube.com/@dorotheadrums",
-        tiktok: "https://tiktok.com/@dorotheadrums",
-      },
-    },
-    {
-      id: 2,
-      name: "Jaime Gehly",
-      photo: jaimeImage,
-      bio: "Creator of Drummer's Diary and master storyteller. Jaime combines technical expertise with a unique ability to capture the human side of drumming, making every episode memorable.",
-      endorsements: ["DW Drums", "Sabian", "Promark"],
-      links: {
-        website: "https://drummersdiary.com",
-        youtube: "https://youtube.com/@drummersdiary",
-        tiktok: "https://tiktok.com/@drummersdiary",
-      },
-    },
-    {
-      id: 3,
-      name: "Darren Cohen",
-      photo: darrenImage,
-      bio: "Seasoned performer and industry veteran. Darren's diverse background spans studio sessions, live tours, and music education, bringing invaluable perspective to every conversation.",
-      endorsements: ["Yamaha Drums", "Meinl Cymbals", "Ahead Sticks"],
-      links: {
-        youtube: "https://youtube.com/@darrendrums",
-      },
-    },
-  ];
+  const { data: hosts, isLoading } = useQuery<any[]>({
+    queryKey: ["/api/people?role=host"],
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -60,8 +25,7 @@ export default function Hosts() {
               Meet Your Hosts
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              The talented drummers behind In The Pocket. Each bringing their unique perspective,
-              expertise, and passion for drumming to create unforgettable conversations.
+              Meet the powerhouse team behind <em>In The Pocket</em> — a trio of drummers, educators, and creators whose experience spans stages, studios, and screens worldwide.
             </p>
           </div>
         </section>
@@ -70,7 +34,23 @@ export default function Hosts() {
         <section className="py-12">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 gap-12 max-w-4xl mx-auto">
-              {hosts.map((host) => (
+              {isLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <Card key={i} className="p-8 animate-pulse">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="flex justify-center md:justify-start">
+                        <div className="h-48 w-48 bg-muted rounded-full" />
+                      </div>
+                      <div className="md:col-span-2 space-y-4">
+                        <div className="h-8 bg-muted rounded w-1/2" />
+                        <div className="h-4 bg-muted rounded" />
+                        <div className="h-4 bg-muted rounded w-5/6" />
+                      </div>
+                    </div>
+                  </Card>
+                ))
+              ) : hosts && hosts.length > 0 ? (
+                hosts.map((host) => (
                 <Card
                   key={host.id}
                   className="overflow-hidden"
@@ -96,13 +76,13 @@ export default function Hosts() {
                       <p className="text-muted-foreground mb-6">{host.bio}</p>
 
                       {/* Endorsements */}
-                      {host.endorsements.length > 0 && (
+                      {host.endorsements && host.endorsements.length > 0 && (
                         <div className="mb-6">
                           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-2">
                             Endorsements
                           </h3>
                           <div className="flex flex-wrap gap-2">
-                            {host.endorsements.map((endorsement, i) => (
+                            {host.endorsements.map((endorsement: string, i: number) => (
                               <Badge key={i} variant="secondary">
                                 {endorsement}
                               </Badge>
@@ -113,7 +93,7 @@ export default function Hosts() {
 
                       {/* Links */}
                       <div className="flex flex-wrap gap-3">
-                        {host.links.drumeo && (
+                        {host.links?.drumeo && (
                           <a
                             href={host.links.drumeo}
                             target="_blank"
@@ -129,7 +109,7 @@ export default function Hosts() {
                             </Button>
                           </a>
                         )}
-                        {host.links.website && (
+                        {host.links?.website && (
                           <a
                             href={host.links.website}
                             target="_blank"
@@ -141,27 +121,43 @@ export default function Hosts() {
                               data-testid={`link-website-${host.id}`}
                             >
                               <ExternalLink className="h-4 w-4 mr-2" />
-                              Website
+                              DrummersDiary.com
                             </Button>
                           </a>
                         )}
-                        {host.links.youtube && (
+                        {host.links?.discord && (
                           <a
-                            href={host.links.youtube}
+                            href={host.links.discord}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
                             <Button
                               variant="outline"
                               size="sm"
-                              data-testid={`link-youtube-${host.id}`}
+                              data-testid={`link-discord-${host.id}`}
                             >
-                              <SiYoutube className="h-4 w-4 mr-2" />
-                              YouTube
+                              <MessageCircle className="h-4 w-4 mr-2" />
+                              Discord
                             </Button>
                           </a>
                         )}
-                        {host.links.tiktok && (
+                        {host.links?.instagram && (
+                          <a
+                            href={host.links.instagram}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              data-testid={`link-instagram-${host.id}`}
+                            >
+                              <SiInstagram className="h-4 w-4 mr-2" />
+                              Instagram
+                            </Button>
+                          </a>
+                        )}
+                        {host.links?.tiktok && (
                           <a
                             href={host.links.tiktok}
                             target="_blank"
@@ -177,11 +173,34 @@ export default function Hosts() {
                             </Button>
                           </a>
                         )}
+                        {host.links?.youtube && (
+                          <a
+                            href={host.links.youtube}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              data-testid={`link-youtube-${host.id}`}
+                            >
+                              <SiYoutube className="h-4 w-4 mr-2" />
+                              YouTube
+                            </Button>
+                          </a>
+                        )}
                       </div>
                     </div>
                   </div>
                 </Card>
-              ))}
+              ))
+            ) : (
+              <Card className="p-8">
+                <div className="text-center text-muted-foreground">
+                  No hosts found.
+                </div>
+              </Card>
+            )}
             </div>
           </div>
         </section>

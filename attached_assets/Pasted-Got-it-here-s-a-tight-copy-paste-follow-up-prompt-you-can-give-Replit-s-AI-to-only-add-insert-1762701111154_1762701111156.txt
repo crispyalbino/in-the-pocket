@@ -1,0 +1,273 @@
+Got it—here’s a tight, copy-paste **follow-up prompt** you can give Replit’s AI to **only add/insert the text and bios** into the site it already built from the earlier prompt. It assumes your stack and file structure from the previous build (Next.js App Router + Prisma + Admin panel + seeded content).
+
+---
+
+## REPLIT AI PROMPT — “CONTENT ONLY” UPDATE FOR **IN THE POCKET**
+
+**Do not change architecture or styling.** Only add/update content, seed data, and Admin defaults exactly as specified below, using the existing pages and components. Keep everything editable in Admin ➜ Settings/People/Copy. Where a file path is mentioned, adapt to the closest matching file in the current repo.
+
+### 0) What to do (quick plan)
+
+1. Insert/update copy blocks below on the specified pages and positions.
+2. Create/seed the People (hosts & sample guests) with the bios provided.
+3. Add SAA block, Sponsors copy, Contact copy, and About copy.
+4. Fill default SEO metadata (title/description) per page.
+5. Ensure all copy is editable in Admin and stored in `Setting` or relevant tables.
+6. Rebuild seed & run a content refresh (no design changes).
+
+---
+
+## 1) HOME `/` (above-the-fold + below-hero blocks)
+
+**Hero Title (H1):**
+“In The Pocket — Where Drummers Come to Play”
+
+**Hero Subtitle (H2):**
+“The world’s most electrifying live drumming show, featuring the biggest names in percussion.”
+
+**Primary CTAs:**
+
+* Watch Live → `/watch`
+* Watch Episodes → `/episodes`
+
+**About the Show (place directly under hero in a 2–3 paragraph text section):**
+
+> *In The Pocket* is a weekly live drumming broadcast bringing together the world’s most inspiring drummers for performance, discussion, and collaboration. Hosted by **Dorothea Taylor**, **Jaime Gehly**, and **Darren Cohen**, the show blends live performance, interviews, technique breakdowns, and gear talk — streamed across TikTok, YouTube, and more.
+>
+> Each week features special guests from rock, gospel, pop, and the creator world. From groove analysis to spontaneous jam sessions, *In The Pocket* celebrates the craft, culture, and community of drumming at every level.
+
+**SAA Promo Panel (place below Featured Videos / above Sponsors strip):**
+
+* **Title:** “Join the SAA Creator Community”
+* **Body:**
+
+  > The **Streaming Artist Agency (SAA)** is a network of professional live musicians and drummers helping creators turn passion into profession. Get coaching, accountability, and opportunities to grow your live presence.
+* **Buttons:** “Join SAA Discord” (external), “Visit JoinSAA.com” (external), “SAA on TikTok” (external)
+
+**Footer Socials (ensure links render):**
+YouTube | TikTok | Instagram | Discord | DrummersDiary.com | JoinSAA.com
+
+---
+
+## 2) HOSTS `/hosts`
+
+**Intro copy (top of page):**
+
+> Meet the powerhouse team behind *In The Pocket* — a trio of drummers, educators, and creators whose experience spans stages, studios, and screens worldwide.
+
+**Host: Dorothea Taylor**
+
+* **Bio:**
+
+  > Known worldwide as the **“Godmother of Drumming,”** Dorothea Taylor is a lifelong musician and educator with five decades behind the kit. Featured by **Drumeo**, **Modern Drummer**, and countless viral clips, she proves that groove, precision, and passion have no age limit — inspiring new drummers daily.
+* **Links (buttons):** Drumeo Profile (external), TikTok, YouTube, Instagram
+
+**Host: Jaime Gehly**
+
+* **Bio:**
+
+  > **Jaime Gehly** is a professional rock drummer, educator, and creator based in Malibu, CA. With 30+ years on stage — performing with **Santana**, **Slash**, **Fergie**, **Beth Hart**, and more — Jaime fuses world-class playing with modern livestreaming. As creator of **Drummer’s Diary** and founder of **SAA**, he’s redefining what it means to be a pro drummer in the digital era.
+* **Links:** DrummersDiary.com, TikTok `@drummersdiary`, YouTube, Discord, Instagram
+
+**Host: Darren Cohen**
+
+* **Bio:**
+
+  > **Darren Cohen** is a studio drummer, producer, and educator whose work spans live tours, music direction, and session recording. Known for technical precision and mentoring, Darren brings musical depth to *In The Pocket*, connecting traditional musicianship with cutting-edge performance.
+* **Links:** TikTok, Instagram, YouTube
+
+> **Placement:** Keep portrait + text alternating left/right per card. Use your existing `Person`/`Card` components.
+
+---
+
+## 3) GUESTS `/guests` (seed a few examples)
+
+Add these **guest cards** with mini blurbs (full bio field can be same text for now):
+
+* **Gabriel Faro**
+
+  > Endorsed by Meinl, Varus, ProMark, and Evans, Gabriel Faro’s hybrid setup and genre-bending performances have made him one of Brazil’s most exciting drummers.
+
+* **Lori Peters (ex-Skillet)**
+
+  > Former drummer of **Skillet**, Lori Peters brings hard-hitting grooves and powerhouse energy — now inspiring a new generation of rock drummers.
+
+* **John Sparrow (Violent Femmes)**
+
+  > Grammy-winning drummer of **Violent Femmes**, John Sparrow blends punk-folk roots with inventive percussion — including his iconic Weber-grill performances.
+
+> **Placement:** Grid of guest cards with avatar, name, short blurb, and link to Episode(s) if available.
+
+---
+
+## 4) EPISODES `/episodes` + EPISODE DETAIL
+
+**Episodes index blurb (top):**
+
+> Full episodes of *In The Pocket* — performances, interviews, and deep dives with today’s most inspiring drummers. New videos appear automatically after each show.
+
+**Episode detail (under the player):**
+
+* **Section title:** “About this Episode”
+* **Sidebar or below:** “Featuring” (guest mini-cards), “Related Highlights”, “Share This Episode”
+
+---
+
+## 5) HIGHLIGHTS `/highlights`
+
+**Intro copy (top):**
+
+> Quick hits and standout moments from the show. Perfect for a fast dose of inspiration — and for discovering new drummers to follow.
+
+---
+
+## 6) WATCH `/watch`
+
+**Offline copy (when not live):**
+
+> We’re off-air right now — catch our latest episode below and check the schedule for the next live show.
+
+---
+
+## 7) SCHEDULE `/schedule`
+
+**Intro copy (top):**
+
+> Upcoming live shows, special themes, and featured guests. Add the events to your calendar and join us live.
+
+(Seed 2–3 example events with dates you already have.)
+
+---
+
+## 8) SPONSORS `/sponsors`
+
+**Intro copy (top):**
+
+> *In The Pocket* partners with world-class brands that share our passion for music, performance, and community. From product spotlights to on-air integrations, we build campaigns that connect directly with the global drumming audience.
+
+**Stats block labels (keep values admin-editable):**
+
+* Average Live Viewers
+* Monthly Impressions
+* Social Reach
+* Engagement Rate
+* Platform Breakdown
+
+**CTA paragraph (above form/download):**
+
+> Ready to collaborate? Download our sponsor kit or reach out — we’d love to craft something that fits your goals.
+
+**Buttons/Links:** “Download Sponsor Kit” → `/public/kits/sponsor-kit.pdf`, “Contact Sponsorships” → `/contact?type=sponsor`
+
+---
+
+## 9) CONTACT `/contact`
+
+**Header copy:**
+
+> Want to collaborate, appear on the show, or learn about sponsorship opportunities? Reach out — our team replies within 48 hours.
+
+**Tab labels:** General • Sponsorship/Brand • Booking/Guest • Press
+
+**Success message (after submit):**
+
+> Thanks! Your message is in. We’ll get back to you within 48 hours.
+
+---
+
+## 10) ABOUT `/about`
+
+**Main copy block:**
+
+> *In The Pocket* was born from the idea that rhythm connects us all. It’s a space where drummers from every corner of the world — from garage bands to Grammy stages — share their stories, techniques, and inspirations.
+>
+> Filmed live each week, the show blends performance and education in an authentic, high-energy format that celebrates the art of drumming and the people behind it.
+
+---
+
+## 11) BOARD `/board`
+
+**Intro banner text (top of forum list):**
+
+> Welcome to the community board! Log in with Discord to post. Be respectful, share resources, and help other drummers grow.
+
+**Category descriptions:**
+
+* General Discussion — News, ideas, and anything drumming.
+* Episodes — Talk about recent shows and guests.
+* Gear Talk — Kits, cymbals, sticks, mics, and more.
+* SAA Creators — Stream tips, milestones, and support.
+
+---
+
+## 12) DEFAULT SEO (titles/descriptions)
+
+* **Home:** Title “In The Pocket — Live Drumming Show”
+  Description: “Weekly live performances, interviews, and technique breakdowns with top drummers. Watch live, explore episodes, highlights, guests, and more.”
+
+* **Hosts:** “In The Pocket — Hosts”
+  Description: “Meet Dorothea Taylor, Jaime Gehly, and Darren Cohen — the team behind the show.”
+
+* **Guests:** “In The Pocket — Guest Drummers”
+  Description: “Explore our guest directory and discover your new favorite drummers.”
+
+* **Episodes:** “In The Pocket — Episodes”
+  Description: “Full episodes with top drummers. New videos appear automatically after each show.”
+
+* **Highlights:** “In The Pocket — Highlights”
+  Description: “Quick, shareable moments from the show.”
+
+* **Watch:** “Watch In The Pocket Live”
+  Description: “Live player goes here when we’re on air — or catch the latest episode anytime.”
+
+* **Sponsors:** “In The Pocket — Sponsors”
+  Description: “Partnership opportunities, show stats, and our sponsor kit.”
+
+* **Schedule:** “In The Pocket — Schedule”
+  Description: “See upcoming shows and featured guests.”
+
+* **Contact:** “In The Pocket — Contact”
+  Description: “Get in touch for sponsorships, booking, press, and more.”
+
+* **About:** “In The Pocket — About the Show”
+  Description: “Our story, vision, and how we bring the global drumming community together.”
+
+---
+
+## 13) DATA MODEL / SEED UPDATES
+
+**People (Hosts)**
+Create/Update three `Person` records (role=HOST) with names, bios, and links above. Attach portraits if assets exist; otherwise use placeholders.
+
+**People (Sample Guests)**
+Create/Update three `Person` records (role=GUEST) for Gabriel Faro, Lori Peters, John Sparrow with the blurbs above.
+
+**Settings (copy blocks):**
+Add/Update `Setting` keys like:
+
+* `home.hero.title`, `home.hero.subtitle`, `home.about.html`
+* `home.saa.title`, `home.saa.body`, `home.saa.links`
+* `hosts.intro`, `guests.intro`, `episodes.intro`, `highlights.intro`, `watch.offline`, `schedule.intro`, `sponsors.intro`, `sponsors.cta`, `contact.header`, `contact.success`, `about.body`, `board.intro`, `board.categories`
+* `seo.*` per route (title/description)
+
+Seed them with the exact strings provided here.
+
+---
+
+## 14) IMPLEMENTATION HINTS (non-breaking)
+
+* Prefer updating server components that already render these sections (e.g., `app/(marketing)/page.tsx`, `app/hosts/page.tsx`, etc.).
+* If a section is missing, add a small `CopyBlock` component that reads by `Setting` key and renders markdown/HTML safely.
+* Expose these fields in Admin ➜ Settings so non-devs can edit later.
+* Keep all copy wrapped in semantic tags (h1/h2/section) for accessibility and SEO.
+
+---
+
+## 15) FINALIZE
+
+* Migrate/seed DB to include People + Settings.
+* Revalidate all affected routes (episodes, hosts, guests, home).
+* Confirm copy renders in the exact positions described.
+* Do **not** change colors, spacing, or layout structure beyond inserting the text blocks.
+
+**End of prompt.**

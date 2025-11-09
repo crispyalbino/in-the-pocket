@@ -43,7 +43,7 @@ export default function Schedule() {
                   Schedule
                 </h1>
                 <p className="text-lg text-muted-foreground max-w-2xl">
-                  Never miss a show. View our upcoming episodes and add them to your calendar.
+                  Upcoming live shows, special themes, and featured guests. Add the events to your calendar and join us live.
                 </p>
               </div>
 

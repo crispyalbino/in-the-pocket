@@ -43,8 +43,7 @@ export default function Guests() {
               Guests
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              Meet the incredible musicians who have joined us on the show. World-class drummers,
-              percussionists, and industry professionals sharing their knowledge and experiences.
+              Explore our guest directory and discover your new favorite drummers.
             </p>
           </div>
         </section>

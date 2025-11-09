@@ -64,8 +64,12 @@ export default function Home() {
               IN THE POCKET
             </h1>
             
-            <p className="text-xl md:text-2xl text-gray-200 mb-8 font-medium">
-              Live drums. Real talk. Weekly.
+            <p className="text-xl md:text-2xl text-gray-200 mb-2 font-medium">
+              Where Drummers Come to Play
+            </p>
+            
+            <p className="text-lg md:text-xl text-gray-300 mb-8">
+              The world's most electrifying live drumming show, featuring the biggest names in percussion.
             </p>
 
             {/* Countdown */}
@@ -89,15 +93,15 @@ export default function Home() {
                   Watch Live
                 </Button>
               </Link>
-              <Link href="/schedule">
+              <Link href="/episodes">
                 <Button
                   size="lg"
                   variant="secondary"
                   className="text-lg px-8 py-6 h-auto bg-white/10 backdrop-blur-md hover:bg-white/20 border-white/20 text-white"
-                  data-testid="button-view-schedule"
+                  data-testid="button-watch-episodes"
                 >
-                  <Calendar className="h-5 w-5 mr-2" />
-                  View Schedule
+                  <Play className="h-5 w-5 mr-2" />
+                  Watch Episodes
                 </Button>
               </Link>
             </div>
@@ -108,6 +112,25 @@ export default function Home() {
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 animate-bounce">
           <div className="w-6 h-10 border-2 border-white/40 rounded-full flex items-start justify-center p-2">
             <div className="w-1 h-2 bg-white/60 rounded-full" />
+          </div>
+        </div>
+      </section>
+
+      {/* About the Show */}
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="font-display text-4xl md:text-5xl tracking-tight mb-8">
+              About the Show
+            </h2>
+            <div className="prose prose-lg prose-invert max-w-none space-y-4 text-foreground">
+              <p className="text-lg leading-relaxed">
+                <em>In The Pocket</em> is a weekly live drumming broadcast bringing together the world's most inspiring drummers for performance, discussion, and collaboration. Hosted by <strong>Dorothea Taylor</strong>, <strong>Jaime Gehly</strong>, and <strong>Darren Cohen</strong>, the show blends live performance, interviews, technique breakdowns, and gear talk — streamed across TikTok, YouTube, and more.
+              </p>
+              <p className="text-lg leading-relaxed">
+                Each week features special guests from rock, gospel, pop, and the creator world. From groove analysis to spontaneous jam sessions, <em>In The Pocket</em> celebrates the craft, culture, and community of drumming at every level.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -267,33 +290,30 @@ export default function Home() {
 
             <div>
               <h2 className="font-display text-4xl md:text-5xl tracking-tight mb-4">
-                Join the SAA Community
+                Join the SAA Creator Community
               </h2>
               <p className="text-lg text-muted-foreground mb-6">
-                Streaming Artist Agency is a vibrant community of musicians, content creators,
-                and live streamers. Connect with fellow artists, share your passion, and grow
-                your audience together.
+                The <strong>Streaming Artist Agency (SAA)</strong> is a network of professional live musicians and drummers helping creators turn passion into profession. Get coaching, accountability, and opportunities to grow your live presence.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <a
-                  href="https://discord.gg/saa"
+                  href="https://discord.gg/joinsaa"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <Button variant="default" data-testid="button-saa-discord">
                     <MessageCircle className="h-5 w-5 mr-2" />
-                    Join Discord
+                    Join SAA Discord
                   </Button>
                 </a>
                 <a
-                  href="https://youtube.com/@streamingartistagency"
+                  href="https://joinsaa.com"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Button variant="outline" data-testid="button-saa-youtube">
-                    <Youtube className="h-5 w-5 mr-2" />
-                    YouTube
+                  <Button variant="outline" data-testid="button-saa-website">
+                    Visit JoinSAA.com
                   </Button>
                 </a>
                 <a
@@ -303,7 +323,7 @@ export default function Home() {
                 >
                   <Button variant="outline" data-testid="button-saa-tiktok">
                     <SiTiktok className="h-4 w-4 mr-2" />
-                    TikTok
+                    SAA on TikTok
                   </Button>
                 </a>
               </div>
