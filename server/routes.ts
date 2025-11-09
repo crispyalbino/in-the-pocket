@@ -316,16 +316,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get("/api/live", async (req, res) => {
     try {
-      // TODO: Implement YouTube API integration to check live status
-      // For now, return mock data
-      res.json({
-        isLive: false,
-        viewerCount: 0,
-        videoId: null,
-      });
+      const { checkLiveStatus } = await import("./youtube.js");
+      const channelId = req.query.channelId as string | undefined;
+      const liveStatus = await checkLiveStatus(channelId);
+      res.json(liveStatus);
     } catch (error) {
       console.error("Error fetching live status:", error);
       res.status(500).json({ error: "Failed to fetch live status" });
+    }
+  });
+
+  // ===== YouTube Videos API =====
+  
+  app.get("/api/youtube/videos", async (req, res) => {
+    try {
+      const { getLatestVideos } = await import("./youtube.js");
+      const channelId = req.query.channelId as string | undefined;
+      const maxResults = req.query.maxResults ? parseInt(req.query.maxResults as string) : 10;
+      const videos = await getLatestVideos(channelId, maxResults);
+      res.json(videos);
+    } catch (error) {
+      console.error("Error fetching YouTube videos:", error);
+      res.status(500).json({ error: "Failed to fetch YouTube videos" });
+    }
+  });
+
+  app.get("/api/youtube/channel", async (req, res) => {
+    try {
+      const { getChannelInfo } = await import("./youtube.js");
+      const channelId = req.query.channelId as string | undefined;
+      const channelInfo = await getChannelInfo(channelId);
+      res.json(channelInfo);
+    } catch (error) {
+      console.error("Error fetching channel info:", error);
+      res.status(500).json({ error: "Failed to fetch channel info" });
     }
   });
 
@@ -333,10 +357,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post("/api/cron/refresh-youtube", async (req, res) => {
     try {
-      // TODO: Implement YouTube Data API v3 integration
-      // This would fetch latest uploads and shorts from the channel
-      // For now, return success
-      res.json({ success: true, message: "YouTube refresh will be implemented in phase 3" });
+      const { getLatestVideos } = await import("./youtube.js");
+      const channelId = req.query.channelId as string | undefined;
+      
+      // Fetch latest videos from YouTube
+      const videos = await getLatestVideos(channelId, 20);
+      
+      // Store in database as episodes (if they don't exist)
+      let newCount = 0;
+      for (const video of videos) {
+        const existing = await storage.getEpisodeByVideoId(video.videoId);
+        if (!existing) {
+          await storage.createEpisode({
+            title: video.title,
+            description: video.description,
+            videoId: video.videoId,
+            thumbnailUrl: video.thumbnailUrl,
+            publishedAt: new Date(video.publishedAt),
+            season: 1,
+            episodeNumber: 0,
+          });
+          newCount++;
+        }
+      }
+      
+      res.json({ 
+        success: true, 
+        message: `YouTube refresh completed. ${newCount} new episodes added.`,
+        totalVideos: videos.length,
+        newEpisodes: newCount,
+      });
     } catch (error) {
       console.error("Error refreshing YouTube:", error);
       res.status(500).json({ error: "Failed to refresh YouTube data" });
