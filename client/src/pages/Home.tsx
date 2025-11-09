@@ -10,7 +10,7 @@ import { SponsorCard } from "@/components/SponsorCard";
 import { Play, Calendar, Youtube, MessageCircle } from "lucide-react";
 import { SiTiktok } from "react-icons/si";
 import { Link } from "wouter";
-import heroImage from "@assets/generated_images/Hero_drummer_stage_performance_c4c4f6f3.png";
+import heroImage from "@/assets/hosts/show-hero.jpg";
 import saaImage from "@assets/generated_images/SAA_community_promo_graphic_48d389e5.png";
 import { useQuery } from "@tanstack/react-query";
 
