@@ -7,42 +7,41 @@ import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Share2, User } from "lucide-react";
 import { VideoCard } from "@/components/VideoCard";
 import { useRoute } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+
+type Episode = {
+  id: number;
+  slug: string;
+  title: string;
+  description: string | null;
+  videoId: string;
+  publishedAt: string;
+  duration: number | null;
+  season: number | null;
+  episodeNumber: number | null;
+  hosts?: Array<{ id: number; name: string; photo: string | null }>;
+  guests?: Array<{ id: number; name: string; photo: string | null }>;
+  tags?: string[];
+};
 
 export default function EpisodeDetail() {
   const [, params] = useRoute("/episodes/:slug");
   const slug = params?.slug || "";
 
-  // Mock data - will be connected to backend in phase 3
-  const episode = {
-    id: 1,
-    slug,
-    title: "Jazz Drumming Masterclass",
-    description:
-      "Join us for an in-depth conversation about jazz drumming techniques, improvisation, and the art of keeping time. Our guest shares decades of experience from playing with legendary artists.",
-    videoId: "dQw4w9WgXcQ",
-    publishedAt: new Date(),
-    duration: 3600,
-    season: 1,
-    episodeNumber: 42,
-    hosts: [
-      { id: 1, name: "Dorothea Taylor", photo: null },
-      { id: 2, name: "Jaime Gehly", photo: null },
-      { id: 3, name: "Darren Cohen", photo: null },
-    ],
-    guests: [],
-    tags: ["Jazz", "Improvisation", "Technique"],
-  };
+  const { data: episode, isLoading } = useQuery<Episode>({
+    queryKey: ['/api/episodes', slug],
+    enabled: !!slug,
+  });
 
-  const relatedEpisodes = Array.from({ length: 3 }, (_, i) => ({
-    id: i + 2,
-    slug: `episode-${i + 2}`,
-    title: `Related Episode ${i + 1}`,
-    thumbnail: null,
-    duration: 3600,
-    publishedAt: new Date(),
-  }));
+  const { data: allEpisodes = [] } = useQuery<Episode[]>({
+    queryKey: ['/api/episodes'],
+  });
 
-  const formatDate = (date: Date) => {
+  const relatedEpisodes = allEpisodes
+    .filter(ep => ep.slug !== slug)
+    .slice(0, 3);
+
+  const formatDate = (date: string | Date) => {
     return new Date(date).toLocaleDateString("en-US", {
       month: "long",
       day: "numeric",
@@ -55,6 +54,37 @@ export default function EpisodeDetail() {
     const mins = Math.floor((seconds % 3600) / 60);
     return `${hours}h ${mins}m`;
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="pt-16 container mx-auto px-4 py-12">
+          <div className="animate-pulse space-y-8">
+            <div className="aspect-video bg-muted rounded-lg" />
+            <div className="h-8 bg-muted rounded w-2/3" />
+            <div className="h-4 bg-muted rounded" />
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!episode) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="pt-16 container mx-auto px-4 py-12">
+          <Card className="p-8 text-center">
+            <h2 className="font-display text-2xl mb-2">Episode Not Found</h2>
+            <p className="text-muted-foreground">The episode you're looking for doesn't exist.</p>
+          </Card>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -88,10 +118,12 @@ export default function EpisodeDetail() {
                 <div className="lg:col-span-2">
                   <div className="mb-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <Badge variant="secondary">
-                        Season {episode.season} • Episode {episode.episodeNumber}
-                      </Badge>
-                      {episode.tags.map((tag, i) => (
+                      {episode.season && episode.episodeNumber && (
+                        <Badge variant="secondary">
+                          Season {episode.season} • Episode {episode.episodeNumber}
+                        </Badge>
+                      )}
+                      {episode.tags?.map((tag, i) => (
                         <Badge key={i} variant="outline">
                           {tag}
                         </Badge>
@@ -108,13 +140,17 @@ export default function EpisodeDetail() {
                       <Calendar className="h-4 w-4" />
                       <span>{formatDate(episode.publishedAt)}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4" />
-                      <span>{formatDuration(episode.duration)}</span>
-                    </div>
+                    {episode.duration && (
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4" />
+                        <span>{formatDuration(episode.duration)}</span>
+                      </div>
+                    )}
                   </div>
 
-                  <p className="text-lg text-muted-foreground mb-8">{episode.description}</p>
+                  {episode.description && (
+                    <p className="text-lg text-muted-foreground mb-8">{episode.description}</p>
+                  )}
 
                   <Button variant="outline" data-testid="button-share">
                     <Share2 className="h-4 w-4 mr-2" />
@@ -125,25 +161,27 @@ export default function EpisodeDetail() {
                 {/* Sidebar */}
                 <div className="space-y-6">
                   {/* Hosts */}
-                  <Card className="p-6">
-                    <h3 className="font-semibold text-lg mb-4">Hosts</h3>
-                    <div className="space-y-3">
-                      {episode.hosts.map((host) => (
-                        <div key={host.id} className="flex items-center gap-3">
-                          <Avatar className="h-10 w-10">
-                            <AvatarImage src={host.photo || undefined} alt={host.name} />
-                            <AvatarFallback>
-                              <User className="h-5 w-5" />
-                            </AvatarFallback>
-                          </Avatar>
-                          <span className="font-medium">{host.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </Card>
+                  {episode.hosts && episode.hosts.length > 0 && (
+                    <Card className="p-6">
+                      <h3 className="font-semibold text-lg mb-4">Hosts</h3>
+                      <div className="space-y-3">
+                        {episode.hosts.map((host) => (
+                          <div key={host.id} className="flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                              <AvatarImage src={host.photo || undefined} alt={host.name} />
+                              <AvatarFallback>
+                                <User className="h-5 w-5" />
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="font-medium">{host.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </Card>
+                  )}
 
                   {/* Guests */}
-                  {episode.guests.length > 0 && (
+                  {episode.guests && episode.guests.length > 0 && (
                     <Card className="p-6">
                       <h3 className="font-semibold text-lg mb-4">Guests</h3>
                       <div className="space-y-3">
@@ -177,7 +215,16 @@ export default function EpisodeDetail() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {relatedEpisodes.map((ep) => (
-                  <VideoCard key={ep.id} {...ep} href={`/episodes/${ep.slug}`} />
+                  <VideoCard 
+                    key={ep.id}
+                    id={ep.id}
+                    slug={ep.slug}
+                    title={ep.title}
+                    thumbnail={`https://img.youtube.com/vi/${ep.videoId}/mqdefault.jpg`}
+                    duration={ep.duration ?? undefined}
+                    publishedAt={new Date(ep.publishedAt)}
+                    href={`/episodes/${ep.slug}`} 
+                  />
                 ))}
               </div>
             </div>

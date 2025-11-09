@@ -378,7 +378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             videoId: video.videoId,
             videoUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
             platform: "youtube",
-            thumbnailUrl: video.thumbnailUrl,
+            thumbnail: video.thumbnailUrl,
             publishedAt: new Date(video.publishedAt),
             season: 1,
             episodeNumber: 0,

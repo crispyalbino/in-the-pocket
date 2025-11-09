@@ -12,27 +12,40 @@ import {
 } from "@/components/ui/select";
 import { Search } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
+type Episode = {
+  id: number;
+  slug: string;
+  title: string;
+  thumbnail: string | null;
+  videoId: string;
+  duration: number | null;
+  publishedAt: string;
+  guests?: Array<{ id: number; name: string; photo: string | null }>;
+  season: number | null;
+  episodeNumber: number | null;
+  isFeatured: boolean | null;
+};
 
 export default function Episodes() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSeason, setSelectedSeason] = useState("all");
   const [selectedGuest, setSelectedGuest] = useState("all");
 
-  // Mock data - will be connected to backend in phase 3
-  const episodes = Array.from({ length: 12 }, (_, i) => ({
-    id: i + 1,
-    slug: `episode-${i + 1}`,
-    title: `Episode ${i + 1}: Drumming Techniques and Stories`,
-    thumbnail: null,
-    duration: 3600,
-    publishedAt: new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000),
-    guests: [
-      { id: 1, name: "Guest Artist", photo: null },
-    ],
-    season: Math.floor(i / 6) + 1,
-    episodeNumber: (i % 6) + 1,
-    isFeatured: i < 3,
-  }));
+  const { data: episodes = [], isLoading } = useQuery<Episode[]>({
+    queryKey: ['/api/episodes'],
+  });
+
+  const filteredEpisodes = episodes.filter((ep) => {
+    if (searchQuery && !ep.title.toLowerCase().includes(searchQuery.toLowerCase())) {
+      return false;
+    }
+    if (selectedSeason !== "all" && ep.season !== parseInt(selectedSeason)) {
+      return false;
+    }
+    return true;
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -98,18 +111,39 @@ export default function Episodes() {
         {/* Episodes Grid */}
         <section className="py-12">
           <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {episodes.map((episode) => (
-                <EpisodeCard key={episode.id} {...episode} />
-              ))}
-            </div>
-
-            {/* Load More */}
-            <div className="text-center mt-12">
-              <Button variant="outline" size="lg" data-testid="button-load-more">
-                Load More Episodes
-              </Button>
-            </div>
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="animate-pulse space-y-4">
+                    <div className="aspect-video bg-muted rounded-lg" />
+                    <div className="h-6 bg-muted rounded w-3/4" />
+                    <div className="h-4 bg-muted rounded w-1/2" />
+                  </div>
+                ))}
+              </div>
+            ) : filteredEpisodes.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredEpisodes.map((episode) => (
+                  <EpisodeCard 
+                    key={episode.id} 
+                    id={episode.id}
+                    slug={episode.slug}
+                    title={episode.title}
+                    thumbnail={episode.thumbnail || `https://img.youtube.com/vi/${episode.videoId}/mqdefault.jpg`}
+                    duration={episode.duration ?? undefined}
+                    publishedAt={new Date(episode.publishedAt)}
+                    guests={episode.guests ?? []}
+                    season={episode.season ?? undefined}
+                    episodeNumber={episode.episodeNumber ?? undefined}
+                    isFeatured={episode.isFeatured ?? false}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">No episodes found matching your filters.</p>
+              </div>
+            )}
           </div>
         </section>
       </div>
