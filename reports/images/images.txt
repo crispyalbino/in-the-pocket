@@ -1,0 +1,32 @@
+Image Audit Report - 2025-11-10T05:52:09.397Z
+============================================================
+
+Total Issues: 8
+Errors: 0
+Warnings: 8
+
+============================================================
+
+[WARNING] client/public/assets/hosts/show-hero.jpg
+  Large image file: 2500KB (consider optimization)
+
+[WARNING] client/public/assets/hosts/jaime-generated.png
+  Large image file: 1196KB (consider optimization)
+
+[WARNING] client/public/assets/hosts/jaime-gehly.png
+  Large image file: 3855KB (consider optimization)
+
+[WARNING] client/public/assets/hosts/jaime-gehly-action.png
+  Large image file: 3855KB (consider optimization)
+
+[WARNING] client/public/assets/hosts/dorothea-taylor.png
+  Large image file: 1057KB (consider optimization)
+
+[WARNING] client/public/assets/hosts/dorothea-generated.png
+  Large image file: 1212KB (consider optimization)
+
+[WARNING] client/public/assets/hosts/darren-generated.png
+  Large image file: 1174KB (consider optimization)
+
+[WARNING] client/public/assets/hosts/darren-cohen.png
+  Large image file: 13356KB (consider optimization)
