@@ -200,17 +200,19 @@ export default function Sponsors() {
           <div className="container mx-auto px-4">
             <Card className="p-8 md:p-12 text-center max-w-2xl mx-auto">
               <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-4">
-                Download Sponsor Kit
+                Download Sponsorship Presentation
               </h2>
               <p className="text-muted-foreground mb-6">
-                Get detailed information about our audience, deliverables, and partnership
-                opportunities. Everything you need to make an informed decision.
+                Get detailed information about our audience reach, engagement metrics, and sponsorship
+                opportunities. Learn how we can help your brand connect with millions of drummers worldwide.
               </p>
 
-              <Button size="lg" data-testid="button-download-kit">
-                <Download className="h-5 w-5 mr-2" />
-                Download PDF Kit
-              </Button>
+              <a href="/sponsorship-deck.pdf" download="In-The-Pocket-Sponsorship-Deck.pdf">
+                <Button size="lg" data-testid="button-download-kit">
+                  <Download className="h-5 w-5 mr-2" />
+                  Download Sponsorship Deck
+                </Button>
+              </a>
             </Card>
           </div>
         </section>
