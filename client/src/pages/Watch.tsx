@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LiveBadge } from "@/components/LiveBadge";
+import { Countdown } from "@/components/Countdown";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -172,7 +173,7 @@ export default function Watch() {
 
                   <h3 className="font-display text-2xl md:text-3xl mb-4">{nextShow.title}</h3>
 
-                  <div className="flex flex-col sm:flex-row gap-4 text-sm text-muted-foreground mb-4">
+                  <div className="flex flex-col sm:flex-row gap-4 text-sm text-muted-foreground mb-6">
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4" />
                       <span>
@@ -190,9 +191,17 @@ export default function Watch() {
                           hour: "numeric",
                           minute: "2-digit",
                           hour12: true,
-                        })}
+                          timeZone: "America/Los_Angeles",
+                        })}{" "}
+                        PT
                       </span>
                     </div>
+                  </div>
+
+                  {/* Countdown Timer */}
+                  <div className="mb-6">
+                    <p className="text-sm text-muted-foreground mb-3 text-center">Show starts in:</p>
+                    <Countdown targetDate={new Date(nextShow.startAt)} />
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-4">
