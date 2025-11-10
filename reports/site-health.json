@@ -1,0 +1,36 @@
+{
+  "timestamp": "2025-11-10T21:22:34.140Z",
+  "checks": [
+    {
+      "name": "SEO Files",
+      "status": "PASS",
+      "details": "robots.txt: ✓, sitemap.xml: ✓"
+    },
+    {
+      "name": "Page Components",
+      "status": "PASS",
+      "details": "All 14 pages exist"
+    },
+    {
+      "name": "Host Photos",
+      "status": "WARN",
+      "details": "Missing: dorothea.png, jaime.png, darren.png"
+    },
+    {
+      "name": "Design Guidelines",
+      "status": "PASS",
+      "details": "design_guidelines.md exists"
+    },
+    {
+      "name": "Database Schema",
+      "status": "PASS",
+      "details": "schema.ts exists"
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "passed": 4,
+    "warnings": 1,
+    "failed": 0
+  }
+}
