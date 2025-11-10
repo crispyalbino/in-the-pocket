@@ -4,8 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
 
 interface VideoCardProps {
-  id: number;
-  slug: string;
+  id?: number;
+  slug?: string;
   title: string;
   thumbnail: string | null;
   duration?: number;
@@ -13,6 +13,7 @@ interface VideoCardProps {
   platform?: string;
   href: string;
   featured?: boolean;
+  "data-testid"?: string;
 }
 
 export function VideoCard({
