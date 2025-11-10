@@ -49,6 +49,9 @@ export function SponsorCard({ id, name, logo, url, tier, blurb }: SponsorCardPro
             <img
               src={logo}
               alt={name}
+              width="200"
+              height="80"
+              loading="lazy"
               className="max-h-20 max-w-full object-contain"
               data-testid={`img-logo-${id}`}
             />
