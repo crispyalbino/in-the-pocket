@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
+import { PageMeta } from "@/components/PageMeta";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { useState } from "react";
 
@@ -20,6 +21,10 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Contact Us - In The Pocket"
+        description="Get in touch with In The Pocket. Questions about the show, guest appearances, or sponsorship opportunities? We'd love to hear from you."
+      />
       <Header />
 
       <div className="pt-16">

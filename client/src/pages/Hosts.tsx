@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageMeta } from "@/components/PageMeta";
 import { ExternalLink, User, MessageCircle } from "lucide-react";
 import { SiYoutube, SiTiktok, SiInstagram } from "react-icons/si";
 import { useQuery } from "@tanstack/react-query";
@@ -15,6 +16,10 @@ export default function Hosts() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Meet Your Hosts - In The Pocket"
+        description="Meet Dorothea Taylor, Jaime Gehly, and Darren Cohen - the powerhouse team behind In The Pocket. Drummers, educators, and creators with experience spanning stages, studios, and screens worldwide."
+      />
       <Header />
 
       <div className="pt-16">

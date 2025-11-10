@@ -7,6 +7,7 @@ import { CountdownTimer } from "@/components/CountdownTimer";
 import { EpisodeCard } from "@/components/EpisodeCard";
 import { VideoCard } from "@/components/VideoCard";
 import { SponsorCard } from "@/components/SponsorCard";
+import { PageMeta, createOrganizationSchema, createWebSiteSchema } from "@/components/PageMeta";
 import { Play, Calendar, Youtube, MessageCircle } from "lucide-react";
 import { SiTiktok } from "react-icons/si";
 import { Link } from "wouter";
@@ -76,6 +77,15 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="In The Pocket - Where Drummers Come to Play"
+        description="The world's most electrifying live drumming show, featuring world-class drummers, industry professionals, and educators. Watch live every Monday at 5pm PT on TikTok."
+        ogImage={heroImage}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@graph': [createOrganizationSchema(), createWebSiteSchema()],
+        }}
+      />
       <Header />
 
       {/* Hero Section */}

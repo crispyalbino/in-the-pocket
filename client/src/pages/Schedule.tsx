@@ -2,6 +2,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ScheduleEvent } from "@/components/ScheduleEvent";
 import { Button } from "@/components/ui/button";
+import { PageMeta } from "@/components/PageMeta";
 import { Calendar as CalendarIcon, Download } from "lucide-react";
 
 export default function Schedule() {
@@ -31,6 +32,10 @@ export default function Schedule() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Schedule - In The Pocket"
+        description="Upcoming live shows, special themes, and featured guests. Join us every Monday at 5pm PT/8pm ET on TikTok for world-class drumming performances and interviews."
+      />
       <Header />
 
       <div className="pt-16">

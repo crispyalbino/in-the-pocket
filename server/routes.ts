@@ -537,6 +537,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== SEO Routes =====
+  
+  // Sitemap.xml
+  app.get("/sitemap.xml", async (req, res) => {
+    try {
+      const baseUrl = "https://inthepocketshow.com";
+      const episodes = await storage.getEpisodes({});
+      const people = await storage.getPeople({ role: 'host' });
+      const guests = await storage.getPeople({ role: 'guest' });
+      
+      const urls = [
+        { loc: '/', changefreq: 'daily', priority: 1.0 },
+        { loc: '/watch', changefreq: 'always', priority: 1.0 },
+        { loc: '/episodes', changefreq: 'daily', priority: 0.9 },
+        { loc: '/highlights', changefreq: 'daily', priority: 0.8 },
+        { loc: '/hosts', changefreq: 'monthly', priority: 0.8 },
+        { loc: '/guests', changefreq: 'weekly', priority: 0.7 },
+        { loc: '/schedule', changefreq: 'weekly', priority: 0.8 },
+        { loc: '/sponsors', changefreq: 'monthly', priority: 0.6 },
+        { loc: '/contact', changefreq: 'monthly', priority: 0.5 },
+        { loc: '/about', changefreq: 'monthly', priority: 0.5 },
+        { loc: '/board', changefreq: 'weekly', priority: 0.5 },
+        { loc: '/press', changefreq: 'monthly', priority: 0.4 },
+        ...episodes.map(ep => ({
+          loc: `/episodes/${ep.slug}`,
+          changefreq: 'monthly',
+          priority: 0.7,
+          lastmod: ep.publishedAt,
+        })),
+        ...guests.map(g => ({
+          loc: `/guests/${g.slug}`,
+          changefreq: 'monthly',
+          priority: 0.6,
+        })),
+      ];
+      
+      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(url => `  <url>
+    <loc>${baseUrl}${url.loc}</loc>
+    ${url.lastmod ? `<lastmod>${new Date(url.lastmod).toISOString()}</lastmod>` : ''}
+    <changefreq>${url.changefreq}</changefreq>
+    <priority>${url.priority}</priority>
+  </url>`).join('\n')}
+</urlset>`;
+      
+      res.header('Content-Type', 'application/xml');
+      res.send(sitemap);
+    } catch (error) {
+      console.error("Error generating sitemap:", error);
+      res.status(500).send('Error generating sitemap');
+    }
+  });
+  
+  // Robots.txt
+  app.get("/robots.txt", (req, res) => {
+    const robotsTxt = `# In The Pocket - Robots.txt
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+
+# Sitemaps
+Sitemap: https://inthepocketshow.com/sitemap.xml
+
+# Crawl-delay for polite bots
+Crawl-delay: 1`;
+    
+    res.header('Content-Type', 'text/plain');
+    res.send(robotsTxt);
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

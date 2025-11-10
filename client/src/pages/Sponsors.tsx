@@ -5,6 +5,7 @@ import { StatCard } from "@/components/StatCard";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PageMeta } from "@/components/PageMeta";
 import { Eye, Play, TrendingUp, Users, Download } from "lucide-react";
 import { Link } from "wouter";
 
@@ -71,6 +72,10 @@ export default function Sponsors() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Sponsors & Partners - In The Pocket"
+        description="Partner with In The Pocket to reach over 200 million views and connect with passionate drummers worldwide. Explore our sponsorship opportunities and audience reach."
+      />
       <Header />
 
       <div className="pt-16">

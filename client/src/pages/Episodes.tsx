@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PageMeta } from "@/components/PageMeta";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -49,6 +50,10 @@ export default function Episodes() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Full Episodes - In The Pocket"
+        description="Watch complete episodes of In The Pocket featuring performances, interviews, and deep dives with today's most inspiring drummers. New videos added weekly."
+      />
       <Header />
 
       <div className="pt-16">

@@ -4,6 +4,7 @@ import { LiveBadge } from "@/components/LiveBadge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageMeta } from "@/components/PageMeta";
 import { Calendar, Clock } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -55,6 +56,11 @@ export default function Watch() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Watch Live - In The Pocket"
+        description="Watch In The Pocket live every Monday at 5pm PT/8pm ET on TikTok. Featuring world-class drummers in live performances, interviews, and jam sessions."
+        ogType="video.other"
+      />
       <Header />
 
       <div className="pt-16">

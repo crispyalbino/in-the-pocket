@@ -2,25 +2,36 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { VideoCard } from "@/components/VideoCard";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PageMeta } from "@/components/PageMeta";
+import { useQuery } from "@tanstack/react-query";
+
+type Highlight = {
+  id: number;
+  title: string;
+  videoUrl: string;
+  videoId: string;
+  platform: string;
+  thumbnailUrl: string | null;
+  publishedAt: string;
+  duration: number | null;
+  isPinned: boolean;
+};
 
 export default function Highlights() {
-  // Mock data - will be connected to backend in phase 3
-  const highlights = Array.from({ length: 16 }, (_, i) => ({
-    id: i + 1,
-    slug: `highlight-${i + 1}`,
-    title: `Amazing Drum Solo ${i + 1}`,
-    thumbnail: null,
-    duration: 120 + Math.floor(Math.random() * 180),
-    publishedAt: new Date(Date.now() - i * 2 * 24 * 60 * 60 * 1000),
-    platform: "youtube",
-    featured: i < 4,
-  }));
+  const { data: highlights = [], isLoading } = useQuery<Highlight[]>({
+    queryKey: ['/api/highlights'],
+  });
 
-  const pinnedHighlights = highlights.filter((h) => h.featured);
-  const regularHighlights = highlights.filter((h) => !h.featured);
+  const pinnedHighlights = highlights.filter((h) => h.isPinned);
+  const regularHighlights = highlights.filter((h) => !h.isPinned);
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Highlights - In The Pocket"
+        description="Quick hits and standout moments from In The Pocket. Perfect for a fast dose of drumming inspiration and discovering new artists to follow."
+      />
       <Header />
 
       <div className="pt-16">
@@ -37,7 +48,18 @@ export default function Highlights() {
         </section>
 
         {/* Pinned Highlights */}
-        {pinnedHighlights.length > 0 && (
+        {isLoading ? (
+          <section className="py-12 bg-card">
+            <div className="container mx-auto px-4">
+              <Skeleton className="h-10 w-48 mb-8" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="aspect-video" />
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : pinnedHighlights.length > 0 && (
           <section className="py-12 bg-card">
             <div className="container mx-auto px-4">
               <div className="flex items-center gap-3 mb-8">
@@ -51,9 +73,14 @@ export default function Highlights() {
                 {pinnedHighlights.map((highlight) => (
                   <VideoCard
                     key={highlight.id}
-                    {...highlight}
-                    href={`/highlights#${highlight.id}`}
+                    title={highlight.title}
+                    thumbnail={highlight.thumbnailUrl}
+                    duration={highlight.duration || 0}
+                    publishedAt={new Date(highlight.publishedAt)}
+                    platform={highlight.platform}
+                    href={highlight.videoUrl}
                     featured={true}
+                    data-testid={`card-highlight-${highlight.id}`}
                   />
                 ))}
               </div>
@@ -68,15 +95,32 @@ export default function Highlights() {
               All Highlights
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {regularHighlights.map((highlight) => (
-                <VideoCard
-                  key={highlight.id}
-                  {...highlight}
-                  href={`/highlights#${highlight.id}`}
-                />
-              ))}
-            </div>
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <Skeleton key={i} className="aspect-video" />
+                ))}
+              </div>
+            ) : regularHighlights.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {regularHighlights.map((highlight) => (
+                  <VideoCard
+                    key={highlight.id}
+                    title={highlight.title}
+                    thumbnail={highlight.thumbnailUrl}
+                    duration={highlight.duration || 0}
+                    publishedAt={new Date(highlight.publishedAt)}
+                    platform={highlight.platform}
+                    href={highlight.videoUrl}
+                    data-testid={`card-highlight-${highlight.id}`}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">No highlights available yet. Check back soon!</p>
+              </div>
+            )}
           </div>
         </section>
       </div>
