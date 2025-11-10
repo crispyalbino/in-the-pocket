@@ -16,6 +16,62 @@ app.use(express.json({
 }));
 app.use(express.urlencoded({ extended: false }));
 
+// Security headers middleware
+app.use((req, res, next) => {
+  const isDevelopment = process.env.NODE_ENV === "development";
+  
+  // Content Security Policy - stricter in production
+  const cspDirectives = [
+    "default-src 'self'",
+    isDevelopment 
+      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'" // Vite dev HMR needs unsafe-eval
+      : "script-src 'self'", // Production: strict - no unsafe directives
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // unsafe-inline needed for React/Tailwind
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: https: blob:",
+    "media-src 'self' https:",
+    isDevelopment
+      ? "connect-src 'self' https://www.youtube.com https://img.youtube.com wss: ws:" // Dev needs WebSocket
+      : "connect-src 'self' https://www.youtube.com https://img.youtube.com",
+    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests"
+  ];
+  
+  res.setHeader("Content-Security-Policy", cspDirectives.join("; "));
+
+  // Prevent clickjacking
+  res.setHeader("X-Frame-Options", "DENY");
+  
+  // Prevent MIME type sniffing
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  
+  // Control referrer information
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  
+  // Remove X-Powered-By header (security through obscurity)
+  res.removeHeader("X-Powered-By");
+  
+  // Permissions Policy (formerly Feature Policy)
+  res.setHeader(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  );
+  
+  // HSTS (only in production)
+  if (!isDevelopment) {
+    res.setHeader(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains; preload"
+    );
+  }
+  
+  next();
+});
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
