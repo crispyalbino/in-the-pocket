@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PageMeta } from "@/components/PageMeta";
 import { Search } from "lucide-react";
 import { useState } from "react";
 
@@ -33,6 +34,10 @@ export default function Guests() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Guest Artists - In The Pocket"
+        description="Explore our directory of talented guest drummers and percussionists who've appeared on In The Pocket. Discover new artists and their episodes."
+      />
       <Header />
 
       <div className="pt-16">

@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { PageMeta } from "@/components/PageMeta";
 import { ExternalLink, User } from "lucide-react";
 import { EpisodeCard } from "@/components/EpisodeCard";
 import { useRoute } from "wouter";
@@ -42,6 +43,10 @@ export default function GuestDetail() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title={`${guest.name} - Guest Artist - In The Pocket`}
+        description={`${guest.bio.slice(0, 150)}... View all episodes featuring ${guest.name} on In The Pocket.`}
+      />
       <Header />
 
       <div className="pt-16">

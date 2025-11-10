@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
+import { PageMeta } from "@/components/PageMeta";
 import { Play, Mic, Users, Zap } from "lucide-react";
 
 export default function About() {
@@ -33,6 +34,10 @@ export default function About() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="About - In The Pocket"
+        description="The heartbeat of the drumming community. Learn about In The Pocket's mission to connect drummers through live shows, real conversations, and authentic content every Monday at 8pm ET."
+      />
       <Header />
 
       <div className="pt-16">

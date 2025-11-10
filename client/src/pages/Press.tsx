@@ -2,6 +2,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { PageMeta } from "@/components/PageMeta";
 import { Download, Mail, FileText, Image as ImageIcon } from "lucide-react";
 import { Link } from "wouter";
 
@@ -28,6 +29,10 @@ export default function Press() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Press & Media - In The Pocket"
+        description="Media resources, press kit, and contact information for In The Pocket. Download logos, photos, press releases, and brand assets for media coverage and partnerships."
+      />
       <Header />
 
       <div className="pt-16">

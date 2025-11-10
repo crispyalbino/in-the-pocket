@@ -3,6 +3,7 @@ import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PageMeta } from "@/components/PageMeta";
 import { MessageCircle, Users, Clock, Lock } from "lucide-react";
 import { SiDiscord } from "react-icons/si";
 
@@ -45,6 +46,10 @@ export default function Board() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Message Board - In The Pocket"
+        description="Join the In The Pocket community. Connect with fellow drummers, discuss episodes, share gear knowledge, and be part of our growing community."
+      />
       <Header />
 
       <div className="pt-16">

@@ -1,9 +1,14 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PageMeta } from "@/components/PageMeta";
 
 export default function Terms() {
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Terms of Service - In The Pocket"
+        description="Terms of Service for In The Pocket. Review the terms and conditions for using our website, message board, and services."
+      />
       <Header />
 
       <div className="pt-16">

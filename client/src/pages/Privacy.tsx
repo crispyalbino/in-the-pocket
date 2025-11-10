@@ -1,9 +1,14 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PageMeta } from "@/components/PageMeta";
 
 export default function Privacy() {
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title="Privacy Policy - In The Pocket"
+        description="Privacy policy for In The Pocket. Learn how we collect, use, and protect your personal information when you use our website and services."
+      />
       <Header />
 
       <div className="pt-16">
