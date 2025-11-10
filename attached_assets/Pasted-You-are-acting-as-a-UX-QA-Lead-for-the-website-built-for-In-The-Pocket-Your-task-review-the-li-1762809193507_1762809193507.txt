@@ -1,0 +1,60 @@
+You are acting as a UX & QA Lead for the website built for “In The Pocket”. Your task: review the live site from a visitor’s perspective, produce feedback and then implement fixes. This includes usability, navigation, performance, accessibility, content completeness, sponsorship conversion, mobile experience, and brand-alignment.
+
+Phase 1 – Visitor Review:
+
+Navigate the site as a first-time visitor. Ask: What is this show? When does it happen? How can I watch? How can I engage or sponsor?
+
+Check the “Watch” page for correct live/off-air status, clear embed or fallback, visible next show countdown.
+
+Verify main navigation is easy: Home / Watch / Episodes / Highlights / Hosts / Guests / Schedule / Sponsors / Contact / Board. On mobile ensure the menu works and no horizontal scroll.
+
+Confirm content completeness: Hosts cards (images + bios + external links), Guests grid (images + blurbs), Episodes list (thumbnails + titles + dates), Upcoming schedule with clear time zone.
+
+Review performance: Page load is fast (especially mobile), hero video or background doesn’t block initial render, lazy-load non-critical media, image widths/heights set, no layout shift.
+
+Check accessibility: All images have alt text (or alt=""), text contrast meets WCAG AA, focus states visible, keyboard navigation works, form controls labelled.
+
+Examine sponsor page: Logos crisp and linked, clear stats (Average Viewers / Monthly Impressions / Social Reach / Engagement Rate) editable via Admin, “Download Sponsor Kit” button works, sponsorship CTA clear.
+
+Test message board: Reader sees some content before login, Discord login works, posting works, moderation tools available, rate-limiting/flood protection in place.
+
+Verify SEO / social sharing: Each page has appropriate title & description, OpenGraph image & Twitter card, sitemap.xml and robots.txt exist, share preview is clean and branded.
+
+Brand alignment: The visual theme feels drummer-centric, not generic; hero section communicates live drumming vibe; hosts/guests imagery and bios reflect the drummer community.
+
+Conversion paths: First-time visitor should easily find “Watch Live Now”, “See Episodes”, “Join Discord / SAA”, “Sponsor Us” without needing to scroll excessively or dig.
+
+Phase 2 – Fix and Stabilize:
+For each issue found, implement a fix with the following priority order:
+
+Live/off-air UX (clear status & next steps)
+
+Navigation & mobile usability
+
+Content completeness (hosts/guests/episodes/populated)
+
+Performance & readability on mobile
+
+Sponsor page polish & CTA clarity
+
+Also:
+
+Add diagnostics: scripts to output site health reports (link checker, performance, accessibility). Artifacts saved under /reports.
+
+Use feature flags so if any major integration fails (YouTube API, Discord login, ingestion) the site gracefully degrades with user-friendly fallback.
+
+Ensure all copy blocks (hero, about, host bios, guest blurbs, sponsor intro/CTA, contact intro/success, board intro, schedule intro, highlights intro) are editable in the Admin panel.
+
+Maintain the existing architecture, visual design, and brand styling. Changes should be meaningful but not disruptive to the look & feel.
+
+Phase 3 – Deliverables:
+
+A summary reports/summary.txt describing issues found, fixes applied, outstanding items, and metrics (e.g., load time before/after).
+
+Updated /admin/reports page linking all diagnostics artifacts.
+
+Confirmed site behavior: Home, Watch, Episodes, Sponsors, Board routes render without error or blank screen; mobile nav works; editor/editorial content appear.
+
+Provide a short report of “Top 5 priority fixes applied” and next steps for continuous improvement.
+
+Begin with the visitor review and list all issues found, then proceed with fixes according to priority. Do not reorder or redesign the site – only stabilize, polish, make it fully visitor-ready.
