@@ -448,7 +448,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             });
             peopleCreated++;
           } else {
-            // Update order, bio, and links if they're different
+            // Update order, bio, links, and endorsements if they're different
             const updates: any = {};
             if ((person as any).order !== undefined && existing.order !== (person as any).order) {
               updates.order = (person as any).order;
@@ -458,6 +458,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             if (person.links && JSON.stringify(existing.links) !== JSON.stringify(person.links)) {
               updates.links = person.links;
+            }
+            if (person.endorsements && JSON.stringify(existing.endorsements) !== JSON.stringify(person.endorsements)) {
+              updates.endorsements = person.endorsements;
             }
             if (Object.keys(updates).length > 0) {
               await db.update(people).set(updates).where(eq(people.id, existing.id));
