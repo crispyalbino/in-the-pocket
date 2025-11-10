@@ -1,0 +1,159 @@
+Context: The site is already built. Do not change the stack or overall design language. Run a thorough QA pass and apply fixes. Make everything measurable (Lighthouse/axe reports), and keep all changes minimal, scoped, and reversible.
+
+1) Automated QA (create scripts + leave artifacts)
+
+Add npm scripts and run them now; save reports to /reports:
+
+npm run audit:lighthouse → Desktop & Mobile reports (Home, Watch, Episodes, Episode Detail (one slug), Highlights, Hosts, Guests, Schedule, Sponsors, Contact, Board, About).
+
+npm run audit:axe → Accessibility scan for the same routes (axe-core CLI).
+
+npm run audit:links → Broken link checker across internal routes.
+
+npm run audit:images → Flag <img> without alt, images missing width/height, and oversized assets.
+
+Output: /reports/{route}/{timestamp}-lighthouse.html, /reports/{route}/{timestamp}-axe.json, /reports/link-check.txt, /reports/images.txt.
+
+Add a simple /admin/reports page (admin only) listing and linking latest reports.
+
+2) Accessibility fixes (axe must pass or have waivers)
+
+Ensure semantic headings (one H1 per page).
+
+Add visible focus states and ensure keyboard navigation works in header, menus, carousels, tabs.
+
+Replace any non-descriptive link text with descriptive text (e.g., “View Episode” → includes episode title).
+
+All images: alt text; decorative images alt="".
+
+Provide labels/ARIA for carousels, sliders, and video iframes (title attr).
+
+Color contrast: verify text vs background meets WCAG AA (fix Tailwind classes if not).
+
+hCaptcha: ensure accessible label and error state messaging.
+
+3) SEO + Social metadata (per route)
+
+Implement per-page <Metadata>: title ≤ 60 chars, meta description 140–160 chars (use copy from the “CONTENT ONLY” prompt I provided earlier).
+
+Add OpenGraph + Twitter cards (image, title, description); if missing, auto-generate OG images via @vercel/og using episode/guest data.
+
+Add JSON-LD:
+
+Home: Organization + WebSite.
+
+Episodes index/detail: VideoObject with uploadDate, duration, thumbnailUrl, embedUrl.
+
+Schedule: Event for future shows.
+
+Sponsors: Organization/OfferCatalog for tiers.
+
+Ensure /sitemap.xml and /robots.txt exist and include all main routes; ping after build.
+
+4) Performance & media
+
+Convert all images to next/image with explicit width/height and lazy loading.
+
+Ensure responsive images (sizes/srcset) and avoid layout shift (no CLS).
+
+Defer non-critical scripts; remove unused CSS (Tailwind purge is on), and dead code paths.
+
+Add preconnect to YouTube, fonts, and analytics domains when used.
+
+Video embeds: use privacy-enhanced YouTube (youtube-nocookie.com), set loading="lazy" for non-hero embeds, and placeholder thumbnails (click-to-play) for highlights grids to reduce initial JS.
+
+5) Live page & embeds hardening
+
+/watch:
+
+If live: YouTube Live embed shows with accessible title and fallback text.
+
+If off-air: show “Off-Air” panel + latest episode + countdown to next ShowEvent.
+
+Add error boundaries and a graceful “retry” for API failures.
+
+Cache live-status response (60s); handle API-key-missing state with a helpful admin notice (visible only when logged in).
+
+6) Feeds & ingestion reliability
+
+YouTube ingestion:
+
+De-dupe by videoId; guard against quota errors; backoff with retry.
+
+Add Admin → “Refresh Now” button that calls a server action; show success/failure toast.
+
+If YOUTUBE_API_KEY missing, fall back to channel RSS; log a warning in Admin dashboard.
+
+Highlights playlist: if unset, allow setting the playlist ID in Admin → Settings; gracefully show a placeholder grid.
+
+7) Content placement sanity check
+
+Insert/update copy blocks exactly as defined in the CONTENT ONLY prompt (hero, about, hosts bios, guests blurbs, highlights intro, sponsors intro/CTA, contact header/success, about text, board intro, schedule intro, watch offline text).
+
+Verify each block renders in the specified position and is editable in Admin → Settings.
+
+Ensure Hosts/Guests pages alternate image/text layouts and collapse nicely on mobile.
+
+8) Forms & email
+
+/contact: confirm zod validation, hCaptcha, server action, and Nodemailer send (use env fallbacks and render visible admin-only warning if SMTP not configured).
+
+Add honeypot + simple IP rate limit to prevent spam.
+
+Store submissions in ContactSubmission and display in Admin with pagination and CSV export.
+
+9) Message board hardening
+
+Require Discord OAuth to post; confirm roles for MOD/ADMIN.
+
+Add rate limit per user/IP; flood control; basic profanity list.
+
+Make editor accessible (labels, toolbar aria); image upload size caps and MIME checks.
+
+Add report button and moderation queue.
+
+10) Sponsors hub polish
+
+Show sponsor logos with aria-label + rel="sponsored noopener" for external links.
+
+Ensure the Sponsor Kit PDF builds with current stats & CTA; add a checksum/version label on the PDF.
+
+Editable rolling-90-day metrics; display — if missing rather than 0.
+
+11) Error handling & 404/500 pages
+
+Create friendly /404 and /500 pages with links back to Home/Episodes/Watch and a search input.
+
+Add global error boundary with minimal brand styling.
+
+12) Internationalization & time zones
+
+Ensure dates/times use America/Los_Angeles by default (admin-selectable); display viewer’s local time with Intl.DateTimeFormat for schedule.
+
+Use ISO dates in schema; human-readable on UI.
+
+13) Security & headers
+
+Add security headers via Next middleware: Content-Security-Policy (allow YouTube embeds), X-Frame-Options: SAMEORIGIN (except watch page as needed), Referrer-Policy, X-Content-Type-Options, Strict-Transport-Security.
+
+Sanitize any markdown/HTML copy blocks (DOMPurify on server).
+
+14) DX & documentation
+
+Update README with: env setup, YouTube keys, how to run audits, where to see reports, and how to refresh feeds.
+
+Add CI step (optional) to fail on broken links or axe violations above a threshold.
+
+15) Deliverables (must exist when done)
+
+/reports/ folder with latest Lighthouse, axe, link, and image audits.
+
+Admin Reports page listing artifacts.
+
+Passing axe (no critical issues) and Lighthouse ≥90 (Performance, Access., Best Practices, SEO) on Home & Episodes pages.
+
+Working /sitemap.xml, /robots.txt, OG images, JSON-LD.
+
+Stable /watch live/off-air behaviors and resilient ingestion with clear admin warnings if envs are missing.
+
+Apply the fixes above, re-seed content if needed, and re-run all audits. Provide a short summary of what changed in /reports/summary.txt. Keep visual changes minimal—this is a quality and reliability pass.
