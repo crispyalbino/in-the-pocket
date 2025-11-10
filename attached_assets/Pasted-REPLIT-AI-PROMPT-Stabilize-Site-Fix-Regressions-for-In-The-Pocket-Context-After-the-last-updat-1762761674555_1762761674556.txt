@@ -1,0 +1,158 @@
+REPLIT AI PROMPT — Stabilize Site & Fix Regressions for In The Pocket
+
+Context: After the last update, some areas improved but others broke. Perform a targeted regression assessment and fix issues without changing the overall design or stack. Keep changes scoped, reversible, and well-documented.
+
+0) Ground rules
+
+Don’t change the visual design system or page IA.
+
+Prefer small PR-style commits with clear messages.
+
+Everything must be editable in Admin as before.
+
+Default timezone: America/Los_Angeles.
+
+1) Snapshot + diagnostics (create scripts; save artifacts)
+
+Add npm scripts and run now; write outputs to /reports:
+
+npm run smoke: ping these routes and record status+render time: / /watch /episodes /episodes/[slug] /highlights /hosts /guests /schedule /sponsors /contact /board /about /admin.
+
+npm run env:check: verify required envs exist (NEXTAUTH, DISCORD, YOUTUBE keys, SMTP, HCAPTCHA). If missing, show admin-only banner on every page with a precise message.
+
+npm run db:check: run a Prisma client/schema compatibility check; print pending migrations and invalid relations.
+
+npm run linkcheck: internal broken link scan.
+
+Write results to:
+
+/reports/{timestamp}-smoke.json
+
+/reports/{timestamp}-env.json
+
+/reports/{timestamp}-db.json
+
+/reports/{timestamp}-links.txt
+
+Add /admin/reports (admin-only) to view the latest artifacts.
+
+2) Common breakage triage (fix these if present)
+
+Prisma/DB mismatch
+
+If “Prisma Client version X” vs “schema generated Y” mismatch: regenerate client, run pending migrations, and reseed non-destructively.
+
+If new Settings keys missing, add defaults to seed and mark as optional in code (null-safe).
+
+App Router routing / 404s
+
+Ensure each route file exists and exports a component:
+app/(marketing)/page.tsx, app/watch/page.tsx, app/episodes/page.tsx, app/episodes/[slug]/page.tsx, app/highlights/page.tsx, app/hosts/page.tsx, app/guests/page.tsx, app/schedule/page.tsx, app/sponsors/page.tsx, app/contact/page.tsx, app/board/page.tsx, app/about/page.tsx, app/admin/page.tsx.
+
+Add error.tsx and loading.tsx for /watch, /episodes, and /episodes/[slug] to avoid blank screens on slow APIs.
+
+Hydration/SSR crashes
+
+Audit console for “Text content does not match server rendered HTML” and wrap client-only widgets (carousels, charts, video toggles) in use client components; guard with typeof window checks.
+
+Remove stateful logic from server components.
+
+YouTube ingestion / Live status
+
+If YOUTUBE_API_KEY missing or quota errors: fall back to channel RSS with a clear admin banner.
+
+De-dupe by videoId, backoff-retry with jitter, and cache 60s.
+
+Add an Admin “Refresh Now” button with success/fail toast.
+
+Embeds & CSP
+
+Use youtube-nocookie.com embeds with title and loading="lazy".
+
+Update CSP in middleware to allow YouTube iframes and image domains; fix any blocked embeds.
+
+Images
+
+Convert raw <img> to next/image with width/height; set alt or alt="" for decorative.
+
+Avoid CLS by reserving space (sizes/srcset).
+
+Contact form & email
+
+If SMTP not set, queue submissions in DB and show admin-only warning; don’t hard-fail the user.
+
+Ensure zod validation, hCaptcha label/error messages, and a coherent success screen.
+
+Discord OAuth / Board
+
+Verify Discord client ID/secret; handle missing env with a disabled post composer + tooltip.
+
+Add rate limiting & flood control if missing.
+
+3) Feature flags (to keep the site usable during fixes)
+
+Create lib/flags.ts with booleans pulled from Setting/env:
+
+FEATURE_YT_INGESTION
+
+FEATURE_LIVE_WATCH
+
+FEATURE_BOARD
+
+FEATURE_SPONSOR_KIT
+
+FEATURE_HIGHLIGHTS
+
+Wrap non-critical sections so if one fails, the page still renders with a friendly placeholder.
+
+4) Content integrity checks (match earlier content prompt)
+
+Verify the following copy blocks exist and render in the right positions (read from Settings; null-safe fallbacks):
+
+Home hero title/subtitle + About block
+
+Hosts bios (Dorothea, Jaime, Darren)
+
+Guests mini-blurbs (Gabriel Faro, Lori Peters, John Sparrow)
+
+Episodes intro, Highlights intro, Watch offline text
+
+Schedule intro, Sponsors intro + CTA, Contact header/success, About body, Board intro.
+
+If any Setting key is missing, seed it and render the fallback immediately.
+
+5) Route-level smoke tests (minimal Playwright)
+
+Add Playwright tests in tests/smoke.spec.ts to assert:
+
+Each public route returns 200 and contains the expected H1.
+
+/episodes shows at least one card or a graceful “No episodes yet” placeholder.
+
+/watch shows the live player or the “Off-Air” panel with latest episode link.
+
+/sponsors shows logo grid (or placeholder) and the “Download Sponsor Kit” button.
+
+/contact renders the form and posts to DB (mock hCaptcha in test env).
+
+Output HTML report to /reports/playwright/.
+
+6) Error pages & admin banners
+
+Create branded /404 and /500 pages with links back to Home/Episodes/Watch.
+
+Add a global Admin-only notice tray that surfaces: missing envs, failed cron jobs, failed sponsor kit builds, ingestion errors.
+
+7) Deliverables
+
+Passing smoke tests and updated reports in /reports/*.
+
+/admin/reports page listing latest artifacts.
+
+No console errors on core routes.
+
+Stable /watch behavior with fallback, and ingestion that degrades gracefully without blank pages.
+
+A short /reports/summary.txt describing: detected issues, fixes applied, and anything left toggled off via feature flags.
+
+Proceed now: run diagnostics, fix what’s broken, add feature flags, and ship with reports + summary. Keep the UI intact; prioritize stability and graceful fallbacks.

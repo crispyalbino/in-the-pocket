@@ -40,12 +40,13 @@ export function VideoCard({
     });
   };
 
-  return (
-    <Link href={href}>
-      <Card
-        className="group cursor-pointer overflow-hidden hover-elevate transition-all duration-300"
-        data-testid={`card-video-${id}`}
-      >
+  const isExternalUrl = href.startsWith('http://') || href.startsWith('https://');
+  
+  const cardContent = (
+    <Card
+      className="group cursor-pointer overflow-hidden hover-elevate transition-all duration-300"
+      data-testid={`card-video-${id}`}
+    >
         <div className="relative aspect-video bg-muted overflow-hidden">
           {thumbnail ? (
             <img
@@ -104,6 +105,24 @@ export function VideoCard({
           </p>
         </div>
       </Card>
+  );
+
+  if (isExternalUrl) {
+    return (
+      <a 
+        href={href} 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="block"
+      >
+        {cardContent}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href}>
+      {cardContent}
     </Link>
   );
 }
