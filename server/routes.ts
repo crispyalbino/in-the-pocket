@@ -339,6 +339,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get("/api/live", async (req, res) => {
     try {
+      const { shouldSkipYouTubeAPI } = await import("./showSchedule.js");
+      
+      // Smart caching: skip YouTube API calls when far from show time
+      // Show schedule: Monday 5-8pm PT, check within ±2 hours
+      if (shouldSkipYouTubeAPI()) {
+        return res.json({
+          isLive: false,
+          viewerCount: 0,
+          videoId: null,
+          cached: true,
+        });
+      }
+      
       const { checkLiveStatus } = await import("./youtube.js");
       const channelId = req.query.channelId as string | undefined;
       const liveStatus = await checkLiveStatus(channelId);

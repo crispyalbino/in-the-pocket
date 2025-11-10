@@ -8,6 +8,7 @@ import { PageMeta } from "@/components/PageMeta";
 import { Calendar, Clock } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { getOptimalPollingInterval } from "@/lib/showSchedule";
 
 interface LiveStatus {
   isLive: boolean;
@@ -35,9 +36,14 @@ interface ShowEvent {
 }
 
 export default function Watch() {
+  // Smart polling: reduce YouTube API calls when show isn't on
+  // Show hours: Monday 5-8pm PT → poll every 30s
+  // Near show time (±30min): poll every 2min
+  // Show day (other times): poll every 10min
+  // Other days: poll every 30min
   const { data: liveStatus, isLoading: isLoadingLive } = useQuery<LiveStatus>({
     queryKey: ['/api/live'],
-    refetchInterval: 30000,
+    refetchInterval: getOptimalPollingInterval(),
   });
 
   const { data: events } = useQuery<ShowEvent[]>({
