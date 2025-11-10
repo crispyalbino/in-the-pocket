@@ -335,38 +335,30 @@ export const insertReactionSchema = createInsertSchema(reactions).omit({
 });
 
 // TypeScript types
+// Select types - for reading from DB
 export type User = typeof users.$inferSelect;
-export type InsertUser = z.infer<typeof insertUserSchema>;
-
 export type Person = typeof people.$inferSelect;
-export type InsertPerson = z.infer<typeof insertPersonSchema>;
-
 export type Episode = typeof episodes.$inferSelect;
-export type InsertEpisode = z.infer<typeof insertEpisodeSchema>;
-
 export type Highlight = typeof highlights.$inferSelect;
-export type InsertHighlight = z.infer<typeof insertHighlightSchema>;
-
 export type Sponsor = typeof sponsors.$inferSelect;
-export type InsertSponsor = z.infer<typeof insertSponsorSchema>;
-
 export type ShowEvent = typeof showEvents.$inferSelect;
-export type InsertShowEvent = z.infer<typeof insertShowEventSchema>;
-
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;
-export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
-
 export type Setting = typeof settings.$inferSelect;
-export type InsertSetting = z.infer<typeof insertSettingSchema>;
-
 export type ForumCategory = typeof forumCategories.$inferSelect;
-export type InsertForumCategory = z.infer<typeof insertForumCategorySchema>;
-
 export type ForumThread = typeof forumThreads.$inferSelect;
-export type InsertForumThread = z.infer<typeof insertForumThreadSchema>;
-
 export type ForumPost = typeof forumPosts.$inferSelect;
-export type InsertForumPost = z.infer<typeof insertForumPostSchema>;
-
 export type Reaction = typeof reactions.$inferSelect;
-export type InsertReaction = z.infer<typeof insertReactionSchema>;
+
+// Insert types - for writing to DB (use Drizzle's native types for proper JSON handling)
+export type InsertUser = typeof users.$inferInsert;
+export type InsertPerson = typeof people.$inferInsert;
+export type InsertEpisode = typeof episodes.$inferInsert;
+export type InsertHighlight = typeof highlights.$inferInsert;
+export type InsertSponsor = typeof sponsors.$inferInsert;
+export type InsertShowEvent = typeof showEvents.$inferInsert;
+export type InsertContactSubmission = typeof contactSubmissions.$inferInsert;
+export type InsertSetting = typeof settings.$inferInsert;
+export type InsertForumCategory = typeof forumCategories.$inferInsert;
+export type InsertForumThread = typeof forumThreads.$inferInsert;
+export type InsertForumPost = typeof forumPosts.$inferInsert;
+export type InsertReaction = typeof reactions.$inferInsert;
