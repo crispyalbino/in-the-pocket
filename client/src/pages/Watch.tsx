@@ -16,6 +16,8 @@ interface LiveStatus {
   title?: string;
   thumbnailUrl?: string;
   scheduledStartTime?: string;
+  error?: string;
+  message?: string;
 }
 
 interface Episode {
@@ -137,6 +139,15 @@ export default function Watch() {
                   The next live show is coming soon. Check out our latest episode or view the
                   schedule below.
                 </p>
+                
+                {/* API Quota Warning */}
+                {liveStatus?.error === "quota_exceeded" && (
+                  <Card className="p-4 bg-yellow-500/10 border-yellow-500/20 mb-6">
+                    <p className="text-sm text-yellow-600 dark:text-yellow-400">
+                      ⚠️ {liveStatus.message}
+                    </p>
+                  </Card>
+                )}
               </div>
 
               {/* Next Show */}

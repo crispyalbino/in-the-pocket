@@ -343,9 +343,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const channelId = req.query.channelId as string | undefined;
       const liveStatus = await checkLiveStatus(channelId);
       res.json(liveStatus);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching live status:", error);
-      res.status(500).json({ error: "Failed to fetch live status" });
+      
+      // Graceful degradation for YouTube API quota exceeded
+      if (error?.code === 403 || error?.status === 403) {
+        return res.json({
+          isLive: false,
+          viewerCount: 0,
+          videoId: null,
+          error: "quota_exceeded",
+          message: "Unable to check live status due to API limits. Please check back later."
+        });
+      }
+      
+      // Default error response
+      res.status(500).json({ 
+        error: "Failed to fetch live status",
+        isLive: false,
+        viewerCount: 0,
+        videoId: null
+      });
     }
   });
 
