@@ -16,7 +16,6 @@ import {
   episodeHosts,
   episodeGuests,
   eventGuests,
-  hostStreams,
   type User,
   type InsertUser,
   type Person,
@@ -41,8 +40,6 @@ import {
   type InsertForumPost,
   type Reaction,
   type InsertReaction,
-  type HostStream,
-  type InsertHostStream,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -131,14 +128,6 @@ export interface IStorage {
   addReaction(reaction: InsertReaction): Promise<Reaction>;
   removeReaction(postId: number, userId: number, type: string): Promise<void>;
   getPostReactions(postId: number): Promise<Reaction[]>;
-
-  // Host Streams
-  getHostStream(id: number): Promise<HostStream | undefined>;
-  getHostStreams(hostId: number): Promise<HostStream[]>;
-  getHostStreamByVideoId(videoId: string): Promise<HostStream | undefined>;
-  createHostStream(stream: InsertHostStream): Promise<HostStream>;
-  deleteHostStream(id: number): Promise<void>;
-  deleteExpiredStreams(): Promise<number>; // Returns count of deleted streams
 }
 
 export class DatabaseStorage implements IStorage {
@@ -533,41 +522,6 @@ export class DatabaseStorage implements IStorage {
 
   async getPostReactions(postId: number): Promise<Reaction[]> {
     return db.select().from(reactions).where(eq(reactions.postId, postId));
-  }
-
-  // Host Streams
-  async getHostStream(id: number): Promise<HostStream | undefined> {
-    const [stream] = await db.select().from(hostStreams).where(eq(hostStreams.id, id));
-    return stream || undefined;
-  }
-
-  async getHostStreams(hostId: number): Promise<HostStream[]> {
-    const now = new Date();
-    return db
-      .select()
-      .from(hostStreams)
-      .where(and(eq(hostStreams.hostId, hostId), gte(hostStreams.expiresAt, now)))
-      .orderBy(desc(hostStreams.publishedAt));
-  }
-
-  async getHostStreamByVideoId(videoId: string): Promise<HostStream | undefined> {
-    const [stream] = await db.select().from(hostStreams).where(eq(hostStreams.videoId, videoId));
-    return stream || undefined;
-  }
-
-  async createHostStream(stream: InsertHostStream): Promise<HostStream> {
-    const [result] = await db.insert(hostStreams).values(stream).returning();
-    return result;
-  }
-
-  async deleteHostStream(id: number): Promise<void> {
-    await db.delete(hostStreams).where(eq(hostStreams.id, id));
-  }
-
-  async deleteExpiredStreams(): Promise<number> {
-    const now = new Date();
-    const result = await db.delete(hostStreams).where(lte(hostStreams.expiresAt, now));
-    return result.rowCount ?? 0;
   }
 }
 

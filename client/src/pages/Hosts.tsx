@@ -101,22 +101,6 @@ export default function Hosts() {
                         </div>
                       )}
 
-                      {/* Stream Replays Link */}
-                      <div className="mb-4">
-                        <Link 
-                          href={`/${host.slug.replace(/^dorothea-taylor$/, 'dorothea-streams').replace(/^jaime-gehly$/, 'jaime-streams').replace(/^darren-cohen$/, 'darren-streams')}`}
-                        >
-                          <Button
-                            variant="default"
-                            className="w-full md:w-auto"
-                            data-testid={`link-streams-${host.id}`}
-                          >
-                            <Video className="h-4 w-4 mr-2" />
-                            View Live Stream Replays
-                          </Button>
-                        </Link>
-                      </div>
-
                       {/* Links */}
                       <div className="flex flex-wrap gap-3">
                         {host.links?.drumeo && (
