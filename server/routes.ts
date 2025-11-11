@@ -532,6 +532,153 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== Thumbnail Refresh Endpoint =====
+  app.post("/api/admin/refresh-thumbnails", async (req, res) => {
+    try {
+      const { google } = await import('googleapis');
+      const { getAccessToken } = await import("./youtube.js");
+      
+      let updated = 0;
+      let failed = 0;
+      let usedFallback = 0;
+      
+      // Helper to try multiple YouTube thumbnail URLs as fallback
+      async function findWorkingThumbnail(videoId: string): Promise<string | null> {
+        // Try different thumbnail URLs in order of preference
+        const thumbnailUrls = [
+          `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+          `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+          `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+          `https://img.youtube.com/vi/${videoId}/0.jpg`, // First frame
+          `https://img.youtube.com/vi/${videoId}/1.jpg`,
+          `https://img.youtube.com/vi/${videoId}/2.jpg`,
+          `https://img.youtube.com/vi/${videoId}/3.jpg`,
+        ];
+        
+        for (const url of thumbnailUrls) {
+          try {
+            const response = await fetch(url, { method: 'HEAD' });
+            // Check if it's a real image (not a placeholder)
+            const contentLength = response.headers.get('content-length');
+            if (response.ok && contentLength && parseInt(contentLength) > 1000) {
+              return url;
+            }
+          } catch (err) {
+            // Continue to next URL
+          }
+        }
+        
+        return null;
+      }
+      
+      // Fetch all episodes
+      const episodes = await storage.getEpisodes({});
+      
+      // Try to get YouTube API client (will fail if quota exceeded)
+      let youtube: any = null;
+      try {
+        const accessToken = await getAccessToken();
+        const auth = new google.auth.OAuth2();
+        auth.setCredentials({ access_token: accessToken });
+        youtube = google.youtube({ version: 'v3', auth: auth });
+      } catch (err) {
+        console.log("YouTube API unavailable, using fallback thumbnails");
+      }
+      
+      // Process episodes
+      for (const episode of episodes) {
+        if (!episode.videoId) continue;
+        
+        let thumbnailUrl = null;
+        
+        // Try YouTube API first if available
+        if (youtube) {
+          try {
+            const videoResponse = await youtube.videos.list({
+              part: ['snippet'],
+              id: [episode.videoId],
+            });
+            
+            if (videoResponse.data.items && videoResponse.data.items.length > 0) {
+              const video = videoResponse.data.items[0];
+              thumbnailUrl = video.snippet?.thumbnails?.maxresdefault?.url ||
+                           video.snippet?.thumbnails?.high?.url ||
+                           video.snippet?.thumbnails?.medium?.url;
+            }
+          } catch (err: any) {
+            console.log(`API failed for ${episode.videoId}, trying fallback`);
+          }
+        }
+        
+        // If API failed or unavailable, use fallback
+        if (!thumbnailUrl) {
+          thumbnailUrl = await findWorkingThumbnail(episode.videoId);
+          if (thumbnailUrl) usedFallback++;
+        }
+        
+        if (thumbnailUrl && thumbnailUrl !== episode.thumbnail) {
+          await storage.updateEpisode(episode.id, { thumbnail: thumbnailUrl });
+          updated++;
+        } else if (!thumbnailUrl) {
+          failed++;
+        }
+      }
+      
+      // Process highlights
+      const highlights = await storage.getHighlights({});
+      
+      for (const highlight of highlights) {
+        if (!highlight.videoId) continue;
+        
+        let thumbnailUrl = null;
+        
+        // Try YouTube API first if available
+        if (youtube) {
+          try {
+            const videoResponse = await youtube.videos.list({
+              part: ['snippet'],
+              id: [highlight.videoId],
+            });
+            
+            if (videoResponse.data.items && videoResponse.data.items.length > 0) {
+              const video = videoResponse.data.items[0];
+              thumbnailUrl = video.snippet?.thumbnails?.maxresdefault?.url ||
+                           video.snippet?.thumbnails?.high?.url ||
+                           video.snippet?.thumbnails?.medium?.url;
+            }
+          } catch (err: any) {
+            console.log(`API failed for ${highlight.videoId}, trying fallback`);
+          }
+        }
+        
+        // If API failed or unavailable, use fallback
+        if (!thumbnailUrl) {
+          thumbnailUrl = await findWorkingThumbnail(highlight.videoId);
+          if (thumbnailUrl) usedFallback++;
+        }
+        
+        if (thumbnailUrl && thumbnailUrl !== highlight.thumbnail) {
+          await storage.updateHighlight(highlight.id, { thumbnail: thumbnailUrl });
+          updated++;
+        } else if (!thumbnailUrl) {
+          failed++;
+        }
+      }
+      
+      res.json({
+        success: true,
+        message: "Thumbnail refresh completed",
+        updated,
+        usedFallback,
+        failed,
+        total: episodes.length + highlights.length,
+      });
+    } catch (error) {
+      console.error("Error refreshing thumbnails:", error);
+      res.status(500).json({ error: "Failed to refresh thumbnails" });
+    }
+  });
+
   // ===== Database Seeding Endpoint =====
   app.post("/api/seed", async (req, res) => {
     try {
