@@ -18,8 +18,8 @@ import {
 // Helper function to generate YouTube thumbnail URL from video ID
 function getYouTubeThumbnail(videoId: string | null, platform: string = "youtube"): string | null {
   if (!videoId || platform !== "youtube") return null;
-  // Use maxresdefault for high-quality thumbnails (now that billing is enabled)
-  return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+  // Use hqdefault for reliable thumbnails (maxresdefault doesn't exist for all videos)
+  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
 }
 
 // Helper function to enrich video data with fallback thumbnails
