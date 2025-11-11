@@ -19,6 +19,14 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### November 11, 2025 - Live Stream Display on Main Page
+- **New Feature**: Main page now displays YouTube live stream when show is active
+  - Automatically polls `/api/live` endpoint every 30 seconds
+  - When live: Shows embedded YouTube stream with title and viewer count
+  - When not live: Shows countdown timer to next show
+  - LiveBadge component now reflects real-time live status and viewer count
+  - Seamless transition between live and countdown states
+
 ### November 11, 2025 - Removed TikTok Replay Archive Feature
 - **Removed**: TikTok live stream replay archive feature due to technical limitations
   - TikTok does not support embedding live streams or live replays on external websites

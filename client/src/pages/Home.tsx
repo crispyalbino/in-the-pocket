@@ -16,8 +16,17 @@ import saaImage from "@assets/generated_images/SAA_community_promo_graphic_48d38
 import { useQuery } from "@tanstack/react-query";
 
 export default function Home() {
-  const { data: liveStatus, isLoading: liveLoading } = useQuery({
+  const { data: liveStatus, isLoading: liveLoading } = useQuery<{
+    isLive: boolean;
+    viewerCount: number;
+    videoId: string | null;
+    title?: string;
+    thumbnailUrl?: string;
+    scheduledStartTime?: string;
+    cached?: boolean;
+  }>({
     queryKey: ["/api/live"],
+    refetchInterval: 30000, // Poll every 30 seconds
   });
 
   const { data: featuredEpisodes, isLoading: episodesLoading } = useQuery<any[]>({
@@ -103,7 +112,11 @@ export default function Home() {
         {/* Content */}
         <div className="relative z-10 container mx-auto px-4 text-center pt-16">
           <div className="max-w-4xl mx-auto">
-            <LiveBadge isLive={false} className="justify-center mb-6" />
+            <LiveBadge 
+              isLive={liveStatus?.isLive || false} 
+              viewerCount={liveStatus?.viewerCount}
+              className="justify-center mb-6" 
+            />
             
             <h1 className="font-display text-6xl md:text-8xl lg:text-9xl tracking-tight text-white mb-4">
               IN THE POCKET
@@ -117,13 +130,33 @@ export default function Home() {
               The world's most electrifying live drumming show, featuring the biggest names in percussion.
             </p>
 
-            {/* Countdown */}
-            <div className="mb-8 bg-black/40 backdrop-blur-md rounded-lg p-8 border border-white/10">
-              <p className="text-sm uppercase tracking-wide text-gray-300 mb-4">
-                Next Show In
-              </p>
-              <CountdownTimer targetDate={nextShowDate} />
-            </div>
+            {/* Live Stream or Countdown */}
+            {liveStatus?.isLive && liveStatus?.videoId ? (
+              <div className="mb-8 bg-black/40 backdrop-blur-md rounded-lg p-4 border border-primary/30" data-testid="container-live-stream">
+                <div className="aspect-video w-full max-w-3xl mx-auto mb-4">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${liveStatus.videoId}?autoplay=1&mute=0`}
+                    className="w-full h-full rounded-lg"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    title="Live Stream"
+                    data-testid="iframe-youtube-live"
+                  />
+                </div>
+                {liveStatus.title && (
+                  <p className="text-lg text-gray-200 font-medium" data-testid="text-live-title">
+                    {liveStatus.title}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="mb-8 bg-black/40 backdrop-blur-md rounded-lg p-8 border border-white/10" data-testid="container-countdown">
+                <p className="text-sm uppercase tracking-wide text-gray-300 mb-4">
+                  Next Show In
+                </p>
+                <CountdownTimer targetDate={nextShowDate} />
+              </div>
+            )}
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
