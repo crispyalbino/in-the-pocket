@@ -19,13 +19,22 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
-### November 11, 2025 - Live Stream Display on Main Page
-- **New Feature**: Main page now displays YouTube live stream when show is active
-  - Automatically polls `/api/live` endpoint every 30 seconds
-  - When live: Shows embedded YouTube stream with title and viewer count
+### November 11, 2025 - Multi-Platform Live Streaming & API Optimization
+- **Restream Integration**: Added support for Restream video embeds alongside YouTube
+  - Set `RESTREAM_EMBED_URL` environment variable to enable Restream player
+  - Restream iframe automatically shows offline/live state
+  - Perfect for streaming outside Monday show hours
+- **YouTube API Optimization**: Implemented 30-minute caching to conserve quota
+  - Changed from time-window skipping to global 30-minute cache intervals
+  - Frontend polls every 30 seconds, backend caches for 30 minutes
+  - Dramatically reduces API calls while maintaining fresh live status
+- **Upgraded Thumbnails**: Changed from `hqdefault` to `maxresdefault` for high-quality video thumbnails
+- **Live Stream Display**: Main page now shows live streams when active
+  - Supports both YouTube and Restream platforms
+  - When live: Shows embedded stream with title and viewer count
   - When not live: Shows countdown timer to next show
-  - LiveBadge component now reflects real-time live status and viewer count
-  - Seamless transition between live and countdown states
+  - LiveBadge reflects real-time status
+  - Seamless transitions between states
 
 ### November 11, 2025 - Removed TikTok Replay Archive Feature
 - **Removed**: TikTok live stream replay archive feature due to technical limitations

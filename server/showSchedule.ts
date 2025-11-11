@@ -1,6 +1,6 @@
 /**
  * Show Schedule Utilities - Server Side
- * Optimizes YouTube API usage by detecting show hours
+ * Manages YouTube API call caching with 30-minute intervals
  */
 
 export interface ShowWindow {
@@ -9,6 +9,13 @@ export interface ShowWindow {
   isNearShowTime: boolean;
   minutesUntilShow: number | null;
 }
+
+/**
+ * In-memory cache for YouTube API responses
+ * Prevents excessive API calls within 30-minute window
+ */
+let lastYouTubeAPICheck: number | null = null;
+const CACHE_DURATION_MS = 30 * 60 * 1000; // 30 minutes
 
 /**
  * Show schedule: Every Monday, 5pm-8pm Pacific Time
@@ -76,17 +83,34 @@ export function getShowWindow(): ShowWindow {
 }
 
 /**
- * Determine if we should skip YouTube API calls entirely
- * Skip if not near show time to save quota
+ * Check if we should use cached data instead of making a fresh YouTube API call
+ * Uses 30-minute cache globally (now that billing is enabled)
  */
-export function shouldSkipYouTubeAPI(): boolean {
-  const window = getShowWindow();
+export function shouldUseCachedData(): boolean {
+  const now = Date.now();
   
-  // Always check during show hours or near show time
-  if (window.isShowHours || window.isNearShowTime) {
+  // No cache yet - need to check
+  if (lastYouTubeAPICheck === null) {
     return false;
   }
   
-  // Skip if far from show time
-  return true;
+  // Check if cache is still valid (less than 30 minutes old)
+  const timeSinceLastCheck = now - lastYouTubeAPICheck;
+  return timeSinceLastCheck < CACHE_DURATION_MS;
+}
+
+/**
+ * Mark that we just made a YouTube API call
+ */
+export function markYouTubeAPICheck(): void {
+  lastYouTubeAPICheck = Date.now();
+}
+
+/**
+ * Legacy function for backward compatibility
+ * Now always returns false since we use cache-based throttling
+ * @deprecated Use shouldUseCachedData() instead
+ */
+export function shouldSkipYouTubeAPI(): boolean {
+  return false;
 }

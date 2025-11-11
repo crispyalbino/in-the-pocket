@@ -18,7 +18,8 @@ import {
 // Helper function to generate YouTube thumbnail URL from video ID
 function getYouTubeThumbnail(videoId: string | null, platform: string = "youtube"): string | null {
   if (!videoId || platform !== "youtube") return null;
-  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  // Use maxresdefault for high-quality thumbnails (now that billing is enabled)
+  return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
 }
 
 // Helper function to enrich video data with fallback thumbnails
@@ -337,34 +338,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== Live Status API =====
   
+  // In-memory cache for live status
+  let cachedLiveStatus: any = null;
+  
   app.get("/api/live", async (req, res) => {
     try {
-      const { shouldSkipYouTubeAPI } = await import("./showSchedule.js");
+      const { shouldUseCachedData, markYouTubeAPICheck, getShowWindow } = await import("./showSchedule.js");
       
-      // Smart caching: skip YouTube API calls when far from show time
-      // Show schedule: Monday 5-8pm PT, check within ±2 hours
-      if (shouldSkipYouTubeAPI()) {
+      // Check if we can use cached data
+      // Only use cache when NOT near show time to allow quick live detection
+      const showWindow = getShowWindow();
+      const canUseCache = !showWindow.isShowHours && !showWindow.isNearShowTime;
+      
+      if (canUseCache && shouldUseCachedData() && cachedLiveStatus) {
+        // If cached shows YouTube live, return it immediately
+        if (cachedLiveStatus.isLive && cachedLiveStatus.platform === "youtube") {
+          return res.json({
+            ...cachedLiveStatus,
+            cached: true,
+          });
+        }
+        // If cached shows not live, check if Restream is configured as fallback
+        const restreamEmbedUrl = process.env.RESTREAM_EMBED_URL;
+        if (restreamEmbedUrl) {
+          return res.json({
+            isLive: false,
+            viewerCount: 0,
+            videoId: null,
+            platform: "restream",
+            embedUrl: restreamEmbedUrl,
+            title: "Live Stream",
+            cached: true,
+          });
+        }
+        // No Restream, return cached not-live status
         return res.json({
-          isLive: false,
-          viewerCount: 0,
-          videoId: null,
+          ...cachedLiveStatus,
           cached: true,
         });
       }
       
+      // Make fresh YouTube API call (priority: always check YouTube first)
       const { checkLiveStatus } = await import("./youtube.js");
       const channelId = req.query.channelId as string | undefined;
       const liveStatus = await checkLiveStatus(channelId);
-      res.json(liveStatus);
+      
+      // If YouTube is live, return it immediately
+      if (liveStatus.isLive) {
+        const enrichedStatus = {
+          ...liveStatus,
+          platform: "youtube",
+        };
+        cachedLiveStatus = enrichedStatus;
+        markYouTubeAPICheck();
+        return res.json(enrichedStatus);
+      }
+      
+      // YouTube not live - check if Restream is configured as fallback
+      const restreamEmbedUrl = process.env.RESTREAM_EMBED_URL;
+      if (restreamEmbedUrl) {
+        const restreamStatus = {
+          isLive: false, // Let Restream player show its own status
+          viewerCount: 0,
+          videoId: null,
+          platform: "restream",
+          embedUrl: restreamEmbedUrl,
+          title: "Live Stream",
+        };
+        cachedLiveStatus = restreamStatus;
+        markYouTubeAPICheck();
+        return res.json(restreamStatus);
+      }
+      
+      // Neither YouTube nor Restream - return not live
+      const enrichedStatus = {
+        ...liveStatus,
+        platform: null,
+      };
+      cachedLiveStatus = enrichedStatus;
+      markYouTubeAPICheck();
+      
+      res.json(enrichedStatus);
     } catch (error: any) {
       console.error("Error fetching live status:", error);
       
       // Graceful degradation for YouTube API quota exceeded
       if (error?.code === 403 || error?.status === 403) {
+        // Check if Restream is configured as fallback during quota issues
+        const restreamEmbedUrl = process.env.RESTREAM_EMBED_URL;
+        if (restreamEmbedUrl) {
+          return res.json({
+            isLive: false,
+            viewerCount: 0,
+            videoId: null,
+            platform: "restream",
+            embedUrl: restreamEmbedUrl,
+            title: "Live Stream",
+            error: "youtube_quota_exceeded",
+          });
+        }
+        
         return res.json({
           isLive: false,
           viewerCount: 0,
           videoId: null,
+          platform: null,
           error: "quota_exceeded",
           message: "Unable to check live status due to API limits. Please check back later."
         });
@@ -375,7 +453,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         error: "Failed to fetch live status",
         isLive: false,
         viewerCount: 0,
-        videoId: null
+        videoId: null,
+        platform: null,
       });
     }
   });

@@ -24,6 +24,8 @@ export default function Home() {
     thumbnailUrl?: string;
     scheduledStartTime?: string;
     cached?: boolean;
+    platform?: string | null;
+    embedUrl?: string;
   }>({
     queryKey: ["/api/live"],
     refetchInterval: 30000, // Poll every 30 seconds
@@ -131,7 +133,8 @@ export default function Home() {
             </p>
 
             {/* Live Stream or Countdown */}
-            {liveStatus?.isLive && liveStatus?.videoId ? (
+            {/* Show YouTube live stream when actively broadcasting */}
+            {liveStatus?.isLive && liveStatus?.platform === "youtube" && liveStatus?.videoId ? (
               <div className="mb-8 bg-black/40 backdrop-blur-md rounded-lg p-4 border border-primary/30" data-testid="container-live-stream">
                 <div className="aspect-video w-full max-w-3xl mx-auto mb-4">
                   <iframe
@@ -149,7 +152,29 @@ export default function Home() {
                   </p>
                 )}
               </div>
-            ) : (
+            ) : /* Show Restream player when configured (shows offline/live automatically) */
+            liveStatus?.platform === "restream" && liveStatus?.embedUrl ? (
+              <div className="mb-8 bg-black/40 backdrop-blur-md rounded-lg p-4 border border-white/10" data-testid="container-restream">
+                <div className="aspect-video w-full max-w-3xl mx-auto mb-4">
+                  <iframe
+                    src={liveStatus.embedUrl}
+                    className="w-full h-full rounded-lg"
+                    frameBorder="0"
+                    scrolling="no"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    title="Live Stream"
+                    data-testid="iframe-restream-live"
+                  />
+                </div>
+                {liveStatus.title && (
+                  <p className="text-lg text-gray-200 font-medium" data-testid="text-live-title">
+                    {liveStatus.title}
+                  </p>
+                )}
+              </div>
+            ) : /* Default: show countdown when nothing is live */
+            (
               <div className="mb-8 bg-black/40 backdrop-blur-md rounded-lg p-8 border border-white/10" data-testid="container-countdown">
                 <p className="text-sm uppercase tracking-wide text-gray-300 mb-4">
                   Next Show In
