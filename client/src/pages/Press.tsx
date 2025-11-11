@@ -57,23 +57,23 @@ export default function Press() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl">
               <Card className="p-6">
-                <div className="text-3xl font-display text-primary mb-2">2019</div>
-                <div className="text-sm text-muted-foreground">Year Founded</div>
-              </Card>
-
-              <Card className="p-6">
                 <div className="text-3xl font-display text-primary mb-2">Weekly</div>
                 <div className="text-sm text-muted-foreground">Live Shows</div>
               </Card>
 
               <Card className="p-6">
-                <div className="text-3xl font-display text-primary mb-2">1.5K+</div>
+                <div className="text-3xl font-display text-primary mb-2">20K+</div>
                 <div className="text-sm text-muted-foreground">Avg Live Viewers</div>
               </Card>
 
               <Card className="p-6">
-                <div className="text-3xl font-display text-primary mb-2">100+</div>
-                <div className="text-sm text-muted-foreground">Episodes Produced</div>
+                <div className="text-3xl font-display text-primary mb-2">200M+</div>
+                <div className="text-sm text-muted-foreground">Total Views</div>
+              </Card>
+
+              <Card className="p-6">
+                <div className="text-sm font-display text-primary mb-2 leading-tight">TikTok, YouTube, Facebook, Instagram</div>
+                <div className="text-sm text-muted-foreground">Live Broadcasting</div>
               </Card>
             </div>
           </div>
