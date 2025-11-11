@@ -5,9 +5,10 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageMeta } from "@/components/PageMeta";
-import { ExternalLink, User, MessageCircle } from "lucide-react";
+import { ExternalLink, User, MessageCircle, Video } from "lucide-react";
 import { SiYoutube, SiTiktok, SiInstagram } from "react-icons/si";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
 
 export default function Hosts() {
   const { data: hosts, isLoading } = useQuery<any[]>({
@@ -99,6 +100,22 @@ export default function Hosts() {
                           </div>
                         </div>
                       )}
+
+                      {/* Stream Replays Link */}
+                      <div className="mb-4">
+                        <Link 
+                          href={`/${host.slug.replace(/^dorothea-taylor$/, 'dorothea-streams').replace(/^jaime-gehly$/, 'jaime-streams').replace(/^darren-cohen$/, 'darren-streams')}`}
+                        >
+                          <Button
+                            variant="default"
+                            className="w-full md:w-auto"
+                            data-testid={`link-streams-${host.id}`}
+                          >
+                            <Video className="h-4 w-4 mr-2" />
+                            View Live Stream Replays
+                          </Button>
+                        </Link>
+                      </div>
 
                       {/* Links */}
                       <div className="flex flex-wrap gap-3">

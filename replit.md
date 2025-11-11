@@ -17,6 +17,25 @@ The application is built as a modern full-stack web application with a React fro
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### November 11, 2025 - Host Stream Replays Feature
+- **Feature**: Added individual TikTok live stream replay pages for each host
+  - Three new pages: `/dorothea-streams`, `/jaime-streams`, `/darren-streams`
+  - Displays TikTok live stream replays that auto-expire after 30 days
+  - Server-side 30-day expiration calculation for data integrity
+  - Slug-based host lookup (environment-independent)
+- **Admin UI**: Created `/admin/streams` page for adding new stream replays
+  - Auto-extracts TikTok video IDs from URLs
+  - Validates duplicate prevention
+  - **SECURITY TODO**: Requires authentication middleware (Discord OAuth) - currently unprotected
+- **Database**: New `host_streams` table with automatic expiration filtering
+- **API**: REST endpoints for stream management (GET/POST/DELETE/CLEANUP)
+  - GET `/api/host-streams/:hostId` - Public, fetch streams for a host
+  - POST `/api/host-streams` - **Needs auth**, create new stream
+  - DELETE `/api/host-streams/:id` - **Needs auth**, remove stream
+  - POST `/api/host-streams/cleanup` - **Needs auth**, purge expired streams
+
 ## System Architecture
 
 ### Frontend Architecture

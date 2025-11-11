@@ -111,6 +111,20 @@ export const contactSubmissions = pgTable("contact_submissions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Host Streams (TikTok live stream replays for individual hosts)
+export const hostStreams = pgTable("host_streams", {
+  id: serial("id").primaryKey(),
+  hostId: integer("host_id").references(() => people.id).notNull(),
+  videoUrl: text("video_url").notNull(),
+  videoId: text("video_id").unique().notNull(), // TikTok video ID
+  title: text("title").notNull(),
+  thumbnail: text("thumbnail"),
+  duration: integer("duration"), // in seconds
+  publishedAt: timestamp("published_at").notNull(), // when the stream originally aired
+  expiresAt: timestamp("expires_at").notNull(), // 30 days after publishedAt
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Settings (key-value store for social links, configuration, etc.)
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
@@ -185,6 +199,7 @@ export const peopleRelations = relations(people, ({ many }) => ({
   hostedEpisodes: many(episodeHosts),
   guestEpisodes: many(episodeGuests),
   events: many(eventGuests),
+  streams: many(hostStreams),
 }));
 
 export const episodesRelations = relations(episodes, ({ many }) => ({
@@ -268,6 +283,13 @@ export const eventGuestsRelations = relations(eventGuests, ({ one }) => ({
   }),
 }));
 
+export const hostStreamsRelations = relations(hostStreams, ({ one }) => ({
+  host: one(people, {
+    fields: [hostStreams.hostId],
+    references: [people.id],
+  }),
+}));
+
 // Zod schemas for validation
 export const insertUserSchema = createInsertSchema(users).pick({
   discordId: true,
@@ -334,6 +356,11 @@ export const insertReactionSchema = createInsertSchema(reactions).omit({
   id: true,
 });
 
+export const insertHostStreamSchema = createInsertSchema(hostStreams).omit({
+  id: true,
+  createdAt: true,
+});
+
 // TypeScript types
 // Select types - for reading from DB
 export type User = typeof users.$inferSelect;
@@ -348,6 +375,7 @@ export type ForumCategory = typeof forumCategories.$inferSelect;
 export type ForumThread = typeof forumThreads.$inferSelect;
 export type ForumPost = typeof forumPosts.$inferSelect;
 export type Reaction = typeof reactions.$inferSelect;
+export type HostStream = typeof hostStreams.$inferSelect;
 
 // Insert types - for writing to DB (use Drizzle's native types for proper JSON handling)
 export type InsertUser = typeof users.$inferInsert;
@@ -362,3 +390,4 @@ export type InsertForumCategory = typeof forumCategories.$inferInsert;
 export type InsertForumThread = typeof forumThreads.$inferInsert;
 export type InsertForumPost = typeof forumPosts.$inferInsert;
 export type InsertReaction = typeof reactions.$inferInsert;
+export type InsertHostStream = typeof hostStreams.$inferInsert;

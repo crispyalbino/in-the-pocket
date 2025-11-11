@@ -14,6 +14,10 @@ import Highlights from "@/pages/Highlights";
 import Hosts from "@/pages/Hosts";
 import Guests from "@/pages/Guests";
 import GuestDetail from "@/pages/GuestDetail";
+import DorotheaStreams from "@/pages/DorotheaStreams";
+import JaimeStreams from "@/pages/JaimeStreams";
+import DarrenStreams from "@/pages/DarrenStreams";
+import AdminStreams from "@/pages/AdminStreams";
 import Schedule from "@/pages/Schedule";
 import Sponsors from "@/pages/Sponsors";
 import Contact from "@/pages/Contact";
@@ -47,6 +51,10 @@ function Router() {
         <Route path="/hosts" component={Hosts} />
         <Route path="/guests" component={Guests} />
         <Route path="/guests/:slug" component={GuestDetail} />
+        <Route path="/dorothea-streams" component={DorotheaStreams} />
+        <Route path="/jaime-streams" component={JaimeStreams} />
+        <Route path="/darren-streams" component={DarrenStreams} />
+        <Route path="/admin/streams" component={AdminStreams} />
         <Route path="/schedule" component={Schedule} />
         <Route path="/sponsors" component={Sponsors} />
         <Route path="/contact" component={Contact} />

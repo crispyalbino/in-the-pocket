@@ -13,6 +13,7 @@ import {
   insertContactSubmissionSchema,
   insertForumThreadSchema,
   insertForumPostSchema,
+  insertHostStreamSchema,
 } from "@shared/schema";
 
 // Helper function to generate YouTube thumbnail URL from video ID
@@ -224,6 +225,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error submitting contact form:", error);
       res.status(400).json({ error: error.message || "Invalid submission data" });
+    }
+  });
+
+  // ===== Host Streams API =====
+  
+  app.get("/api/host-streams/:hostId", async (req, res) => {
+    try {
+      const hostId = parseInt(req.params.hostId);
+      const streams = await storage.getHostStreams(hostId);
+      res.json(streams);
+    } catch (error) {
+      console.error("Error fetching host streams:", error);
+      res.status(500).json({ error: "Failed to fetch host streams" });
+    }
+  });
+
+  // TODO: Add authentication middleware for admin-only routes below
+  // These routes should require Discord OAuth admin role before proceeding
+  
+  app.post("/api/host-streams", async (req, res) => {
+    try {
+      // Parse and validate the request
+      const { hostId, videoUrl, videoId, title, publishedAt } = insertHostStreamSchema.parse(req.body);
+      
+      // SERVER-SIDE EXPIRATION CALCULATION (don't trust client)
+      const publishDate = publishedAt ? new Date(publishedAt) : new Date();
+      const expiresAt = new Date(publishDate);
+      expiresAt.setDate(expiresAt.getDate() + 30); // Always 30 days from publish date
+      
+      // Check if stream with this video ID already exists
+      const existing = await storage.getHostStreamByVideoId(videoId);
+      if (existing) {
+        return res.status(400).json({ error: "Stream with this video ID already exists" });
+      }
+      
+      const stream = await storage.createHostStream({
+        hostId,
+        videoUrl,
+        videoId,
+        title,
+        thumbnail: null,
+        duration: null,
+        publishedAt: publishDate,
+        expiresAt, // Server-controlled expiration
+      });
+      res.status(201).json(stream);
+    } catch (error: any) {
+      console.error("Error creating host stream:", error);
+      res.status(400).json({ error: error.message || "Invalid host stream data" });
+    }
+  });
+
+  app.delete("/api/host-streams/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteHostStream(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting host stream:", error);
+      res.status(500).json({ error: "Failed to delete host stream" });
+    }
+  });
+
+  // Clean up expired streams
+  app.post("/api/host-streams/cleanup", async (req, res) => {
+    try {
+      const count = await storage.deleteExpiredStreams();
+      res.json({ deleted: count });
+    } catch (error) {
+      console.error("Error cleaning up expired streams:", error);
+      res.status(500).json({ error: "Failed to clean up expired streams" });
     }
   });
 
