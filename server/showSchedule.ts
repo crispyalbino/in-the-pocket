@@ -11,7 +11,7 @@ export interface ShowWindow {
 }
 
 /**
- * Show schedule: Every Wednesday, 5pm-8pm Pacific Time
+ * Show schedule: Every Monday, 5pm-8pm Pacific Time
  */
 export function getShowWindow(): ShowWindow {
   const now = new Date();
@@ -30,13 +30,13 @@ export function getShowWindow(): ShowWindow {
   const hours = parseInt(parts.find(p => p.type === 'hour')?.value || '0');
   const minutes = parseInt(parts.find(p => p.type === 'minute')?.value || '0');
   
-  // Convert weekday string to number (0 = Sunday, 3 = Wednesday)
+  // Convert weekday string to number (0 = Sunday, 1 = Monday)
   const dayMap: Record<string, number> = {
     'Sun': 0, 'Mon': 1, 'Tue': 2, 'Wed': 3, 'Thu': 4, 'Fri': 5, 'Sat': 6
   };
   const dayOfWeek = dayMap[dayOfWeekStr] ?? 0;
   
-  const isShowDay = dayOfWeek === 3; // Wednesday
+  const isShowDay = dayOfWeek === 1; // Monday
   const isShowHours = isShowDay && hours >= 17 && hours < 20; // 5pm-8pm PT
   
   // "Near show time" = 2 hours before to 2 hours after
@@ -58,13 +58,13 @@ export function getShowWindow(): ShowWindow {
       isNearShowTime = minutesSinceShowEnded <= 120; // Within 2 hours after
     }
   } else {
-    // Calculate minutes until next Wednesday 5pm PT
-    const daysUntilWednesday = (3 - dayOfWeek + 7) % 7 || 7;
-    const hoursUntilWednesday = daysUntilWednesday * 24;
+    // Calculate minutes until next Monday 5pm PT
+    const daysUntilMonday = (1 - dayOfWeek + 7) % 7 || 7;
+    const hoursUntilMonday = daysUntilMonday * 24;
     const currentTotalMinutes = hours * 60 + minutes;
-    const showStartAtWednesday = 17 * 60; // 5pm
+    const showStartAtMonday = 17 * 60; // 5pm
     
-    minutesUntilShow = (hoursUntilWednesday * 60) - currentTotalMinutes + showStartAtWednesday;
+    minutesUntilShow = (hoursUntilMonday * 60) - currentTotalMinutes + showStartAtMonday;
   }
   
   return {
