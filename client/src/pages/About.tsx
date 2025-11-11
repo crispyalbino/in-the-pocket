@@ -36,7 +36,7 @@ export default function About() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="About - In The Pocket"
-        description="The heartbeat of the drumming community. Learn about In The Pocket's mission to connect drummers through live shows, real conversations, and authentic content every Monday at 8pm ET."
+        description="The heartbeat of the drumming community. Learn about In The Pocket's mission to connect drummers through live shows, real conversations, and authentic content every Wednesday at 8pm ET."
       />
       <Header />
 

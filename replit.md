@@ -11,7 +11,7 @@ The application is built as a modern full-stack web application with a React fro
 - **Jaime Gehly** (@drummersdiary / @drummers_diary) - Creator of Drummer's Diary
 - **Darren Cohen** (@nevertoooldtodrum) - "Never too old to drum" advocate
 
-**Show Schedule:** Every Monday on TikTok at 5pm PST / 8pm EST
+**Show Schedule:** Every Wednesday on TikTok at 5pm PT / 8pm ET
 
 ## User Preferences
 

@@ -38,7 +38,7 @@ interface ShowEvent {
 
 export default function Watch() {
   // Smart polling: reduce YouTube API calls when show isn't on
-  // Show hours: Monday 5-8pm PT → poll every 30s
+  // Show hours: Wednesday 5-8pm PT → poll every 30s
   // Near show time (±30min): poll every 2min
   // Show day (other times): poll every 10min
   // Other days: poll every 30min
@@ -67,7 +67,7 @@ export default function Watch() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Watch Live - In The Pocket"
-        description="Watch In The Pocket live every Monday at 5pm PT/8pm ET on TikTok. Featuring world-class drummers in live performances, interviews, and jam sessions."
+        description="Watch In The Pocket live every Wednesday at 5pm PT/8pm ET on TikTok. Featuring world-class drummers in live performances, interviews, and jam sessions."
         ogType="video.other"
       />
       <Header />

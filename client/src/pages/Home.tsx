@@ -36,27 +36,27 @@ export default function Home() {
     queryKey: ["/api/schedule?upcoming=true&limit=1"],
   });
 
-  // Calculate next Monday at 5pm PT (8pm ET)
-  const getNextMonday5pmPT = () => {
+  // Calculate next Wednesday at 5pm PT (8pm ET)
+  const getNextWednesday5pmPT = () => {
     const now = new Date();
     
-    // Find next Monday
-    const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
-    const daysUntilMonday = currentDay === 0 ? 1 : currentDay === 1 ? 7 : (8 - currentDay);
+    // Find next Wednesday
+    const currentDay = now.getDay(); // 0 = Sunday, 3 = Wednesday, etc.
+    const daysUntilWednesday = currentDay < 3 ? (3 - currentDay) : (10 - currentDay);
     
-    const nextMonday = new Date(now);
-    nextMonday.setDate(now.getDate() + daysUntilMonday);
+    const nextWednesday = new Date(now);
+    nextWednesday.setDate(now.getDate() + daysUntilWednesday);
     
-    // Get the date parts for the target Monday
-    const year = nextMonday.getFullYear();
-    const month = String(nextMonday.getMonth() + 1).padStart(2, '0');
-    const day = String(nextMonday.getDate()).padStart(2, '0');
+    // Get the date parts for the target Wednesday
+    const year = nextWednesday.getFullYear();
+    const month = String(nextWednesday.getMonth() + 1).padStart(2, '0');
+    const day = String(nextWednesday.getDate()).padStart(2, '0');
     
     // Determine if PT is in DST (PDT) or standard time (PST)
     // PDT (UTC-7): mid-March to early November
     // PST (UTC-8): early November to mid-March
     // Simple approximation: use PDT from March through October
-    const monthNum = nextMonday.getMonth(); // 0-11
+    const monthNum = nextWednesday.getMonth(); // 0-11
     const isPDT = monthNum >= 2 && monthNum <= 9; // March(2) through October(9)
     
     // 5pm PT in UTC:
@@ -73,13 +73,13 @@ export default function Home() {
 
   const nextShowDate = upcomingShows?.[0]?.startAt 
     ? new Date(upcomingShows[0].startAt)
-    : getNextMonday5pmPT();
+    : getNextWednesday5pmPT();
 
   return (
     <div className="min-h-screen bg-background">
       <PageMeta
         title="In The Pocket - Where Drummers Come to Play"
-        description="The world's most electrifying live drumming show, featuring world-class drummers, industry professionals, and educators. Watch live every Monday at 5pm PT on TikTok."
+        description="The world's most electrifying live drumming show, featuring world-class drummers, industry professionals, and educators. Watch live every Wednesday at 5pm PT on TikTok."
         ogImage={heroImage}
         jsonLd={{
           '@context': 'https://schema.org',
