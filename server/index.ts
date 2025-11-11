@@ -31,8 +31,8 @@ app.use((req, res, next) => {
     "img-src 'self' data: https: blob:",
     "media-src 'self' https:",
     isDevelopment
-      ? "connect-src 'self' https://www.youtube.com https://img.youtube.com wss: ws:" // Dev needs WebSocket
-      : "connect-src 'self' https://www.youtube.com https://img.youtube.com",
+      ? "connect-src 'self' https://www.youtube.com https://img.youtube.com https://i.ytimg.com wss: ws:" // Dev needs WebSocket
+      : "connect-src 'self' https://www.youtube.com https://img.youtube.com https://i.ytimg.com",
     "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
     "object-src 'none'",
     "base-uri 'self'",
