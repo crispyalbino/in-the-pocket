@@ -35,14 +35,11 @@ export function SponsorCard({ id, name, logo, url, tier, blurb }: SponsorCardPro
       data-testid={`card-sponsor-${id}`}
     >
       <div className="p-6">
-        <div className="flex items-start justify-between mb-4">
-          <Badge variant={getTierBadgeVariant(tier)} className="uppercase text-xs" data-testid={`badge-tier-${id}`}>
-            {tier}
-          </Badge>
-          {url && (
+        {url && (
+          <div className="flex justify-end mb-2">
             <ExternalLink className="h-4 w-4 text-muted-foreground" />
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="flex items-center justify-center min-h-[100px] mb-4">
           {logo ? (
