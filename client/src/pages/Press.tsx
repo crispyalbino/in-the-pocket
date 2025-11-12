@@ -60,23 +60,23 @@ export default function Press() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl">
               <Card className="p-6">
-                <div className="text-sm font-display text-primary mb-2 leading-tight">In The Pocket Airs Live Every Monday at 5pm PT / 8pm ET</div>
-                <div className="text-sm text-muted-foreground">Weekly Schedule</div>
+                <div className="text-sm text-muted-foreground mb-3">Weekly Schedule</div>
+                <div className="text-xl font-display text-primary leading-tight">In The Pocket Airs Live Every Monday at 5pm PT / 8pm ET</div>
               </Card>
 
               <Card className="p-6">
-                <div className="text-3xl font-display text-primary mb-2">20K+</div>
-                <div className="text-sm text-muted-foreground">Avg Live Viewers</div>
+                <div className="text-sm text-muted-foreground mb-3">Avg Live Viewers</div>
+                <div className="text-5xl font-display text-primary">20K+</div>
               </Card>
 
               <Card className="p-6">
-                <div className="text-sm font-display text-primary mb-2 leading-tight">200M+ Views on Social Media & 15M+ in last 30 Days</div>
-                <div className="text-sm text-muted-foreground">Total Reach</div>
+                <div className="text-sm text-muted-foreground mb-3">Total Reach</div>
+                <div className="text-xl font-display text-primary leading-tight">200M+ Views on Social Media & 15M+ in last 30 Days</div>
               </Card>
 
               <Card className="p-6">
-                <div className="text-sm font-display text-primary mb-2 leading-tight">TikTok, YouTube, Facebook, Instagram</div>
-                <div className="text-sm text-muted-foreground">Live Broadcasting</div>
+                <div className="text-sm text-muted-foreground mb-3">Live Broadcasting</div>
+                <div className="text-xl font-display text-primary leading-tight">TikTok, YouTube, Facebook, Instagram</div>
               </Card>
             </div>
           </div>
