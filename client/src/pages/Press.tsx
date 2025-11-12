@@ -12,16 +12,19 @@ export default function Press() {
       title: "Logo Pack",
       description: "High-resolution logos in various formats (PNG, SVG, EPS)",
       icon: ImageIcon,
+      downloadUrl: null,
     },
     {
       title: "Press Release",
       description: "Latest press release and show information",
       icon: FileText,
+      downloadUrl: null,
     },
     {
       title: "Media Assets",
       description: "Photos, videos, and promotional materials",
       icon: ImageIcon,
+      downloadUrl: "/assets/In-The-Pocket-Media.tar.gz",
     },
   ];
 
@@ -115,10 +118,19 @@ export default function Press() {
                     <Icon className="h-8 w-8 text-primary mb-4" />
                     <h3 className="font-semibold text-lg mb-2">{item.title}</h3>
                     <p className="text-sm text-muted-foreground mb-4">{item.description}</p>
-                    <Button variant="outline" size="sm" data-testid={`button-download-${i}`}>
-                      <Download className="h-4 w-4 mr-2" />
-                      Download
-                    </Button>
+                    {item.downloadUrl ? (
+                      <a href={item.downloadUrl} download>
+                        <Button variant="outline" size="sm" data-testid={`button-download-${i}`}>
+                          <Download className="h-4 w-4 mr-2" />
+                          Download
+                        </Button>
+                      </a>
+                    ) : (
+                      <Button variant="outline" size="sm" disabled data-testid={`button-download-${i}`}>
+                        <Download className="h-4 w-4 mr-2" />
+                        Coming Soon
+                      </Button>
+                    )}
                   </Card>
                 );
               })}
