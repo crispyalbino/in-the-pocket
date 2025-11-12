@@ -545,22 +545,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Helper to try multiple YouTube thumbnail URLs as fallback
       async function findWorkingThumbnail(videoId: string): Promise<string | null> {
         // Try different thumbnail URLs in order of preference
+        // Skip hqdefault since it's often a grey placeholder for Shorts/new videos
+        // Prioritize maxresdefault and actual video frames
         const thumbnailUrls = [
           `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
           `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
-          `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
           `https://img.youtube.com/vi/${videoId}/0.jpg`, // First frame
           `https://img.youtube.com/vi/${videoId}/1.jpg`,
           `https://img.youtube.com/vi/${videoId}/2.jpg`,
           `https://img.youtube.com/vi/${videoId}/3.jpg`,
+          `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`, // Try last as fallback
         ];
         
         for (const url of thumbnailUrls) {
           try {
             const response = await fetch(url, { method: 'HEAD' });
-            // Check if it's a real image (not a placeholder)
+            // Accept any valid image - even grey placeholders are better than nothing
+            // YouTube Shorts often only have 1KB grey placeholders with error status
             const contentLength = response.headers.get('content-length');
-            if (response.ok && contentLength && parseInt(contentLength) > 1000) {
+            const size = contentLength ? parseInt(contentLength) : 0;
+            if (response.ok && contentLength && size > 500) {
               return url;
             }
           } catch (err) {
@@ -590,6 +594,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!episode.videoId) continue;
         
         let thumbnailUrl = null;
+        let shouldUpdate = false;
         
         // Try YouTube API first if available
         if (youtube) {
@@ -604,19 +609,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
               thumbnailUrl = video.snippet?.thumbnails?.maxresdefault?.url ||
                            video.snippet?.thumbnails?.high?.url ||
                            video.snippet?.thumbnails?.medium?.url;
+              shouldUpdate = true;
             }
           } catch (err: any) {
             console.log(`API failed for ${episode.videoId}, trying fallback`);
           }
         }
         
-        // If API failed or unavailable, use fallback
-        if (!thumbnailUrl) {
-          thumbnailUrl = await findWorkingThumbnail(episode.videoId);
-          if (thumbnailUrl) usedFallback++;
+        // Always try fallback (even if we have API thumbnail or existing thumbnail)
+        // This ensures we get the best available thumbnail
+        const fallbackUrl = await findWorkingThumbnail(episode.videoId);
+        if (fallbackUrl) {
+          usedFallback++;
+          // Prefer API thumbnail over fallback if we got one
+          if (!thumbnailUrl) {
+            thumbnailUrl = fallbackUrl;
+            shouldUpdate = true;
+          }
         }
         
-        if (thumbnailUrl && thumbnailUrl !== episode.thumbnail) {
+        // Update if we found a thumbnail and it's different OR if we don't have one yet
+        if (thumbnailUrl && (thumbnailUrl !== episode.thumbnail || !episode.thumbnail)) {
           await storage.updateEpisode(episode.id, { thumbnail: thumbnailUrl });
           updated++;
         } else if (!thumbnailUrl) {
@@ -631,6 +644,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!highlight.videoId) continue;
         
         let thumbnailUrl = null;
+        let shouldUpdate = false;
         
         // Try YouTube API first if available
         if (youtube) {
@@ -645,19 +659,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
               thumbnailUrl = video.snippet?.thumbnails?.maxresdefault?.url ||
                            video.snippet?.thumbnails?.high?.url ||
                            video.snippet?.thumbnails?.medium?.url;
+              shouldUpdate = true;
             }
           } catch (err: any) {
             console.log(`API failed for ${highlight.videoId}, trying fallback`);
           }
         }
         
-        // If API failed or unavailable, use fallback
-        if (!thumbnailUrl) {
-          thumbnailUrl = await findWorkingThumbnail(highlight.videoId);
-          if (thumbnailUrl) usedFallback++;
+        // Always try fallback (even if we have API thumbnail or existing thumbnail)
+        // This ensures we get the best available thumbnail
+        const fallbackUrl = await findWorkingThumbnail(highlight.videoId);
+        if (fallbackUrl) {
+          usedFallback++;
+          // Prefer API thumbnail over fallback if we got one
+          if (!thumbnailUrl) {
+            thumbnailUrl = fallbackUrl;
+            shouldUpdate = true;
+          }
         }
         
-        if (thumbnailUrl && thumbnailUrl !== highlight.thumbnail) {
+        // Update if we found a thumbnail and it's different OR if we don't have one yet
+        if (thumbnailUrl && (thumbnailUrl !== highlight.thumbnail || !highlight.thumbnail)) {
           await storage.updateHighlight(highlight.id, { thumbnail: thumbnailUrl });
           updated++;
         } else if (!thumbnailUrl) {
