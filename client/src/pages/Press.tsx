@@ -61,22 +61,37 @@ export default function Press() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl">
               <Card className="p-6">
                 <div className="text-sm text-muted-foreground mb-3">Weekly Schedule</div>
-                <div className="text-xl font-display text-primary leading-tight">In The Pocket Airs Live Every Monday at 5pm PT / 8pm ET</div>
+                <div className="text-base font-display text-primary mb-2">Airs Live every Monday at:</div>
+                <div className="text-3xl font-display text-primary leading-tight">5pm PT / 8pm ET</div>
               </Card>
 
               <Card className="p-6">
-                <div className="text-sm text-muted-foreground mb-3">Avg Live Viewers</div>
+                <div className="text-sm text-muted-foreground mb-3">Avg Live Concurrent Viewers</div>
                 <div className="text-5xl font-display text-primary">20K+</div>
               </Card>
 
               <Card className="p-6">
                 <div className="text-sm text-muted-foreground mb-3">Total Reach</div>
-                <div className="text-xl font-display text-primary leading-tight">200M+ Views on Social Media & 15M+ in last 30 Days</div>
+                <div className="text-lg font-display text-primary leading-tight mb-1">Total views = Over 200 Million</div>
+                <div className="text-lg font-display text-primary leading-tight">Last 30 Days = Over 15 Million</div>
               </Card>
 
               <Card className="p-6">
                 <div className="text-sm text-muted-foreground mb-3">Live Broadcasting</div>
-                <div className="text-xl font-display text-primary leading-tight">TikTok, YouTube, Facebook, Instagram</div>
+                <div className="space-y-2">
+                  <a href="https://www.tiktok.com/@inthepocketlive" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
+                    TikTok
+                  </a>
+                  <a href="https://www.youtube.com/@InThePocketLive" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
+                    YouTube
+                  </a>
+                  <a href="https://www.facebook.com/InThePocketLive" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
+                    Facebook
+                  </a>
+                  <a href="https://www.instagram.com/inthepocketlive" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
+                    Instagram
+                  </a>
+                </div>
               </Card>
             </div>
           </div>
