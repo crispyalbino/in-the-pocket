@@ -16,6 +16,12 @@ interface EpisodeCardProps {
   slug: string;
   title: string;
   thumbnail: string | null;
+  thumbnails?: {
+    primary: string;
+    fallback: string;
+    poster?: string;
+  };
+  thumbnailStatus?: string;
   duration?: number;
   publishedAt: Date;
   guests: Guest[];
@@ -29,6 +35,8 @@ export function EpisodeCard({
   slug,
   title,
   thumbnail,
+  thumbnails,
+  thumbnailStatus,
   duration,
   publishedAt,
   guests,
@@ -36,15 +44,23 @@ export function EpisodeCard({
   episodeNumber,
   isFeatured = false,
 }: EpisodeCardProps) {
-  const [imgSrc, setImgSrc] = useState(thumbnail);
+  // Use new thumbnails structure if available, otherwise fallback to old thumbnail
+  const initialSrc = thumbnails?.primary || thumbnail;
+  const [imgSrc, setImgSrc] = useState(initialSrc);
   const [imgFailed, setImgFailed] = useState(false);
+  const [attemptedFallback, setAttemptedFallback] = useState(false);
 
   const handleImageError = () => {
-    if (imgSrc && imgSrc.includes('maxresdefault.jpg')) {
-      // Try fallback to hqdefault which exists for all videos
+    // If we have the new thumbnails structure, use it for fallback
+    if (thumbnails && !attemptedFallback) {
+      setAttemptedFallback(true);
+      setImgSrc(thumbnails.fallback);
+    } else if (imgSrc && imgSrc.includes('maxresdefault.jpg') && !attemptedFallback) {
+      // Legacy fallback for old data
+      setAttemptedFallback(true);
       setImgSrc(imgSrc.replace('maxresdefault.jpg', 'hqdefault.jpg'));
     } else {
-      // If fallback also fails, hide the image
+      // If all fallbacks fail, hide the image
       setImgFailed(true);
     }
   };
