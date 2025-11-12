@@ -9,16 +9,10 @@ import { Link } from "wouter";
 export default function Press() {
   const pressKit = [
     {
-      title: "Logo Pack",
-      description: "High-resolution logos in various formats (PNG, SVG, EPS)",
-      icon: ImageIcon,
-      downloadUrl: null,
-    },
-    {
       title: "Press Release",
       description: "Latest press release and show information",
       icon: FileText,
-      downloadUrl: null,
+      downloadUrl: "/assets/In_The_Pocket_Press_Release_Final_v2.pdf",
     },
     {
       title: "Media Assets",
