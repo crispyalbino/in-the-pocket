@@ -2,8 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
-import { people } from "@shared/schema";
+import { eq, sql } from "drizzle-orm";
+import { people, episodes } from "@shared/schema";
 import {
   insertEpisodeSchema,
   insertHighlightSchema,
@@ -533,7 +533,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // ===== Thumbnail Refresh Endpoint =====
-  app.post("/api/admin/refresh-thumbnails", async (req, res) => {
+  app.get("/api/admin/refresh-thumbnails", async (req, res) => {
     try {
       const { google } = await import('googleapis');
       const { getAccessToken } = await import("./youtube.js");
@@ -698,6 +698,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error refreshing thumbnails:", error);
       res.status(500).json({ error: "Failed to refresh thumbnails" });
+    }
+  });
+
+  // ===== Database Cleanup Endpoint =====
+  app.get("/api/admin/cleanup-database", async (req, res) => {
+    try {
+      // Keep only the episode IDs that should exist (from current dev database)
+      const keepIds = [9, 10, 12, 13, 14, 15, 20, 21, 23, 24, 25, 26, 28];
+      
+      // Delete all episodes NOT in the keep list
+      const deleted = await db.delete(episodes)
+        .where(sql`id NOT IN (${sql.join(keepIds.map(id => sql`${id}`), sql`, `)})`)
+        .returning();
+      
+      res.json({
+        success: true,
+        message: `Cleanup completed. Removed ${deleted.length} unwanted episodes.`,
+        deletedCount: deleted.length,
+      });
+    } catch (error) {
+      console.error("Error cleaning database:", error);
+      res.status(500).json({ error: "Failed to clean database" });
     }
   });
 
