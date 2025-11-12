@@ -94,7 +94,7 @@ export default function Sponsors() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
               <StatCard
                 title="Total Views"
-                value="200M+"
+                value="200+ Million"
                 icon={Eye}
                 description="Across all platforms"
               />
@@ -106,7 +106,7 @@ export default function Sponsors() {
               />
               <StatCard
                 title="Followers"
-                value="3M+"
+                value="3+ Million"
                 icon={TrendingUp}
                 description="Across all platforms"
               />
