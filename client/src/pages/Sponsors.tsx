@@ -112,7 +112,7 @@ export default function Sponsors() {
               />
               <StatCard
                 title="Video Views Last 30 Days"
-                value="13M+"
+                value="15+ Million"
                 icon={Play}
                 description="Recent engagement"
               />
