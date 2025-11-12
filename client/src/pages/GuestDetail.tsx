@@ -8,6 +8,7 @@ import { PageMeta } from "@/components/PageMeta";
 import { ExternalLink, User } from "lucide-react";
 import { EpisodeCard } from "@/components/EpisodeCard";
 import { useRoute } from "wouter";
+import { getEndorsementUrl } from "@/lib/endorsements";
 
 export default function GuestDetail() {
   const [, params] = useRoute("/guests/:slug");
@@ -118,11 +119,33 @@ export default function GuestDetail() {
               <div className="max-w-5xl mx-auto">
                 <h2 className="font-semibold text-lg mb-4">Endorsements</h2>
                 <div className="flex flex-wrap gap-2">
-                  {guest.endorsements.map((endorsement, i) => (
-                    <Badge key={i} variant="secondary">
-                      {endorsement}
-                    </Badge>
-                  ))}
+                  {guest.endorsements.map((endorsement, i) => {
+                    const url = getEndorsementUrl(endorsement);
+                    const badge = (
+                      <Badge 
+                        key={i} 
+                        variant="secondary"
+                        className={url ? "hover-elevate cursor-pointer" : ""}
+                        data-testid={`badge-endorsement-${i}`}
+                      >
+                        {endorsement}
+                      </Badge>
+                    );
+                    
+                    return url ? (
+                      <a
+                        key={i}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid={`link-endorsement-${i}`}
+                      >
+                        {badge}
+                      </a>
+                    ) : (
+                      badge
+                    );
+                  })}
                 </div>
               </div>
             </div>

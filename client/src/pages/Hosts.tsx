@@ -9,6 +9,7 @@ import { ExternalLink, User, MessageCircle, Video } from "lucide-react";
 import { SiYoutube, SiTiktok, SiInstagram } from "react-icons/si";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { getEndorsementUrl } from "@/lib/endorsements";
 
 export default function Hosts() {
   const { data: hosts, isLoading } = useQuery<any[]>({
@@ -92,11 +93,33 @@ export default function Hosts() {
                             Endorsements
                           </h3>
                           <div className="flex flex-wrap gap-2">
-                            {host.endorsements.map((endorsement: string, i: number) => (
-                              <Badge key={i} variant="secondary">
-                                {endorsement}
-                              </Badge>
-                            ))}
+                            {host.endorsements.map((endorsement: string, i: number) => {
+                              const url = getEndorsementUrl(endorsement);
+                              const badge = (
+                                <Badge 
+                                  key={i} 
+                                  variant="secondary"
+                                  className={url ? "hover-elevate cursor-pointer" : ""}
+                                  data-testid={`badge-endorsement-${i}`}
+                                >
+                                  {endorsement}
+                                </Badge>
+                              );
+                              
+                              return url ? (
+                                <a
+                                  key={i}
+                                  href={url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  data-testid={`link-endorsement-${i}`}
+                                >
+                                  {badge}
+                                </a>
+                              ) : (
+                                badge
+                              );
+                            })}
                           </div>
                         </div>
                       )}
