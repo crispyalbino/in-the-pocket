@@ -488,7 +488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== YouTube Ingestion Cron (Manual trigger for now) =====
   
-  app.post("/api/cron/refresh-youtube", async (req, res) => {
+  app.get("/api/cron/refresh-youtube", async (req, res) => {
     try {
       const { getLatestVideos } = await import("./youtube.js");
       const channelId = req.query.channelId as string | undefined;
