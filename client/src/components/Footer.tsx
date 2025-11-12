@@ -26,7 +26,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 data-testid="link-youtube"
               >
-                <Button variant="ghost" size="icon" className="h-9 w-9">
+                <Button variant="ghost" size="icon" className="min-h-11 min-w-11">
                   <Youtube className="h-5 w-5" />
                 </Button>
               </a>
@@ -36,7 +36,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 data-testid="link-tiktok"
               >
-                <Button variant="ghost" size="icon" className="h-9 w-9">
+                <Button variant="ghost" size="icon" className="min-h-11 min-w-11">
                   <SiTiktok className="h-4 w-4" />
                 </Button>
               </a>
@@ -46,7 +46,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 data-testid="link-instagram"
               >
-                <Button variant="ghost" size="icon" className="h-9 w-9">
+                <Button variant="ghost" size="icon" className="min-h-11 min-w-11">
                   <Instagram className="h-5 w-5" />
                 </Button>
               </a>
@@ -56,7 +56,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 data-testid="link-discord"
               >
-                <Button variant="ghost" size="icon" className="h-9 w-9">
+                <Button variant="ghost" size="icon" className="min-h-11 min-w-11">
                   <MessageCircle className="h-5 w-5" />
                 </Button>
               </a>
