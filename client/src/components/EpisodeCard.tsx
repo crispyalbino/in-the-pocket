@@ -36,9 +36,7 @@ export function EpisodeCard({
   episodeNumber,
   isFeatured = false,
 }: EpisodeCardProps) {
-  // Add cache-busting to force fresh thumbnail loads
-  const cacheBustedThumbnail = thumbnail ? `${thumbnail}?v=${Date.now()}` : thumbnail;
-  const [imgSrc, setImgSrc] = useState(cacheBustedThumbnail);
+  const [imgSrc, setImgSrc] = useState(thumbnail);
   const [imgFailed, setImgFailed] = useState(false);
 
   const handleImageError = () => {
