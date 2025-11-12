@@ -49,9 +49,9 @@ export default function Contact() {
                 <div className="p-3 bg-primary/10 rounded-lg">
                   <Mail className="h-5 w-5 text-primary" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm text-muted-foreground">Email</p>
-                  <p className="font-medium" data-testid="text-email">
+                  <p className="font-medium break-all" data-testid="text-email">
                     booking@inthepocketlive.com
                   </p>
                 </div>
