@@ -36,11 +36,14 @@ async function getAccessToken() {
   return accessToken;
 }
 
+// WARNING: Never cache this client.
+// Access tokens expire, so a new client must be created each time.
+// Always call this function again to get a fresh client.
 async function getUncachableYouTubeClient() {
   const accessToken = await getAccessToken();
   const auth = new google.auth.OAuth2();
   auth.setCredentials({ access_token: accessToken });
-  return google.youtube({ version: 'v3', auth: auth });
+  return google.youtube({ version: 'v3', auth });
 }
 
 export interface YouTubeLiveStatus {
