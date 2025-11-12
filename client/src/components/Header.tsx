@@ -22,7 +22,6 @@ export function Header() {
     { href: "/episodes", label: "Episodes" },
     { href: "/highlights", label: "Highlights" },
     { href: "/guests", label: "Guests" },
-    { href: "/schedule", label: "Schedule" },
     { href: "/sponsors", label: "Sponsors" },
     { href: "/board", label: "Board" },
     { href: "/contact", label: "Contact" },
