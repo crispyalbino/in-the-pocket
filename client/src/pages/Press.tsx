@@ -85,9 +85,9 @@ export default function Press() {
                   <a href="https://www.youtube.com/@inthepocketshow" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
                     YouTube
                   </a>
-                  <a href="https://www.facebook.com/inthepocketshow" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
+                  <div className="block text-lg font-display text-primary">
                     Facebook
-                  </a>
+                  </div>
                   <a href="https://www.instagram.com/inthepocketlive" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
                     Instagram
                   </a>
