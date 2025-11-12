@@ -100,7 +100,7 @@ export default function Board() {
               {categories.map((category) => (
                 <Card
                   key={category.id}
-                  className="p-6 hover-elevate cursor-pointer"
+                  className="p-6 hover-elevate cursor-pointer min-h-[88px]"
                   data-testid={`card-category-${category.slug}`}
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -125,7 +125,7 @@ export default function Board() {
                       </div>
                     </div>
 
-                    <Badge variant="secondary" className="shrink-0">
+                    <Badge variant="secondary" className="shrink-0 min-h-8">
                       View
                     </Badge>
                   </div>
