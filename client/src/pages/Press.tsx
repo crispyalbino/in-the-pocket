@@ -79,7 +79,7 @@ export default function Press() {
               <Card className="p-6">
                 <div className="text-sm text-muted-foreground mb-3">Live Broadcasting</div>
                 <div className="space-y-2">
-                  <a href="https://www.tiktok.com/inthepocketlive" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
+                  <a href="https://www.tiktok.com/@taylor.dorothea" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
                     TikTok
                   </a>
                   <a href="https://www.youtube.com/@inthepocketshow" target="_blank" rel="noopener noreferrer" className="block text-lg font-display text-primary hover-elevate transition-colors">
