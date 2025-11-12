@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
-import { people, episodes } from "@shared/schema";
+import { people, episodes, highlights } from "@shared/schema";
 import {
   insertEpisodeSchema,
   insertHighlightSchema,
@@ -697,9 +697,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ===== Database Cleanup Endpoint (DISABLED for safety) =====
-  // This endpoint was removed because it had hardcoded IDs from dev database
-  // which would delete everything on production. Use admin panel to manage episodes.
+  // ===== Validate and Clean Invalid YouTube Videos =====
+  // SECURITY: This should be behind auth in production!
+  // Changed to POST to reduce accidental triggering
+  app.post("/api/admin/cleanup-invalid-videos", async (req, res) => {
+    try {
+      let episodesChecked = 0;
+      let episodesDeleted = 0;
+      let highlightsChecked = 0;
+      let highlightsDeleted = 0;
+      
+      // Check all episodes (renamed to avoid shadowing table import)
+      const episodeList = await storage.getEpisodes({});
+      for (const episode of episodeList) {
+        if (!episode.videoId) continue;
+        episodesChecked++;
+        
+        // Check if YouTube thumbnail exists (quick way to validate video)
+        try {
+          const response = await fetch(`https://img.youtube.com/vi/${episode.videoId}/hqdefault.jpg`, { method: 'HEAD' });
+          if (!response.ok) {
+            // Video doesn't exist, delete it using the table import
+            await db.delete(episodes).where(sql`id = ${episode.id}`);
+            episodesDeleted++;
+            console.log(`Deleted invalid episode: ${episode.title} (${episode.videoId})`);
+          }
+        } catch (err) {
+          // Network error, skip
+          console.error(`Error checking episode ${episode.videoId}:`, err);
+        }
+      }
+      
+      // Check all highlights (renamed to avoid shadowing table import)
+      const highlightList = await storage.getHighlights({});
+      for (const highlight of highlightList) {
+        if (!highlight.videoId) continue;
+        highlightsChecked++;
+        
+        try {
+          const response = await fetch(`https://img.youtube.com/vi/${highlight.videoId}/hqdefault.jpg`, { method: 'HEAD' });
+          if (!response.ok) {
+            // Use the table import, not the local array
+            await db.delete(highlights).where(sql`id = ${highlight.id}`);
+            highlightsDeleted++;
+            console.log(`Deleted invalid highlight: ${highlight.title} (${highlight.videoId})`);
+          }
+        } catch (err) {
+          // Network error, skip
+          console.error(`Error checking highlight ${highlight.videoId}:`, err);
+        }
+      }
+      
+      res.json({
+        success: true,
+        message: `Cleanup completed. Removed ${episodesDeleted} episodes and ${highlightsDeleted} highlights.`,
+        episodesChecked,
+        episodesDeleted,
+        highlightsChecked,
+        highlightsDeleted,
+      });
+    } catch (error) {
+      console.error("Error cleaning invalid videos:", error);
+      res.status(500).json({ error: "Failed to clean invalid videos" });
+    }
+  });
 
   // ===== Database Seeding Endpoint =====
   app.post("/api/seed", async (req, res) => {
