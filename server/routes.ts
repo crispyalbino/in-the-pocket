@@ -15,18 +15,74 @@ import {
   insertForumPostSchema,
 } from "@shared/schema";
 
+// Helper function to extract YouTube video ID from various formats
+function extractVideoId(item: any): string | null {
+  // Try videoId field first
+  if (item.videoId) return item.videoId;
+  
+  // Try extracting from slug (format: "youtube-{videoId}")
+  if (item.slug) {
+    const match = item.slug.match(/^youtube-(.+)$/);
+    if (match) return match[1];
+  }
+  
+  // Try extracting from video_url or videoUrl
+  const url = item.video_url || item.videoUrl;
+  if (url) {
+    const patterns = [
+      /youtube\.com\/watch\?v=([^&]+)/,
+      /youtu\.be\/([^?]+)/,
+      /youtube\.com\/embed\/([^?]+)/
+    ];
+    
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match) return match[1];
+    }
+  }
+  
+  return null;
+}
+
 // Helper function to generate YouTube thumbnail URL from video ID
 function getYouTubeThumbnail(videoId: string | null, platform: string = "youtube"): string | null {
   if (!videoId || platform !== "youtube") return null;
-  // Use hqdefault for reliable thumbnails (maxresdefault doesn't exist for all videos)
-  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  // Return highest quality thumbnail URL (maxresdefault)
+  // Frontend will handle fallback to hqdefault if this fails
+  return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+}
+
+// Helper to build comprehensive YouTube thumbnail URLs
+function buildYouTubeThumbnails(videoId: string | null) {
+  if (!videoId) return null;
+  
+  return {
+    primary: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+    fallback: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+    poster: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
+  };
 }
 
 // Helper function to enrich video data with fallback thumbnails
-function enrichVideoWithThumbnail<T extends { thumbnail: string | null; videoId: string | null; platform: string }>(video: T): T {
+function enrichVideoWithThumbnail<T extends { thumbnail?: string | null; videoId?: string | null; platform?: string; slug?: string; video_url?: string; videoUrl?: string }>(video: T): T & { thumbnail: string | null; thumbnails?: any; thumbnailStatus: string } {
+  const videoId = extractVideoId(video);
+  const platform = video.platform || "youtube";
+  
+  if (!videoId || platform !== "youtube") {
+    return {
+      ...video,
+      thumbnail: video.thumbnail || null,
+      thumbnailStatus: 'missing'
+    };
+  }
+  
+  const thumbnails = buildYouTubeThumbnails(videoId);
+  
   return {
     ...video,
-    thumbnail: video.thumbnail || getYouTubeThumbnail(video.videoId, video.platform),
+    thumbnail: video.thumbnail || getYouTubeThumbnail(videoId, platform),
+    thumbnails,
+    thumbnailStatus: 'available'
   };
 }
 
