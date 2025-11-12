@@ -1,0 +1,23 @@
+I am building a creator-network website called “In The Pocket Live” (www.inthepocketlive.com) with these requirements:
+• A main site for my creator activities (professional drummer/livestreamer) plus archived show episodes (from YouTube)  
+• A forum/community hub (subdomain community.inthepocketlive.com) where users can log in via Discord & TikTok OAuth  
+• Daily live streams embedding from external multistream service (we currently use Restream) or possibly alternative streaming/RTMP services  
+• Low monthly cost, low maintenance, reliable US-region hosting, enough bandwidth for live streaming + community use  
+
+I am considering the following hosting providers with their plan specs:
+
+1. OVHcloud — notably very cheap, “unlimited traffic” on some plans, but support may be weaker and more technical work required.  
+2. DigitalOcean — very developer friendly, good US region presence, clear pricing; example plan: 4 GB RAM / 2 vCPU / 80 GB SSD for ~$24/month, inclusive ~4 TB transfer.  
+3. Linode — similar to DigitalOcean, reliable reputation, slightly higher cost for equivalent specs.
+
+My current preference is DigitalOcean for the “easiest setup & maintenance” path.  
+Please evaluate these options given my requirements (cost, streaming/bandwidth need, ease of use, region, scaling potential). Then answer:
+• Do you agree that DigitalOcean is the best fit for now?  
+• If yes, generate a finalized specification-recommendation (provider, exact plan, region, expected cost) and also list any “gotchas” I should watch (bandwidth overage, region latency, support).  
+• If no (you think a different provider is better), tell me which you think is best, why, with same specification-recommendation and gotchas.
+
+After that, generate a step-by-step setup task list for chosen provider: from account creation, VPS setup, site & forum installation, live stream embedding, to monitoring and cost control.
+
+Finally, output the exact repository scaffolding prompt I should use with Replit Agent to generate my deployment scripts/repo structure (as previously discussed) including variables placeholders for hosting choice.
+
+Thank you.
