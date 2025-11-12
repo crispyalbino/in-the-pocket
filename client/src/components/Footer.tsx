@@ -117,10 +117,10 @@ export function Footer() {
               <Input
                 type="email"
                 placeholder="Enter your email"
-                className="flex-1"
+                className="flex-1 min-h-11"
                 data-testid="input-newsletter"
               />
-              <Button variant="default" data-testid="button-subscribe">
+              <Button variant="default" className="min-h-11" data-testid="button-subscribe">
                 Subscribe
               </Button>
             </div>
