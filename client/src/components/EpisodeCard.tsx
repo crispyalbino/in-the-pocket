@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Link } from "wouter";
+import { useState } from "react";
 
 interface Guest {
   id: number;
@@ -35,6 +36,19 @@ export function EpisodeCard({
   episodeNumber,
   isFeatured = false,
 }: EpisodeCardProps) {
+  const [imgSrc, setImgSrc] = useState(thumbnail);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const handleImageError = () => {
+    if (imgSrc && imgSrc.includes('maxresdefault.jpg')) {
+      // Try fallback to hqdefault which exists for all videos
+      setImgSrc(imgSrc.replace('maxresdefault.jpg', 'hqdefault.jpg'));
+    } else {
+      // If fallback also fails, hide the image
+      setImgFailed(true);
+    }
+  };
+
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -56,19 +70,15 @@ export function EpisodeCard({
         data-testid={`card-episode-${id}`}
       >
         <div className="relative aspect-video bg-muted overflow-hidden">
-          {thumbnail ? (
+          {thumbnail && !imgFailed ? (
             <img
-              src={thumbnail}
+              src={imgSrc || thumbnail}
               alt={title}
               width="1280"
               height="720"
               loading="eager"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.style.display = 'none';
-                console.error('Failed to load image:', thumbnail);
-              }}
+              onError={handleImageError}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
