@@ -72,8 +72,8 @@ export default function Press() {
 
               <Card className="p-6">
                 <div className="text-sm text-muted-foreground mb-3">Total Reach</div>
-                <div className="text-lg font-display text-primary leading-tight mb-1">Total views = Over 200 Million</div>
-                <div className="text-lg font-display text-primary leading-tight">Last 30 Days = Over 15 Million</div>
+                <div className="text-2xl font-display text-primary leading-tight mb-1">Total views = Over 200 Million</div>
+                <div className="text-2xl font-display text-primary leading-tight">Last 30 Days = Over 15 Million</div>
               </Card>
 
               <Card className="p-6">
