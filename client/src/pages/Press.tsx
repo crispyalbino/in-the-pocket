@@ -61,7 +61,7 @@ export default function Press() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl">
               <Card className="p-6">
                 <div className="text-sm text-muted-foreground mb-3">Weekly Schedule</div>
-                <div className="text-base font-display text-primary mb-2">Airs Live every Monday at:</div>
+                <div className="text-xl font-display text-primary mb-2">Airs Live every Monday at:</div>
                 <div className="text-3xl font-display text-primary leading-tight">5pm PT / 8pm ET</div>
               </Card>
 
