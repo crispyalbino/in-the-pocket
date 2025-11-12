@@ -1,21 +1,18 @@
 import { google } from 'googleapis';
 
-// Use custom YouTube credentials if provided, otherwise fall back to Replit integration
+// Use custom YouTube API key if provided for higher quota
 function getYouTubeClient() {
-  const clientId = process.env.YOUTUBE_CLIENT_ID;
-  const clientSecret = process.env.YOUTUBE_CLIENT_SECRET;
+  const apiKey = process.env.YOUTUBE_API_KEY;
   
-  if (clientId && clientSecret) {
-    // Use API key authentication (simpler, no OAuth needed)
-    // User's Google Cloud project with higher quota
+  if (apiKey) {
+    // Use API key authentication with user's Google Cloud project
     return google.youtube({ 
       version: 'v3',
-      auth: clientId // Use client ID as API key
+      auth: apiKey
     });
   }
   
-  // Fall back to Replit connector if no custom credentials
-  throw new Error('YouTube API credentials not configured. Please add YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET to Secrets.');
+  throw new Error('YouTube API key not configured. Please add YOUTUBE_API_KEY to Secrets.');
 }
 
 export interface YouTubeLiveStatus {
@@ -39,22 +36,13 @@ export interface YouTubeVideo {
 
 export async function checkLiveStatus(channelId?: string): Promise<YouTubeLiveStatus> {
   try {
-    const youtube = await getUncachableYouTubeClient();
+    const youtube = getYouTubeClient();
     
-    // Get the authenticated user's channel if no channelId provided
-    let targetChannelId = channelId;
-    if (!targetChannelId) {
-      const channelsResponse = await youtube.channels.list({
-        part: ['id'],
-        mine: true,
-      });
-      
-      if (!channelsResponse.data.items || channelsResponse.data.items.length === 0) {
-        throw new Error('No channel found for authenticated user');
-      }
-      
-      targetChannelId = channelsResponse.data.items[0].id!;
+    // With API key auth, we must have a channelId
+    if (!channelId) {
+      channelId = 'UCCFXkCAexT-PL72qOzT_k3w'; // Default to In The Pocket channel
     }
+    const targetChannelId = channelId;
 
     // Search for live broadcasts
     const searchResponse = await youtube.search.list({
@@ -129,7 +117,7 @@ export async function checkLiveStatus(channelId?: string): Promise<YouTubeLiveSt
 
 export async function getLatestVideos(channelId?: string, maxResults: number = 10): Promise<YouTubeVideo[]> {
   try {
-    const youtube = await getUncachableYouTubeClient();
+    const youtube = getYouTubeClient();
     
     // Get the authenticated user's channel if no channelId provided
     let targetChannelId = channelId;
@@ -190,7 +178,7 @@ export async function getLatestVideos(channelId?: string, maxResults: number = 1
 
 export async function getChannelInfo(channelId?: string) {
   try {
-    const youtube = await getUncachableYouTubeClient();
+    const youtube = getYouTubeClient();
     
     const params: any = {
       part: ['snippet', 'statistics', 'brandingSettings'],
