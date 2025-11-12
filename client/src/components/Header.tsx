@@ -20,7 +20,6 @@ export function Header() {
     { href: "/", label: "Home" },
     { href: "/watch", label: "Watch" },
     { href: "/episodes", label: "Episodes" },
-    { href: "/guests", label: "Guests" },
     { href: "/sponsors", label: "Sponsors" },
     { href: "/board", label: "Board" },
     { href: "/contact", label: "Contact" },

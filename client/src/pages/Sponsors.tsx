@@ -63,13 +63,6 @@ export default function Sponsors() {
     },
   ];
 
-  const currentSponsors = [
-    { id: 1, name: "Premium Drums Co.", tier: "gold", logo: null },
-    { id: 2, name: "Cymbal Masters", tier: "silver", logo: null },
-    { id: 3, name: "Stick Pro", tier: "bronze", logo: null },
-    { id: 4, name: "Audio Gear Plus", tier: "bronze", logo: null },
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       <PageMeta
@@ -175,21 +168,6 @@ export default function Sponsors() {
                     </Button>
                   </Link>
                 </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Current Sponsors */}
-        <section className="py-12 bg-card">
-          <div className="container mx-auto px-4">
-            <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-8 text-center">
-              Our Current Sponsors
-            </h2>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-              {currentSponsors.map((sponsor) => (
-                <SponsorCard key={sponsor.id} {...sponsor} />
               ))}
             </div>
           </div>
