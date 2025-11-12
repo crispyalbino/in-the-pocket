@@ -359,6 +359,7 @@ export default function Home() {
                   id={sponsor.id}
                   name={sponsor.name}
                   logo={sponsor.logo}
+                  url={sponsor.url}
                   tier={sponsor.tier}
                 />
               ))
