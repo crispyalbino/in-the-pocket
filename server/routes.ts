@@ -545,16 +545,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Helper to try multiple YouTube thumbnail URLs as fallback
       async function findWorkingThumbnail(videoId: string): Promise<string | null> {
         // Try different thumbnail URLs in order of preference
-        // Skip hqdefault since it's often a grey placeholder for Shorts/new videos
-        // Prioritize maxresdefault and actual video frames
+        // hqdefault works for ALL videos, so try it first
         const thumbnailUrls = [
-          `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+          `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`, // Works for all videos
           `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+          `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`, // Only works for some videos
           `https://img.youtube.com/vi/${videoId}/0.jpg`, // First frame
-          `https://img.youtube.com/vi/${videoId}/1.jpg`,
-          `https://img.youtube.com/vi/${videoId}/2.jpg`,
-          `https://img.youtube.com/vi/${videoId}/3.jpg`,
-          `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`, // Try last as fallback
         ];
         
         for (const url of thumbnailUrls) {
@@ -701,27 +697,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ===== Database Cleanup Endpoint =====
-  app.get("/api/admin/cleanup-database", async (req, res) => {
-    try {
-      // Keep only the episode IDs that should exist (from current dev database)
-      const keepIds = [9, 10, 12, 13, 14, 15, 20, 21, 23, 24, 25, 26, 28];
-      
-      // Delete all episodes NOT in the keep list
-      const deleted = await db.delete(episodes)
-        .where(sql`id NOT IN (${sql.join(keepIds.map(id => sql`${id}`), sql`, `)})`)
-        .returning();
-      
-      res.json({
-        success: true,
-        message: `Cleanup completed. Removed ${deleted.length} unwanted episodes.`,
-        deletedCount: deleted.length,
-      });
-    } catch (error) {
-      console.error("Error cleaning database:", error);
-      res.status(500).json({ error: "Failed to clean database" });
-    }
-  });
+  // ===== Database Cleanup Endpoint (DISABLED for safety) =====
+  // This endpoint was removed because it had hardcoded IDs from dev database
+  // which would delete everything on production. Use admin panel to manage episodes.
 
   // ===== Database Seeding Endpoint =====
   app.post("/api/seed", async (req, res) => {
