@@ -55,8 +55,13 @@ export function VideoCard({
               alt={title}
               width="1280"
               height="720"
-              loading="lazy"
+              loading="eager"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.style.display = 'none';
+                console.error('Failed to load image:', thumbnail);
+              }}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
