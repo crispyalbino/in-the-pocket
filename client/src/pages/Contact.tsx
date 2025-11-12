@@ -52,7 +52,7 @@ export default function Contact() {
                 <div>
                   <p className="text-sm text-muted-foreground">Email</p>
                   <p className="font-medium" data-testid="text-email">
-                    jaime@streamingartistagency.com
+                    booking@inthepocketlive.com
                   </p>
                 </div>
               </div>
