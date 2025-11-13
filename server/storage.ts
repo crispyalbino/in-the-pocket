@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { eq, desc, and, or, like, gte, lte } from "drizzle-orm";
+import { eq, desc, and, or, like, gte, lte, sql } from "drizzle-orm";
 import {
   users,
   people,
