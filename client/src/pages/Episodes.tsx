@@ -42,8 +42,11 @@ export default function Episodes() {
     if (searchQuery && !ep.title.toLowerCase().includes(searchQuery.toLowerCase())) {
       return false;
     }
-    if (selectedSeason !== "all" && ep.season !== parseInt(selectedSeason)) {
-      return false;
+    if (selectedSeason !== "all") {
+      // Exclude episodes with null season or wrong season
+      if (ep.season == null || ep.season !== parseInt(selectedSeason)) {
+        return false;
+      }
     }
     return true;
   });

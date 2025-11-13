@@ -17,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Trash2, Plus } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { extractTikTokVideoId } from "@/lib/tiktok";
-import type { Person, HostStream } from "@shared/schema";
+import type { Person } from "@shared/schema";
 
 export default function AdminStreams() {
   useEffect(() => {
@@ -61,7 +61,7 @@ export default function AdminStreams() {
       setTitle("");
       setSelectedHost("");
       // Invalidate queries for all hosts
-      if (hosts) {
+      if (hosts && Array.isArray(hosts)) {
         hosts.forEach(host => {
           queryClient.invalidateQueries({ queryKey: ['/api/host-streams', host.id] });
         });

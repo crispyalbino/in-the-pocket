@@ -14,6 +14,9 @@ import {
   insertContactSubmissionSchema,
   insertForumThreadSchema,
   insertForumPostSchema,
+  type InsertEpisode,
+  type InsertPerson,
+  type InsertSponsor,
 } from "@shared/schema";
 
 // Helper function to extract YouTube video ID from various formats
@@ -129,7 +132,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/episodes", async (req, res) => {
     try {
-      const data = insertEpisodeSchema.parse(req.body);
+      const data = insertEpisodeSchema.parse(req.body) as InsertEpisode;
       const episode = await storage.createEpisode(data);
       res.status(201).json(episode);
     } catch (error: any) {
@@ -197,7 +200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/people", async (req, res) => {
     try {
-      const data = insertPersonSchema.parse(req.body);
+      const data = insertPersonSchema.parse(req.body) as InsertPerson;
       const person = await storage.createPerson(data);
       res.status(201).json(person);
     } catch (error: any) {
@@ -223,7 +226,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/sponsors", async (req, res) => {
     try {
-      const data = insertSponsorSchema.parse(req.body);
+      const data = insertSponsorSchema.parse(req.body) as InsertSponsor;
       const sponsor = await storage.createSponsor(data);
       res.status(201).json(sponsor);
     } catch (error: any) {
@@ -677,44 +680,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Helper to try multiple YouTube thumbnail URLs as fallback
+  async function findWorkingThumbnail(videoId: string): Promise<string | null> {
+    // Try different thumbnail URLs in order of preference
+    // hqdefault works for ALL videos, so try it first
+    const thumbnailUrls = [
+      `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`, // Works for all videos
+      `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+      `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`, // Only works for some videos
+      `https://img.youtube.com/vi/${videoId}/0.jpg`, // First frame
+    ];
+    
+    for (const url of thumbnailUrls) {
+      try {
+        const response = await fetch(url, { method: 'HEAD' });
+        // Accept any valid image - even grey placeholders are better than nothing
+        // YouTube Shorts often only have 1KB grey placeholders with error status
+        const contentLength = response.headers.get('content-length');
+        const size = contentLength ? parseInt(contentLength) : 0;
+        if (response.ok && contentLength && size > 500) {
+          return url;
+        }
+      } catch (err) {
+        // Continue to next URL
+      }
+    }
+    
+    return null;
+  }
+
   // ===== Thumbnail Refresh Endpoint =====
   app.get("/api/admin/refresh-thumbnails", async (req, res) => {
     try {
-      const { google } = await import('googleapis');
-      const { getAccessToken } = await import("./youtube.js");
+      const { getYouTubeClient } = await import("./services/youtubeAuth.js");
       
       let updated = 0;
       let failed = 0;
       let usedFallback = 0;
-      
-      // Helper to try multiple YouTube thumbnail URLs as fallback
-      async function findWorkingThumbnail(videoId: string): Promise<string | null> {
-        // Try different thumbnail URLs in order of preference
-        // hqdefault works for ALL videos, so try it first
-        const thumbnailUrls = [
-          `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`, // Works for all videos
-          `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
-          `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`, // Only works for some videos
-          `https://img.youtube.com/vi/${videoId}/0.jpg`, // First frame
-        ];
-        
-        for (const url of thumbnailUrls) {
-          try {
-            const response = await fetch(url, { method: 'HEAD' });
-            // Accept any valid image - even grey placeholders are better than nothing
-            // YouTube Shorts often only have 1KB grey placeholders with error status
-            const contentLength = response.headers.get('content-length');
-            const size = contentLength ? parseInt(contentLength) : 0;
-            if (response.ok && contentLength && size > 500) {
-              return url;
-            }
-          } catch (err) {
-            // Continue to next URL
-          }
-        }
-        
-        return null;
-      }
       
       // Fetch all episodes
       const episodes = await storage.getEpisodes({});
@@ -722,10 +724,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Try to get YouTube API client (will fail if quota exceeded)
       let youtube: any = null;
       try {
-        const accessToken = await getAccessToken();
-        const auth = new google.auth.OAuth2();
-        auth.setCredentials({ access_token: accessToken });
-        youtube = google.youtube({ version: 'v3', auth: auth });
+        youtube = await getYouTubeClient();
       } catch (err) {
         console.log("YouTube API unavailable, using fallback thumbnails");
       }
@@ -928,7 +927,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
               bio: person.bio,
               photo: person.photo,
               endorsements: person.endorsements || [],
-              links: person.links || {},
+              links: person.links && typeof person.links === 'object' 
+            ? Object.fromEntries(
+                Object.entries(person.links).filter(([_, v]) => v !== null).map(([k, v]) => [k, v || undefined])
+              )
+            : {},
               instrument: person.instrument,
             });
             peopleCreated++;
@@ -1062,7 +1065,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(url => `  <url>
     <loc>${baseUrl}${url.loc}</loc>
-    ${url.lastmod ? `<lastmod>${new Date(url.lastmod).toISOString()}</lastmod>` : ''}
+    ${'lastmod' in url && url.lastmod ? `<lastmod>${new Date(url.lastmod).toISOString()}</lastmod>` : ''}
     <changefreq>${url.changefreq}</changefreq>
     <priority>${url.priority}</priority>
   </url>`).join('\n')}
