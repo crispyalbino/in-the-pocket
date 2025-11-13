@@ -19,6 +19,24 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### November 13, 2025 - YouTube OAuth & Automatic Video Refresh
+- **YouTube OAuth Authentication**: Implemented OAuth2 for secure YouTube API access
+  - Created `YouTubeAuthService` for token management and refresh logic
+  - OAuth callback route at `/api/youtube/oauth/callback`
+  - Admin-protected authorization endpoint (requires `ADMIN_TOKEN`)
+  - Tokens stored securely in database `settings` table as JSON
+  - Automatic token refresh when expired
+- **Automatic Video Refresh Scheduler**: Videos automatically sync from YouTube every 6 hours
+  - Runs on server startup (after 30 seconds)
+  - Repeats every 6 hours to respect YouTube API quota limits
+  - Imports up to 50 latest videos from channel
+  - Maintains episode metadata, thumbnails, and descriptions
+- **Fixed Thumbnail System**: Direct YouTube URL generation with quality fallback
+  - Primary: `maxresdefault` (1280x720)
+  - Fallback: `hqdefault` (480x360)
+  - Final fallback: `mqdefault` (320x180)
+  - No API calls required for thumbnail display
+
 ### November 11, 2025 - Multi-Platform Live Streaming & API Optimization
 - **Restream Integration**: Added support for Restream video embeds alongside YouTube
   - Set `RESTREAM_EMBED_URL` environment variable to enable Restream player
