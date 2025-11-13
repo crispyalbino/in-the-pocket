@@ -16,8 +16,8 @@ import saaImage from "@assets/generated_images/SAA_community_promo_graphic_48d38
 import { useQuery } from "@tanstack/react-query";
 
 export default function Home() {
-  // Helper function to check if we're within 30 minutes of Monday 5pm PT show time
-  const isNearShowTime = () => {
+  // Helper function to check if we're during Monday show window (4pm-7pm PT)
+  const isShowWindow = () => {
     const now = new Date();
     
     // Get current day and time in PT (Pacific Time) timezone
@@ -32,20 +32,16 @@ export default function Home() {
     const parts = formatter.formatToParts(now);
     const weekday = parts.find(p => p.type === 'weekday')?.value;
     const hours = parseInt(parts.find(p => p.type === 'hour')?.value || '0');
-    const minutes = parseInt(parts.find(p => p.type === 'minute')?.value || '0');
     
     // Only check on Mondays (in Pacific Time)
     if (weekday !== 'Mon') return false;
     
-    const currentMinutes = hours * 60 + minutes;
-    const showTimeMinutes = 17 * 60; // 5pm = 17:00 in 24hr format
-    
-    // Check if within 30 minutes before or after 5pm PT
-    const minutesDiff = Math.abs(currentMinutes - showTimeMinutes);
-    return minutesDiff <= 30;
+    // Check if between 4pm (16:00) and 7pm (19:00) PT
+    // This covers early starts and streams that run until 6:30pm or later
+    return hours >= 16 && hours < 19;
   };
 
-  const shouldCheckLive = isNearShowTime();
+  const shouldCheckLive = isShowWindow();
 
   const { data: liveStatus, isLoading: liveLoading } = useQuery<{
     isLive: boolean;

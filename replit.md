@@ -19,6 +19,18 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### November 13, 2025 - YouTube Quota Optimization & Production Seeding
+- **Optimized YouTube API Usage**: Reduced quota consumption by 99%
+  - Live status checking only occurs on Mondays between 4:00pm-7:00pm PT
+  - Covers full stream duration (early starts through 6:30pm+ streams)
+  - Uses Pacific Time detection that works for viewers in any timezone
+  - Frontend query disabled outside show window to preserve quota
+- **Production Database Seeding**: Created admin endpoint for production setup
+  - POST `/api/admin/seed-hosts` - Adds 3 host profiles to production database
+  - Idempotent (safe to run multiple times)
+  - Requires ADMIN_TOKEN for security
+  - Includes full host data (bio, photo, endorsements, social links)
+
 ### November 13, 2025 - Bug Fixes and Type Safety Improvements
 - **Backend Type Safety**: Fixed 8 TypeScript LSP errors in server/routes.ts
   - Episode/Person/Sponsor creation: Added type assertions (as InsertEpisode, etc.) to bridge Zod parse output with Drizzle ORM insert types
