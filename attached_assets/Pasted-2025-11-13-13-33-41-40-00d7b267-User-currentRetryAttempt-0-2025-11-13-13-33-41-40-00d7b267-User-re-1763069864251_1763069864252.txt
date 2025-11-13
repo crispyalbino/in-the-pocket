@@ -1,0 +1,124 @@
+2025-11-13 13:33:41.40
+00d7b267
+User
+currentRetryAttempt: 0,
+2025-11-13 13:33:41.40
+00d7b267
+User
+retry: 3,
+2025-11-13 13:33:41.40
+00d7b267
+User
+httpMethodsToRetry: [Array],
+2025-11-13 13:33:41.40
+00d7b267
+User
+noResponseRetries: 2,
+2025-11-13 13:33:41.40
+00d7b267
+User
+retryDelayMultiplier: 2,
+2025-11-13 13:33:41.40
+00d7b267
+User
+timeOfFirstRequest: 1763069621400,
+2025-11-13 13:33:41.40
+00d7b267
+User
+totalTimeout: 9007199254740991,
+2025-11-13 13:33:41.40
+00d7b267
+User
+maxRetryDelay: 9007199254740991,
+2025-11-13 13:33:41.40
+00d7b267
+User
+statusCodesToRetry: [Array]
+2025-11-13 13:33:41.40
+00d7b267
+User
+}
+2025-11-13 13:33:41.40
+00d7b267
+User
+},
+2025-11-13 13:33:41.40
+00d7b267
+User
+size: 0,
+2025-11-13 13:33:41.40
+00d7b267
+User
+method: 'GET',
+2025-11-13 13:33:41.40
+00d7b267
+User
+apiVersion: '',
+2025-11-13 13:33:41.40
+00d7b267
+User
+userAgentDirectives: [Array],
+2025-11-13 13:33:41.40
+00d7b267
+User
+'user-agent': 'google-api-nodejs-client/8.0.0 (gzip)',
+2025-11-13 13:33:41.40
+00d7b267
+User
+retry: true,
+2025-11-13 13:33:41.40
+00d7b267
+User
+responseType: 'unknown',
+2025-11-13 13:33:51.33
+00d7b267
+User
+9:33:51 PM [express] GET /api/schedule 304 in 50ms :: []
+2025-11-13 13:33:51.64
+00d7b267
+User
+9:33:51 PM [express] GET /api/live 200 in 499ms :: {"isLive":false,"viewerCount":0,"videoId":null,"p…
+2025-11-13 13:33:53.38
+00d7b267
+User
+9:33:53 PM [express] GET /api/sponsors 304 in 2092ms :: []
+2025-11-13 13:33:53.39
+00d7b267
+User
+9:33:53 PM [express] GET /api/episodes 304 in 2096ms :: []
+2025-11-13 13:33:53.39
+00d7b267
+User
+9:33:53 PM [express] GET /api/highlights 304 in 2109ms :: [{"id":1,"title":"Don't miss all new episo…
+2025-11-13 13:33:55.65
+00d7b267
+User
+9:33:55 PM [express] GET /api/episodes 304 in 36ms :: [{"id":9,"slug":"youtube-ZkdEv0-QQcs","title":…
+2025-11-13 13:34:03.40
+00d7b267
+User
+9:34:03 PM [express] GET /api/episodes/youtube-dGEKhHxRD5M 200 in 76ms :: {"id":14,"slug":"youtube-d…
+2025-11-13 13:34:24.71
+00d7b267
+User
+9:34:24 PM [express] GET /api/live 200 in 1ms :: {"isLive":false,"viewerCount":0,"videoId":null,"pla…
+2025-11-13 13:34:24.81
+00d7b267
+User
+9:34:24 PM [express] GET /api/episodes 304 in 85ms :: []
+2025-11-13 13:34:24.81
+00d7b267
+User
+9:34:24 PM [express] GET /api/sponsors 304 in 89ms :: []
+2025-11-13 13:34:24.82
+00d7b267
+User
+9:34:24 PM [express] GET /api/highlights 304 in 89ms :: [{"id":1,"title":"Don't miss all new episode…
+2025-11-13 13:34:24.82
+00d7b267
+User
+9:34:24 PM [express] GET /api/schedule 304 in 87ms :: []
+2025-11-13 13:34:55.84
+bc5e5f6c
+System
+system: received signal terminated

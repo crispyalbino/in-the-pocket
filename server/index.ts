@@ -104,7 +104,8 @@ app.use((req, res, next) => {
 
 (async () => {
   // Run production initialization (populate highlights from YouTube)
-  if (process.env.NODE_ENV === "production") {
+  // REPLIT_DEPLOYMENT=1 is set when app is published
+  if (process.env.REPLIT_DEPLOYMENT === "1") {
     try {
       log('🚀 Running production initialization...');
       
