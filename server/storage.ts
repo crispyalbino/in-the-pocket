@@ -167,7 +167,8 @@ export class DatabaseStorage implements IStorage {
     let query = db.select().from(people);
     
     if (filters?.role) {
-      query = query.where(eq(people.role, filters.role)) as any;
+      // Case-insensitive role matching (handles both "HOST" and "host")
+      query = query.where(sql`LOWER(${people.role}) = LOWER(${filters.role})`) as any;
     }
     
     return query.orderBy(people.order, people.name);
