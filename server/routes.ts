@@ -673,23 +673,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Diagnostic endpoint - see what's actually in production database
   app.get("/api/admin/diagnostic", requireAdmin, async (req, res) => {
     try {
+      const { sponsors } = await import("@shared/schema");
+      
       const hosts = await db.select().from(people).where(sql`LOWER(${people.role}) = 'host'`);
-      const episodeCount = await db.select().from(episodes);
-      const sponsorCount = await db.select().from(highlights);
+      const allEpisodes = await db.select().from(episodes);
+      const allHighlights = await db.select().from(highlights);
+      const allSponsors = await db.select().from(sponsors);
       
       res.json({
         database_url: process.env.DATABASE_URL?.split('@')[1]?.split('/')[0] || 'unknown',
-        hosts: hosts.map(h => ({
-          name: h.name,
-          youtube: h.links?.youtube || 'none',
-          all_links: h.links
-        })),
-        episode_count: episodeCount.length,
-        sponsor_count: sponsorCount.length,
-        sample_episode: episodeCount[0] ? {
-          title: episodeCount[0].title,
-          thumbnail: episodeCount[0].thumbnail
-        } : null
+        hosts_count: hosts.length,
+        episode_count: allEpisodes.length,
+        highlight_count: allHighlights.length,
+        sponsor_count: allSponsors.length,
+        sample_episode: allEpisodes[0] ? {
+          title: allEpisodes[0].title,
+          thumbnail: allEpisodes[0].thumbnail,
+          thumbnails: allEpisodes[0].thumbnails
+        } : null,
+        sample_highlight: allHighlights[0] || null,
+        sample_sponsor: allSponsors[0] || null
       });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
