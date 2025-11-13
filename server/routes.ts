@@ -699,6 +699,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Copy ALL data from development database to production database
+  app.get("/api/admin/copy-dev-to-prod", requireAdmin, async (req, res) => {
+    try {
+      const devDbUrl = process.env.DEV_DATABASE_URL;
+      if (!devDbUrl) {
+        return res.status(400).json({ 
+          error: "DEV_DATABASE_URL not set",
+          message: "Set DEV_DATABASE_URL to your development database connection string"
+        });
+      }
+      
+      // Import neon and drizzle for dev connection
+      const { neon } = await import("@neondatabase/serverless");
+      const { drizzle } = await import("drizzle-orm/neon-http");
+      const { sponsors, episodes } = await import("@shared/schema");
+      
+      const devSql = neon(devDbUrl);
+      const devDb = drizzle(devSql);
+      
+      // Get data from development
+      const devSponsors = await devDb.select().from(sponsors);
+      const devEpisodes = await devDb.select().from(episodes);
+      
+      // Clear and insert sponsors into production
+      await db.delete(sponsors);
+      if (devSponsors.length > 0) {
+        await db.insert(sponsors).values(devSponsors);
+      }
+      
+      // Update episode thumbnails in production to match development
+      for (const devEpisode of devEpisodes) {
+        await db.update(episodes)
+          .set({
+            thumbnail: devEpisode.thumbnail,
+            thumbnails: devEpisode.thumbnails
+          })
+          .where(eq(episodes.videoId, devEpisode.videoId));
+      }
+      
+      res.json({
+        success: true,
+        copied: {
+          sponsors: devSponsors.length,
+          episodes_updated: devEpisodes.length
+        }
+      });
+    } catch (error: any) {
+      console.error("Copy dev to prod error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Update host links in production
   app.get("/api/admin/update-host-links", requireAdmin, async (req, res) => {
     try {
