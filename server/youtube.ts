@@ -1,19 +1,4 @@
-import { google } from 'googleapis';
-
-// Use custom YouTube API key if provided for higher quota
-function getYouTubeClient() {
-  const apiKey = process.env.YOUTUBE_API_KEY;
-  
-  if (apiKey) {
-    // Use API key authentication with user's Google Cloud project
-    return google.youtube({ 
-      version: 'v3',
-      auth: apiKey
-    });
-  }
-  
-  throw new Error('YouTube API key not configured. Please add YOUTUBE_API_KEY to Secrets.');
-}
+import { getYouTubeClient } from './services/youtubeAuth';
 
 export interface YouTubeLiveStatus {
   isLive: boolean;
@@ -36,7 +21,7 @@ export interface YouTubeVideo {
 
 export async function checkLiveStatus(channelId?: string): Promise<YouTubeLiveStatus> {
   try {
-    const youtube = getYouTubeClient();
+    const youtube = await getYouTubeClient();
     
     // With API key auth, we must have a channelId
     if (!channelId) {
@@ -117,7 +102,7 @@ export async function checkLiveStatus(channelId?: string): Promise<YouTubeLiveSt
 
 export async function getLatestVideos(channelId?: string, maxResults: number = 10): Promise<YouTubeVideo[]> {
   try {
-    const youtube = getYouTubeClient();
+    const youtube = await getYouTubeClient();
     
     // Get the authenticated user's channel if no channelId provided
     let targetChannelId = channelId;
@@ -178,7 +163,7 @@ export async function getLatestVideos(channelId?: string, maxResults: number = 1
 
 export async function getChannelInfo(channelId?: string) {
   try {
-    const youtube = getYouTubeClient();
+    const youtube = await getYouTubeClient();
     
     const params: any = {
       part: ['snippet', 'statistics', 'brandingSettings'],

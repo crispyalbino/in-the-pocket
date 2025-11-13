@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
 import { people, episodes, highlights } from "@shared/schema";
+import { requireAdmin } from "./middleware/adminAuth";
 import {
   insertEpisodeSchema,
   insertHighlightSchema,
@@ -512,6 +513,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
         videoId: null,
         platform: null,
       });
+    }
+  });
+
+  // ===== YouTube OAuth Routes =====
+  // Protected by admin authentication to prevent unauthorized token hijacking
+  
+  app.get("/api/youtube/oauth/status", requireAdmin, async (req, res) => {
+    try {
+      const { isOAuthConfigured } = await import("./services/youtubeAuth.js");
+      const configured = await isOAuthConfigured();
+      res.json({ configured });
+    } catch (error) {
+      console.error("Error checking OAuth status:", error);
+      res.status(500).json({ error: "Failed to check OAuth status" });
+    }
+  });
+
+  app.get("/api/youtube/oauth/authorize", requireAdmin, async (req, res) => {
+    try {
+      const { getAuthUrl } = await import("./services/youtubeAuth.js");
+      const authUrl = getAuthUrl();
+      res.redirect(authUrl);
+    } catch (error) {
+      console.error("Error generating OAuth URL:", error);
+      res.status(500).json({ error: "Failed to generate authorization URL" });
+    }
+  });
+
+  app.get("/api/youtube/oauth/callback", requireAdmin, async (req, res) => {
+    try {
+      const code = req.query.code as string;
+      
+      if (!code) {
+        return res.status(400).send("No authorization code provided");
+      }
+
+      const { handleOAuthCallback } = await import("./services/youtubeAuth.js");
+      await handleOAuthCallback(code);
+      
+      res.send(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>YouTube Connected</title>
+          <style>
+            body { font-family: sans-serif; text-align: center; padding: 50px; }
+            .success { color: #10b981; font-size: 24px; margin-bottom: 20px; }
+          </style>
+        </head>
+        <body>
+          <div class="success">✓ YouTube connected successfully!</div>
+          <p>You can now close this window and return to the admin panel.</p>
+          <script>
+            setTimeout(() => { window.close(); }, 3000);
+          </script>
+        </body>
+        </html>
+      `);
+    } catch (error) {
+      console.error("Error handling OAuth callback:", error);
+      res.status(500).send(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Error</title>
+          <style>
+            body { font-family: sans-serif; text-align: center; padding: 50px; }
+            .error { color: #ef4444; font-size: 24px; }
+          </style>
+        </head>
+        <body>
+          <div class="error">Failed to connect YouTube</div>
+          <p>${error instanceof Error ? error.message : 'Unknown error'}</p>
+        </body>
+        </html>
+      `);
+    }
+  });
+
+  app.delete("/api/youtube/oauth/revoke", requireAdmin, async (req, res) => {
+    try {
+      const { clearTokens } = await import("./services/youtubeAuth.js");
+      await clearTokens();
+      res.json({ success: true, message: "YouTube OAuth tokens cleared" });
+    } catch (error) {
+      console.error("Error revoking OAuth:", error);
+      res.status(500).json({ error: "Failed to revoke authorization" });
     }
   });
 
