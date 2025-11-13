@@ -636,7 +636,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== Production Seeding Endpoint =====
   
-  app.post("/api/admin/seed-hosts", requireAdmin, async (req, res) => {
+  app.get("/api/admin/seed-hosts", requireAdmin, async (req, res) => {
     try {
       // Check if hosts already exist
       const existingHosts = await db
