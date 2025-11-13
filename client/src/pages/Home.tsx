@@ -400,7 +400,7 @@ export default function Home() {
                 The <strong>Streaming Artist Agency (SAA)</strong> is the leading Official TikTok Creator Network for drummers and musicians. Get coaching, accountability, and opportunities to grow your live presence.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
                 <a
                   href="https://discord.streamingartistagency.com"
                   target="_blank"
@@ -428,6 +428,15 @@ export default function Home() {
                   <Button variant="outline" data-testid="button-saa-tiktok">
                     <SiTiktok className="h-4 w-4 mr-2" />
                     SAA on TikTok
+                  </Button>
+                </a>
+                <a
+                  href="https://merch.streamingartistagency.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button variant="outline" data-testid="button-saa-merch">
+                    SAA Merch
                   </Button>
                 </a>
               </div>
