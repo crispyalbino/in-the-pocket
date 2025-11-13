@@ -45,7 +45,8 @@ async function loadTokens(): Promise<YouTubeTokens | null> {
       return null;
     }
 
-    const tokens = JSON.parse(result[0].value);
+    // Drizzle automatically deserializes JSON columns
+    const tokens = result[0].value as YouTubeTokens;
     
     // Validate token structure
     if (!tokens.access_token || !tokens.refresh_token) {
@@ -88,19 +89,19 @@ async function saveTokens(tokens: Credentials): Promise<void> {
     .limit(1);
 
   if (existing.length > 0) {
-    // Update existing
+    // Update existing - Drizzle handles JSON serialization automatically
     await db
       .update(settings)
       .set({ 
-        value: JSON.stringify(tokenData),
+        value: tokenData,
         updatedAt: new Date(),
       })
       .where(eq(settings.key, YOUTUBE_TOKENS_KEY));
   } else {
-    // Insert new
+    // Insert new - Drizzle handles JSON serialization automatically
     await db.insert(settings).values({
       key: YOUTUBE_TOKENS_KEY,
-      value: JSON.stringify(tokenData),
+      value: tokenData,
     });
   }
 }
