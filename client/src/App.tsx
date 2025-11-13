@@ -25,6 +25,7 @@ import About from "@/pages/About";
 import Press from "@/pages/Press";
 import Privacy from "@/pages/Privacy";
 import Terms from "@/pages/Terms";
+import AdminSetup from "@/pages/AdminSetup";
 import NotFound from "@/pages/not-found";
 
 function ScrollToTop() {
@@ -61,6 +62,7 @@ function Router() {
         <Route path="/press" component={Press} />
         <Route path="/privacy" component={Privacy} />
         <Route path="/terms" component={Terms} />
+        <Route path="/admin/setup" component={AdminSetup} />
         <Route component={NotFound} />
       </Switch>
     </>
