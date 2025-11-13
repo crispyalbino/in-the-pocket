@@ -31,7 +31,7 @@ export function Footer() {
                 </Button>
               </a>
               <a
-                href="https://tiktok.com/taylor.dorothea"
+                href="https://tiktok.com/@taylor.dorothea"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="link-tiktok"
