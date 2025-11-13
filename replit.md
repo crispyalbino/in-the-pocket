@@ -19,18 +19,21 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
-### November 13, 2025 - YouTube OAuth & Automatic Video Refresh
+### November 13, 2025 - YouTube OAuth & Video Refresh System
 - **YouTube OAuth Authentication**: Implemented OAuth2 for secure YouTube API access
   - Created `YouTubeAuthService` for token management and refresh logic
   - OAuth callback route at `/api/youtube/oauth/callback`
   - Admin-protected authorization endpoint (requires `ADMIN_TOKEN`)
   - Tokens stored securely in database `settings` table as JSON
   - Automatic token refresh when expired
-- **Automatic Video Refresh Scheduler**: Videos automatically sync from YouTube every 6 hours
-  - Runs on server startup (after 30 seconds)
-  - Repeats every 6 hours to respect YouTube API quota limits
+- **Video Refresh Endpoint**: Manual and scheduled video syncing from YouTube
+  - API endpoint: `/api/cron/refresh-youtube` (GET request)
   - Imports up to 50 latest videos from channel
   - Maintains episode metadata, thumbnails, and descriptions
+  - **Production Setup**: Use Replit Scheduled Deployments to call endpoint every 6 hours
+    - Script provided: `scripts/refresh-youtube.sh`
+    - Recommended schedule: "Every 6 hours" to respect YouTube API quota
+    - Run command: `bash scripts/refresh-youtube.sh`
 - **Fixed Thumbnail System**: Direct YouTube URL generation with quality fallback
   - Primary: `maxresdefault` (1280x720)
   - Fallback: `hqdefault` (480x360)

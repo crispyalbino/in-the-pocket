@@ -133,49 +133,5 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
-    
-    // Start automatic YouTube video refresh scheduler
-    startYouTubeRefreshScheduler();
   });
 })();
-
-// Automatically refresh YouTube videos every 6 hours
-// This respects YouTube API quota limits while keeping content fresh
-function startYouTubeRefreshScheduler() {
-  const REFRESH_INTERVAL = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
-  
-  log('YouTube auto-refresh scheduler started (every 6 hours)');
-  
-  setInterval(async () => {
-    try {
-      log('Running scheduled YouTube video refresh...');
-      const response = await fetch('http://localhost:5000/api/cron/refresh-youtube');
-      const result = await response.json();
-      
-      if (result.success) {
-        log(`Scheduled YouTube refresh completed: ${result.message}`);
-      } else {
-        log(`Scheduled YouTube refresh failed: ${result.error || 'Unknown error'}`);
-      }
-    } catch (error) {
-      log(`Error during scheduled YouTube refresh: ${error}`);
-    }
-  }, REFRESH_INTERVAL);
-  
-  // Also run once on startup (after 30 seconds to let server fully initialize)
-  setTimeout(async () => {
-    try {
-      log('Running initial YouTube video refresh...');
-      const response = await fetch('http://localhost:5000/api/cron/refresh-youtube');
-      const result = await response.json();
-      
-      if (result.success) {
-        log(`Initial YouTube refresh completed: ${result.message}`);
-      } else {
-        log(`Initial YouTube refresh failed: ${result.error || 'Unknown error'}`);
-      }
-    } catch (error) {
-      log(`Error during initial YouTube refresh: ${error}`);
-    }
-  }, 30000); // 30 seconds
-}
