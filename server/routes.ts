@@ -670,6 +670,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // ===== Production Seeding Endpoint =====
   
+  // Diagnostic endpoint - see what's actually in production database
+  app.get("/api/admin/diagnostic", requireAdmin, async (req, res) => {
+    try {
+      const hosts = await db.select().from(people).where(sql`LOWER(${people.role}) = 'host'`);
+      const episodeCount = await db.select().from(episodes);
+      const sponsorCount = await db.select().from(highlights);
+      
+      res.json({
+        database_url: process.env.DATABASE_URL?.split('@')[1]?.split('/')[0] || 'unknown',
+        hosts: hosts.map(h => ({
+          name: h.name,
+          youtube: h.links?.youtube || 'none',
+          all_links: h.links
+        })),
+        episode_count: episodeCount.length,
+        sponsor_count: sponsorCount.length,
+        sample_episode: episodeCount[0] ? {
+          title: episodeCount[0].title,
+          thumbnail: episodeCount[0].thumbnail
+        } : null
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Update host links in production
   app.get("/api/admin/update-host-links", requireAdmin, async (req, res) => {
     try {
