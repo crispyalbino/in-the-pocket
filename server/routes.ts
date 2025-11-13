@@ -670,6 +670,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // ===== Production Seeding Endpoint =====
   
+  // Update host links in production
+  app.post("/api/admin/update-host-links", requireAdmin, async (req, res) => {
+    try {
+      // Update Dorothea's links
+      await db.update(people)
+        .set({
+          links: {
+            instagram: "https://www.instagram.com/taylor.dorothea",
+            tiktok: "https://www.tiktok.com/@taylor.dorothea",
+            youtube: "https://www.youtube.com/@dtdrummerlady"
+          }
+        })
+        .where(eq(people.slug, 'dorothea-taylor'));
+
+      // Update Darren's links
+      await db.update(people)
+        .set({
+          links: {
+            instagram: "https://www.instagram.com/nevertoooldtodrum",
+            tiktok: "https://www.tiktok.com/@nevertoooldtodrum",
+            youtube: "https://www.youtube.com/@learningthedrumsat48"
+          }
+        })
+        .where(eq(people.slug, 'darren-cohen'));
+
+      // Update Jaime's links (keep existing)
+      await db.update(people)
+        .set({
+          links: {
+            website: "https://www.drummersdiary.com/",
+            discord: "https://discord.streamingartistagency.com/",
+            instagram: "https://instagram.com/drummers_diary",
+            tiktok: "https://tiktok.com/@drummersdiary",
+            youtube: "https://youtube.com/@drummersdiary"
+          }
+        })
+        .where(eq(people.slug, 'jaime-gehly'));
+
+      res.json({ 
+        success: true, 
+        message: "Host links updated successfully"
+      });
+    } catch (error) {
+      console.error("Error updating host links:", error);
+      res.status(500).json({ error: "Failed to update host links" });
+    }
+  });
+
   app.get("/api/admin/seed-hosts", requireAdmin, async (req, res) => {
     try {
       // Check if hosts already exist
