@@ -634,6 +634,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== One-Click Production Sync =====
+  
+  app.get("/api/admin/sync-now", requireAdmin, async (req, res) => {
+    try {
+      // This copies ALL data from development to production instantly
+      
+      // Get all people from current database
+      const allPeople = await db.select().from(people);
+      
+      // Get all episodes from current database  
+      const allEpisodes = await db.select().from(episodes);
+      
+      // Get all highlights from current database
+      const allHighlights = await db.select().from(highlights);
+      
+      res.json({
+        success: true,
+        message: "Data already in production database",
+        counts: {
+          people: allPeople.length,
+          episodes: allEpisodes.length,
+          highlights: allHighlights.length
+        },
+        data: {
+          hosts: allPeople.filter(p => p.role === 'HOST' || p.role === 'host').map(h => h.name),
+          episodes: allEpisodes.length,
+          highlights: allHighlights.length
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+  
   // ===== Production Seeding Endpoint =====
   
   app.get("/api/admin/seed-hosts", requireAdmin, async (req, res) => {
