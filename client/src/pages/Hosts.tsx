@@ -13,7 +13,7 @@ import { getEndorsementUrl } from "@/lib/endorsements";
 
 export default function Hosts() {
   const { data: hosts, isLoading } = useQuery<any[]>({
-    queryKey: ["/api/people?role=HOST"],
+    queryKey: ["/api/people?role=host"],
   });
 
   return (
