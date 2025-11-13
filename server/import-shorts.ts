@@ -29,8 +29,6 @@ async function importShorts() {
   
   let imported = 0;
   for (const short of shorts) {
-    const slug = `short-${short.videoId}`;
-    
     // Check if already exists
     const existing = await db.query.highlights.findFirst({
       where: (highlights, { eq }) => eq(highlights.videoId, short.videoId),
@@ -42,9 +40,7 @@ async function importShorts() {
     }
     
     await db.insert(highlights).values({
-      slug,
       title: short.title,
-      description: short.description,
       videoId: short.videoId,
       videoUrl: `https://www.youtube.com/watch?v=${short.videoId}`,
       platform: 'youtube',
