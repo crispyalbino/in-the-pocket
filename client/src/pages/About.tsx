@@ -126,10 +126,10 @@ export default function About() {
 
               <div className="prose prose-lg dark:prose-invert max-w-none space-y-4 text-muted-foreground">
                 <p>
-                  Each episode is streamed live on YouTube, giving viewers the chance to interact
-                  in real-time through live chat. Our format is conversational and dynamic, allowing
+                  Each episode is streamed live on TikTok, YouTube, Instagram, and Facebook, and can 
+                  also be viewed from this website. Our format is conversational and dynamic, allowing
                   guests to demonstrate techniques, share stories, and answer questions from the
-                  community.
+                  community in real-time.
                 </p>
 
                 <p>
