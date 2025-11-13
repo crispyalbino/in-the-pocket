@@ -103,6 +103,17 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Run production initialization (populate highlights from YouTube)
+  if (process.env.NODE_ENV === "production") {
+    try {
+      const { initProduction } = await import('./init-production.js');
+      await initProduction();
+    } catch (error) {
+      // Don't fail startup if init fails - just log it
+      console.error('Production initialization error (non-fatal):', error);
+    }
+  }
+
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
