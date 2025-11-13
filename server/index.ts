@@ -106,8 +106,75 @@ app.use((req, res, next) => {
   // Run production initialization (populate highlights from YouTube)
   if (process.env.NODE_ENV === "production") {
     try {
-      const { initProduction } = await import('./init-production.js');
-      await initProduction();
+      log('🚀 Running production initialization...');
+      
+      // Import dependencies
+      const { getLatestVideos } = await import('./youtube.js');
+      const { db } = await import('./db.js');
+      const { highlights, episodes, people, sponsors } = await import('@shared/schema');
+      const { eq } = await import('drizzle-orm');
+      
+      // Parse ISO 8601 duration to seconds
+      const parseDuration = (duration: string): number => {
+        const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+        if (!match) return 0;
+        const hours = parseInt(match[1] || '0');
+        const minutes = parseInt(match[2] || '0');
+        const seconds = parseInt(match[3] || '0');
+        return hours * 3600 + minutes * 60 + seconds;
+      };
+      
+      // Import episodes and highlights from YouTube
+      const videos = await getLatestVideos(undefined, 50);
+      
+      let episodesImported = 0;
+      for (const video of videos) {
+        const existing = await db.query.episodes.findFirst({
+          where: (episodes, { eq }) => eq(episodes.videoId, video.videoId),
+        });
+        if (!existing) {
+          await db.insert(episodes).values({
+            slug: `youtube-${video.videoId}`,
+            title: video.title,
+            description: video.description,
+            videoId: video.videoId,
+            videoUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+            platform: 'youtube',
+            duration: parseDuration(video.duration),
+            thumbnail: video.thumbnailUrl,
+            viewCount: video.viewCount,
+            publishedAt: new Date(video.publishedAt),
+          });
+          episodesImported++;
+        }
+      }
+      
+      const shorts = videos.filter(video => {
+        const durationInSeconds = parseDuration(video.duration);
+        return durationInSeconds > 0 && durationInSeconds <= 60;
+      });
+      
+      let highlightsImported = 0;
+      for (const short of shorts) {
+        const existing = await db.query.highlights.findFirst({
+          where: (highlights, { eq }) => eq(highlights.videoId, short.videoId),
+        });
+        if (!existing) {
+          await db.insert(highlights).values({
+            title: short.title,
+            videoId: short.videoId,
+            videoUrl: `https://www.youtube.com/watch?v=${short.videoId}`,
+            platform: 'youtube',
+            duration: parseDuration(short.duration),
+            thumbnail: short.thumbnailUrl,
+            publishedAt: new Date(short.publishedAt),
+            isPinned: highlightsImported < 4,
+          });
+          highlightsImported++;
+        }
+      }
+      
+      log(`✅ Production init complete: ${episodesImported} episodes, ${highlightsImported} highlights`);
     } catch (error) {
       // Don't fail startup if init fails - just log it
       console.error('Production initialization error (non-fatal):', error);
