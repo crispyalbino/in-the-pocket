@@ -541,7 +541,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/youtube/oauth/callback", requireAdmin, async (req, res) => {
+  // Callback doesn't need admin auth - user already authenticated when clicking authorize
+  app.get("/api/youtube/oauth/callback", async (req, res) => {
     try {
       const code = req.query.code as string;
       
