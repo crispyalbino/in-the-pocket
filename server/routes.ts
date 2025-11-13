@@ -671,7 +671,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== Production Seeding Endpoint =====
   
   // Update host links in production
-  app.post("/api/admin/update-host-links", requireAdmin, async (req, res) => {
+  app.get("/api/admin/update-host-links", requireAdmin, async (req, res) => {
     try {
       // Update Dorothea's links
       await db.update(people)
