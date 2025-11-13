@@ -19,6 +19,19 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### November 13, 2025 - Bug Fixes and Type Safety Improvements
+- **Backend Type Safety**: Fixed 8 TypeScript LSP errors in server/routes.ts
+  - Episode/Person/Sponsor creation: Added type assertions (as InsertEpisode, etc.) to bridge Zod parse output with Drizzle ORM insert types
+  - YouTube thumbnail helper: Fixed imports to use getYouTubeClient from server/services/youtubeAuth.ts
+  - Function scope: Moved findWorkingThumbnail outside route handler to comply with strict mode
+  - Sitemap generation: Added proper 'in' operator checks for optional lastmod property
+- **Frontend Null Safety**: Fixed null/undefined handling issues
+  - AdminStreams: Added Array.isArray guard before hosts iteration (defensive but harmless)
+  - Episodes page: Fixed season filter to properly exclude null-season episodes when filtering by specific season
+- **Validation Strategy**: Removed risky post-Zod data coercions; now trusting schema validation completely
+  - No runtime data mutation after validation
+  - Type assertions used only to align Zod and Drizzle type systems
+
 ### November 13, 2025 - YouTube OAuth & Video Refresh System
 - **YouTube OAuth Authentication**: Implemented OAuth2 for secure YouTube API access
   - Created `YouTubeAuthService` for token management and refresh logic
