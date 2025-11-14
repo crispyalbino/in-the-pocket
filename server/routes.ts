@@ -686,11 +686,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         episode_count: allEpisodes.length,
         highlight_count: allHighlights.length,
         sponsor_count: allSponsors.length,
-        sample_episode: allEpisodes[0] ? {
-          title: allEpisodes[0].title,
-          thumbnail: allEpisodes[0].thumbnail,
-          thumbnails: allEpisodes[0].thumbnails
-        } : null,
+        sample_episode: allEpisodes[0] || null,
+        all_episodes_thumbnails: allEpisodes.slice(0, 3).map(ep => ({
+          videoId: ep.videoId,
+          thumbnail: ep.thumbnail,
+          thumbnails: ep.thumbnails
+        })),
         sample_highlight: allHighlights[0] || null,
         sample_sponsor: allSponsors[0] || null
       });
