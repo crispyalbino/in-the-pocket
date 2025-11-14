@@ -19,6 +19,28 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### November 14, 2025 - Production Deployment Issues Resolved
+- **Root Cause**: Production database contained old/deleted YouTube videos with broken thumbnail URLs (all returning 404)
+  - Development database had working videos with valid thumbnails
+  - Issue caused all episode/highlight thumbnails to show as grey boxes on production site
+- **Database Schema Updates**: Added `thumbnails` JSON column to episodes and highlights tables
+  - Structure: `{ primary: string, fallback: string, poster?: string }`
+  - Enables high-quality YouTube thumbnails (maxresdefault 1280x720)
+  - Automatic fallback to hqdefault (480x360) if primary fails
+- **Backend Fix**: Modified `enrichVideoWithThumbnail()` to preserve database thumbnails instead of regenerating them
+- **Data Synchronization**: Created `/api/admin/sync-all-dev-to-prod` endpoint
+  - Replaces all production episodes, highlights, and sponsors with development data
+  - Requires ADMIN_TOKEN authentication
+  - Use when development has correct data that needs to be deployed to production
+- **Host Links Fixed**: Corrected YouTube channel links in production
+  - Dorothea Taylor: @dtdrummerlady (was @dorotheadrums)
+  - Darren Cohen: @learningthedrumsat48 (was @nevertoooldtodrum)
+  - Jaime Gehly: @drummersdiary (correct)
+- **Critical Lesson**: Replit creates separate databases for development and production
+  - Environment variable DEV_DATABASE_URL required for dev-to-prod data syncing
+  - Schema changes must be deployed to both databases
+  - Data in development does not automatically sync to production
+
 ### November 13, 2025 - YouTube Quota Optimization & Production Seeding
 - **Optimized YouTube API Usage**: Reduced quota consumption by 99%
   - Live status checking only occurs on Mondays between 4:00pm-7:00pm PT
