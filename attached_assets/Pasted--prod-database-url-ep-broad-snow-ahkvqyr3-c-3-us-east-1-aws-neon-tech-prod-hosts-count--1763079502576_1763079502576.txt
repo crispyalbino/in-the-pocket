@@ -1,0 +1,104 @@
+
+  "prod_database_url": "ep-broad-snow-ahkvqyr3.c-3.us-east-1.aws.neon.tech",
+  "prod_hosts_count": 3,
+  "prod_episode_count": 12,
+  "prod_highlight_count": 17,
+  "prod_sponsor_count": 2,
+  "prod_episodes_thumbnails": [
+    {
+      "videoId": "ZkdEv0-QQcs",
+      "thumbnail": "https://img.youtube.com/vi/ZkdEv0-QQcs/hqdefault.jpg",
+      "thumbnails": {
+        "primary": "https://i.ytimg.com/vi/ZkdEv0-QQcs/maxresdefault.jpg",
+        "fallback": "https://i.ytimg.com/vi/ZkdEv0-QQcs/hqdefault.jpg",
+        "poster": "https://i.ytimg.com/vi/ZkdEv0-QQcs/maxresdefault.jpg"
+      }
+    },
+    {
+      "videoId": "QdA8bN-L3E4",
+      "thumbnail": "https://img.youtube.com/vi/QdA8bN-L3E4/hqdefault.jpg",
+      "thumbnails": {
+        "primary": "https://i.ytimg.com/vi/QdA8bN-L3E4/maxresdefault.jpg",
+        "fallback": "https://i.ytimg.com/vi/QdA8bN-L3E4/hqdefault.jpg",
+        "poster": "https://i.ytimg.com/vi/QdA8bN-L3E4/maxresdefault.jpg"
+      }
+    },
+    {
+      "videoId": "HBqpRrcMj9w",
+      "thumbnail": "https://img.youtube.com/vi/HBqpRrcMj9w/hqdefault.jpg",
+      "thumbnails": {
+        "primary": "https://i.ytimg.com/vi/HBqpRrcMj9w/maxresdefault.jpg",
+        "fallback": "https://i.ytimg.com/vi/HBqpRrcMj9w/hqdefault.jpg",
+        "poster": "https://i.ytimg.com/vi/HBqpRrcMj9w/maxresdefault.jpg"
+      }
+    }
+  ],
+  "prod_sample_sponsor": {
+    "id": 11,
+    "name": "Drumeo",
+    "logo": "https://via.placeholder.com/300x150/8EC337/000000?text=Drumeo",
+    "url": "https://drumeo.com",
+    "tier": "gold",
+    "blurb": "The world's largest online drum lessons platform",
+    "active": true,
+    "metrics": {
+
+    },
+    "order": 0,
+    "createdAt": "2025-11-13T20:03:03.714Z"
+  },
+  "dev_database_url": "ep-empty-bird-ah32y90e.c-3.us-east-1.aws.neon.tech",
+  "dev_episode_count": 20,
+  "dev_sample_episode": {
+    "id": 55,
+    "slug": "youtube-l5bC0UD5nLo",
+    "title": "@dtdrummerlady Dorothea Taylor exploring the metronome app Groove Clix #inthepocket #drummer",
+    "description": "",
+    "publishedAt": "2025-11-11T16:31:45.000Z",
+    "videoUrl": "https://www.youtube.com/watch?v=l5bC0UD5nLo",
+    "videoId": "l5bC0UD5nLo",
+    "platform": "youtube",
+    "duration": null,
+    "thumbnail": "https://i.ytimg.com/vi/l5bC0UD5nLo/hqdefault.jpg",
+    "thumbnails": {
+      "primary": "https://i.ytimg.com/vi/l5bC0UD5nLo/maxresdefault.jpg",
+      "fallback": "https://i.ytimg.com/vi/l5bC0UD5nLo/hqdefault.jpg",
+      "poster": "https://i.ytimg.com/vi/l5bC0UD5nLo/maxresdefault.jpg"
+    },
+    "viewCount": null,
+    "season": 1,
+    "episodeNumber": 0,
+    "tags": [],
+    "isFeatured": true,
+    "createdAt": "2025-11-13T19:06:38.921Z"
+  },
+  "dev_episodes_thumbnails": [
+    {
+      "videoId": "l5bC0UD5nLo",
+      "thumbnail": "https://i.ytimg.com/vi/l5bC0UD5nLo/hqdefault.jpg",
+      "thumbnails": {
+        "primary": "https://i.ytimg.com/vi/l5bC0UD5nLo/maxresdefault.jpg",
+        "fallback": "https://i.ytimg.com/vi/l5bC0UD5nLo/hqdefault.jpg",
+        "poster": "https://i.ytimg.com/vi/l5bC0UD5nLo/maxresdefault.jpg"
+      }
+    },
+    {
+      "videoId": "s2LeZb3coSw",
+      "thumbnail": "https://i.ytimg.com/vi/s2LeZb3coSw/hqdefault.jpg",
+      "thumbnails": {
+        "primary": "https://i.ytimg.com/vi/s2LeZb3coSw/maxresdefault.jpg",
+        "fallback": "https://i.ytimg.com/vi/s2LeZb3coSw/hqdefault.jpg",
+        "poster": "https://i.ytimg.com/vi/s2LeZb3coSw/maxresdefault.jpg"
+      }
+    },
+    {
+      "videoId": "eJYRaH4cWM4",
+      "thumbnail": "https://i.ytimg.com/vi/eJYRaH4cWM4/hqdefault.jpg",
+      "thumbnails": {
+        "primary": "https://i.ytimg.com/vi/eJYRaH4cWM4/maxresdefault.jpg",
+        "fallback": "https://i.ytimg.com/vi/eJYRaH4cWM4/hqdefault.jpg",
+        "poster": "https://i.ytimg.com/vi/eJYRaH4cWM4/maxresdefault.jpg"
+      }
+    }
+  ]
+}
