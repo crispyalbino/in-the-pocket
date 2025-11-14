@@ -670,30 +670,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // ===== Production Seeding Endpoint =====
   
-  // Diagnostic endpoint - see what's actually in production database
+  // Diagnostic endpoint - compare dev vs production databases
   app.get("/api/admin/diagnostic", requireAdmin, async (req, res) => {
     try {
       const { sponsors } = await import("@shared/schema");
       
-      const hosts = await db.select().from(people).where(sql`LOWER(${people.role}) = 'host'`);
-      const allEpisodes = await db.select().from(episodes);
-      const allHighlights = await db.select().from(highlights);
-      const allSponsors = await db.select().from(sponsors);
+      // Production data
+      const prodHosts = await db.select().from(people).where(sql`LOWER(${people.role}) = 'host'`);
+      const prodEpisodes = await db.select().from(episodes);
+      const prodHighlights = await db.select().from(highlights);
+      const prodSponsors = await db.select().from(sponsors);
+      
+      // Development data (if DEV_DATABASE_URL is set)
+      let devData = null;
+      const devDbUrl = process.env.DEV_DATABASE_URL;
+      if (devDbUrl) {
+        const { neon } = await import("@neondatabase/serverless");
+        const { drizzle } = await import("drizzle-orm/neon-http");
+        const devSql = neon(devDbUrl);
+        const devDb = drizzle(devSql);
+        
+        const devEpisodes = await devDb.select().from(episodes);
+        devData = {
+          dev_database_url: devDbUrl.split('@')[1]?.split('/')[0] || 'unknown',
+          dev_episode_count: devEpisodes.length,
+          dev_sample_episode: devEpisodes[0] || null,
+          dev_episodes_thumbnails: devEpisodes.slice(0, 3).map((ep: any) => ({
+            videoId: ep.videoId,
+            thumbnail: ep.thumbnail,
+            thumbnails: ep.thumbnails
+          }))
+        };
+      }
       
       res.json({
-        database_url: process.env.DATABASE_URL?.split('@')[1]?.split('/')[0] || 'unknown',
-        hosts_count: hosts.length,
-        episode_count: allEpisodes.length,
-        highlight_count: allHighlights.length,
-        sponsor_count: allSponsors.length,
-        sample_episode: allEpisodes[0] || null,
-        all_episodes_thumbnails: allEpisodes.slice(0, 3).map(ep => ({
+        prod_database_url: process.env.DATABASE_URL?.split('@')[1]?.split('/')[0] || 'unknown',
+        prod_hosts_count: prodHosts.length,
+        prod_episode_count: prodEpisodes.length,
+        prod_highlight_count: prodHighlights.length,
+        prod_sponsor_count: prodSponsors.length,
+        prod_episodes_thumbnails: prodEpisodes.slice(0, 3).map(ep => ({
           videoId: ep.videoId,
           thumbnail: ep.thumbnail,
           thumbnails: ep.thumbnails
         })),
-        sample_highlight: allHighlights[0] || null,
-        sample_sponsor: allSponsors[0] || null
+        prod_sample_sponsor: prodSponsors[0] || null,
+        ...devData
       });
     } catch (error: any) {
       res.status(500).json({ error: error.message });

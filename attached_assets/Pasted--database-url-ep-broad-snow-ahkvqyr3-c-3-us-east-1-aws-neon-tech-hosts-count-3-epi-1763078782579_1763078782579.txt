@@ -1,0 +1,66 @@
+{
+  "database_url": "ep-broad-snow-ahkvqyr3.c-3.us-east-1.aws.neon.tech",
+  "hosts_count": 3,
+  "episode_count": 12,
+  "highlight_count": 17,
+  "sponsor_count": 2,
+  "sample_episode": {
+    "id": 9,
+    "slug": "youtube-ZkdEv0-QQcs",
+    "title": "Check out the FULL episode on the Live section! #inthepocket #drummer #drums @ryanadamslive",
+    "description": "",
+    "publishedAt": "2025-10-18T21:56:22.000Z",
+    "videoUrl": "https://www.youtube.com/watch?v=ZkdEv0-QQcs",
+    "videoId": "ZkdEv0-QQcs",
+    "platform": "youtube",
+    "duration": null,
+    "thumbnail": "https://img.youtube.com/vi/ZkdEv0-QQcs/hqdefault.jpg",
+    "viewCount": null,
+    "season": 1,
+    "episodeNumber": 0,
+    "tags": [],
+    "isFeatured": false,
+    "createdAt": "2025-11-09T22:12:11.922Z"
+  },
+  "all_episodes_thumbnails": [
+    {
+      "videoId": "ZkdEv0-QQcs",
+      "thumbnail": "https://img.youtube.com/vi/ZkdEv0-QQcs/hqdefault.jpg"
+    },
+    {
+      "videoId": "QdA8bN-L3E4",
+      "thumbnail": "https://img.youtube.com/vi/QdA8bN-L3E4/hqdefault.jpg"
+    },
+    {
+      "videoId": "HBqpRrcMj9w",
+      "thumbnail": "https://img.youtube.com/vi/HBqpRrcMj9w/hqdefault.jpg"
+    }
+  ],
+  "sample_highlight": {
+    "id": 2,
+    "title": "Wow! Check out the full replay on the live section. #inthepocket #drummer #drums @tylervissing",
+    "videoUrl": "https://www.youtube.com/watch?v=vM7Z-j7UpBY",
+    "videoId": "vM7Z-j7UpBY",
+    "platform": "youtube",
+    "publishedAt": "2025-11-05T16:21:45.000Z",
+    "thumbnail": "https://i.ytimg.com/vi/vM7Z-j7UpBY/hqdefault.jpg",
+    "viewCount": null,
+    "duration": 11,
+    "isPinned": true,
+    "createdAt": "2025-11-09T22:12:12.634Z"
+  },
+  "sample_sponsor": {
+    "id": 11,
+    "name": "Drumeo",
+    "logo": "https://via.placeholder.com/300x150/8EC337/000000?text=Drumeo",
+    "url": "https://drumeo.com",
+    "tier": "gold",
+    "blurb": "The world's largest online drum lessons platform",
+    "active": true,
+    "metrics": {
+
+    },
+    "order": 0,
+    "createdAt": "2025-11-13T20:03:03.714Z"
+  }
+}
