@@ -722,6 +722,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add thumbnails column to production database
+  app.get("/api/admin/add-thumbnails-column", requireAdmin, async (req, res) => {
+    try {
+      // Add thumbnails column to episodes table if it doesn't exist
+      await db.execute(sql`
+        ALTER TABLE episodes 
+        ADD COLUMN IF NOT EXISTS thumbnails JSON
+      `);
+      
+      // Add thumbnails column to highlights table if it doesn't exist
+      await db.execute(sql`
+        ALTER TABLE highlights 
+        ADD COLUMN IF NOT EXISTS thumbnails JSON
+      `);
+      
+      res.json({
+        success: true,
+        message: "Thumbnails columns added successfully"
+      });
+    } catch (error: any) {
+      console.error("Add thumbnails column error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Upgrade thumbnails for all episodes and highlights to new structure
+  app.get("/api/admin/upgrade-thumbnails", requireAdmin, async (req, res) => {
+    try {
+      // Get all episodes and highlights
+      const allEpisodes = await db.select().from(episodes);
+      const allHighlights = await db.select().from(highlights);
+      
+      let episodesUpdated = 0;
+      let highlightsUpdated = 0;
+      
+      // Update episodes with new thumbnails structure
+      for (const episode of allEpisodes) {
+        if (episode.videoId && episode.platform === 'youtube') {
+          const thumbnails = {
+            primary: `https://i.ytimg.com/vi/${episode.videoId}/maxresdefault.jpg`,
+            fallback: `https://i.ytimg.com/vi/${episode.videoId}/hqdefault.jpg`,
+            poster: `https://i.ytimg.com/vi/${episode.videoId}/maxresdefault.jpg`
+          };
+          
+          await db.update(episodes)
+            .set({ thumbnails })
+            .where(eq(episodes.id, episode.id));
+          
+          episodesUpdated++;
+        }
+      }
+      
+      // Update highlights with new thumbnails structure
+      for (const highlight of allHighlights) {
+        if (highlight.videoId && highlight.platform === 'youtube') {
+          const thumbnails = {
+            primary: `https://i.ytimg.com/vi/${highlight.videoId}/maxresdefault.jpg`,
+            fallback: `https://i.ytimg.com/vi/${highlight.videoId}/hqdefault.jpg`,
+            poster: `https://i.ytimg.com/vi/${highlight.videoId}/maxresdefault.jpg`
+          };
+          
+          await db.update(highlights)
+            .set({ thumbnails })
+            .where(eq(highlights.id, highlight.id));
+          
+          highlightsUpdated++;
+        }
+      }
+      
+      res.json({
+        success: true,
+        updated: {
+          episodes: episodesUpdated,
+          highlights: highlightsUpdated
+        }
+      });
+    } catch (error: any) {
+      console.error("Upgrade thumbnails error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Copy ALL data from development database to production database
   app.get("/api/admin/copy-dev-to-prod", requireAdmin, async (req, res) => {
     try {
