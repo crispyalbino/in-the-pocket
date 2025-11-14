@@ -805,8 +805,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Copy ALL data from development database to production database
-  app.get("/api/admin/copy-dev-to-prod", requireAdmin, async (req, res) => {
+  // REPLACE production episodes/highlights with development data
+  app.get("/api/admin/sync-all-dev-to-prod", requireAdmin, async (req, res) => {
     try {
       const devDbUrl = process.env.DEV_DATABASE_URL;
       if (!devDbUrl) {
@@ -819,40 +819,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Import neon and drizzle for dev connection
       const { neon } = await import("@neondatabase/serverless");
       const { drizzle } = await import("drizzle-orm/neon-http");
-      const { sponsors, episodes } = await import("@shared/schema");
+      const { sponsors, episodes, highlights } = await import("@shared/schema");
       
       const devSql = neon(devDbUrl);
       const devDb = drizzle(devSql);
       
-      // Get data from development
+      // Get ALL data from development
       const devSponsors = await devDb.select().from(sponsors);
       const devEpisodes = await devDb.select().from(episodes);
+      const devHighlights = await devDb.select().from(highlights);
       
-      // Clear and insert sponsors into production
+      // CLEAR and REPLACE production data
+      await db.delete(episodes);
+      await db.delete(highlights);
       await db.delete(sponsors);
+      
+      // Insert fresh development data
       if (devSponsors.length > 0) {
         await db.insert(sponsors).values(devSponsors);
       }
-      
-      // Update episode thumbnails in production to match development
-      for (const devEpisode of devEpisodes) {
-        await db.update(episodes)
-          .set({
-            thumbnail: devEpisode.thumbnail,
-            thumbnails: devEpisode.thumbnails
-          })
-          .where(eq(episodes.videoId, devEpisode.videoId));
+      if (devEpisodes.length > 0) {
+        await db.insert(episodes).values(devEpisodes);
+      }
+      if (devHighlights.length > 0) {
+        await db.insert(highlights).values(devHighlights);
       }
       
       res.json({
         success: true,
-        copied: {
-          sponsors: devSponsors.length,
-          episodes_updated: devEpisodes.length
+        replaced: {
+          episodes: devEpisodes.length,
+          highlights: devHighlights.length,
+          sponsors: devSponsors.length
         }
       });
     } catch (error: any) {
-      console.error("Copy dev to prod error:", error);
+      console.error("Sync dev to prod error:", error);
       res.status(500).json({ error: error.message });
     }
   });
