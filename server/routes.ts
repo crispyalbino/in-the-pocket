@@ -68,7 +68,7 @@ function buildYouTubeThumbnails(videoId: string | null) {
 }
 
 // Helper function to enrich video data with fallback thumbnails
-function enrichVideoWithThumbnail<T extends { thumbnail?: string | null; videoId?: string | null; platform?: string; slug?: string; video_url?: string; videoUrl?: string }>(video: T): T & { thumbnail: string | null; thumbnails?: any; thumbnailStatus: string } {
+function enrichVideoWithThumbnail<T extends { thumbnail?: string | null; thumbnails?: any; videoId?: string | null; platform?: string; slug?: string; video_url?: string; videoUrl?: string }>(video: T): T & { thumbnail: string | null; thumbnails?: any; thumbnailStatus: string } {
   const videoId = extractVideoId(video);
   const platform = video.platform || "youtube";
   
@@ -80,7 +80,8 @@ function enrichVideoWithThumbnail<T extends { thumbnail?: string | null; videoId
     };
   }
   
-  const thumbnails = buildYouTubeThumbnails(videoId);
+  // Use database thumbnails if available, otherwise generate them
+  const thumbnails = video.thumbnails || buildYouTubeThumbnails(videoId);
   
   return {
     ...video,
