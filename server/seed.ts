@@ -35,7 +35,7 @@ async function seed() {
     endorsements: ["Pearl Drums", "Zildjian Cymbals", "Vic Firth Sticks"],
     links: {
       instagram: "https://instagram.com/taylor.dorothea",
-      drumeo: "https://drumeo.com/instructors/dorothea-taylor",
+      drumeo: "https://drumeo.com/affiliate/dorothea-taylor?oid=78&affid=24",
       youtube: "https://youtube.com/@dorotheadrums",
       tiktok: "https://tiktok.com/@dorotheadrums",
     },
@@ -303,7 +303,7 @@ async function seed() {
       logo: null,
       tier: "title",
       description: "The world's leading online drum education platform",
-      website: "https://drumeo.com",
+      website: "https://drumeo.com/affiliate/dorothea-taylor?oid=78&affid=24",
       active: true,
       order: 1,
     },

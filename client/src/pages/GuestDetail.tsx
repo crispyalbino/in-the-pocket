@@ -24,7 +24,7 @@ export default function GuestDetail() {
     instrument: "Drums",
     endorsements: ["Pearl Drums", "Zildjian Cymbals", "Vic Firth Sticks", "Evans Drumheads"],
     links: {
-      drumeo: "https://drumeo.com/instructor",
+      drumeo: "https://drumeo.com/affiliate/dorothea-taylor?oid=78&affid=24",
       youtube: "https://youtube.com/@guestartist",
       website: "https://guestartist.com",
     },

@@ -108,7 +108,8 @@ export async function initProduction() {
         links: {
           instagram: 'https://instagram.com/taylor.dorothea',
           tiktok: 'https://tiktok.com/@taylor.dorothea',
-          youtube: 'https://youtube.com/@dtdrummerlady'
+          youtube: 'https://youtube.com/@dtdrummerlady',
+          drumeo: 'https://drumeo.com/affiliate/dorothea-taylor?oid=78&affid=24'
         }
       },
       {
@@ -175,7 +176,7 @@ export async function initProduction() {
         name: 'Drumeo',
         tier: 'gold',
         logo: 'https://via.placeholder.com/300x100/1a1a1a/8EC337?text=Drumeo',
-        url: 'https://drumeo.com',
+        url: 'https://drumeo.com/affiliate/dorothea-taylor?oid=78&affid=24',
         blurb: 'The world\'s largest online drum lessons platform with courses from the best drummers on the planet.',
         order: 1,
         active: true,
