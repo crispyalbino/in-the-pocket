@@ -175,7 +175,7 @@ export async function initProduction() {
       {
         name: 'Drumeo',
         tier: 'gold',
-        logo: 'https://via.placeholder.com/300x100/1a1a1a/8EC337?text=Drumeo',
+        logo: '/assets/sponsors/drumeo-logo.png',
         url: 'https://drumeo.com/affiliate/dorothea-taylor?oid=78&affid=24',
         blurb: 'The world\'s largest online drum lessons platform with courses from the best drummers on the planet.',
         order: 1,
@@ -184,7 +184,7 @@ export async function initProduction() {
       {
         name: 'Streaming Artist Agency',
         tier: 'gold',
-        logo: 'https://via.placeholder.com/300x100/1a1a1a/8EC337?text=SAA',
+        logo: '/assets/sponsors/saa-logo.png',
         url: 'https://streamingartistagency.com',
         blurb: 'The leading Official TikTok Creator Network for drummers and musicians. Get coaching, accountability, and opportunities to grow your live presence.',
         order: 2,
