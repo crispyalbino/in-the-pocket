@@ -173,12 +173,21 @@ export async function initProduction() {
     console.log('\n💰 Syncing Sponsors data...');
     const sponsorsList = [
       {
+        name: 'Zildjian',
+        tier: 'title',
+        logo: '/assets/sponsors/zildjian-logo.png',
+        url: 'https://zildjian.com',
+        blurb: 'The world\'s leading cymbal manufacturer, trusted by drummers for nearly 400 years.',
+        order: 1,
+        active: true,
+      },
+      {
         name: 'Drumeo',
         tier: 'gold',
         logo: '/assets/sponsors/drumeo-logo.png',
         url: 'https://drumeo.com/affiliate/dorothea-taylor?oid=78&affid=24',
         blurb: 'The world\'s largest online drum lessons platform with courses from the best drummers on the planet.',
-        order: 1,
+        order: 2,
         active: true,
       },
       {
@@ -187,7 +196,7 @@ export async function initProduction() {
         logo: '/assets/sponsors/saa-logo.png',
         url: 'https://streamingartistagency.com',
         blurb: 'The leading Official TikTok Creator Network for drummers and musicians. Get coaching, accountability, and opportunities to grow your live presence.',
-        order: 2,
+        order: 3,
         active: true,
       },
     ];
