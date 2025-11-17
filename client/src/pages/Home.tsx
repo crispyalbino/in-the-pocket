@@ -79,23 +79,35 @@ export default function Home() {
   const getNextMonday5pmPT = () => {
     const now = new Date();
     
-    // Find next Monday
+    // Start with today
     const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
-    const daysUntilMonday = currentDay === 0 ? 1 : currentDay === 1 ? 7 : (8 - currentDay);
     
-    const nextMonday = new Date(now);
-    nextMonday.setDate(now.getDate() + daysUntilMonday);
+    // Calculate days to add to get to Monday
+    // If today is Monday (1), try today first (0 days)
+    // If today is Sunday (0), next Monday is 1 day away
+    // For other days (Tue-Sat), calculate days until next Monday
+    let daysToAdd = 0;
+    if (currentDay === 0) {
+      daysToAdd = 1; // Sunday -> Monday
+    } else if (currentDay === 1) {
+      daysToAdd = 0; // Monday -> try today first
+    } else {
+      daysToAdd = (8 - currentDay); // Days until next Monday
+    }
+    
+    const targetMonday = new Date(now);
+    targetMonday.setDate(now.getDate() + daysToAdd);
     
     // Get the date parts for the target Monday
-    const year = nextMonday.getFullYear();
-    const month = String(nextMonday.getMonth() + 1).padStart(2, '0');
-    const day = String(nextMonday.getDate()).padStart(2, '0');
+    const year = targetMonday.getFullYear();
+    const month = String(targetMonday.getMonth() + 1).padStart(2, '0');
+    const day = String(targetMonday.getDate()).padStart(2, '0');
     
     // Determine if PT is in DST (PDT) or standard time (PST)
     // PDT (UTC-7): mid-March to early November
     // PST (UTC-8): early November to mid-March
     // Simple approximation: use PDT from March through October
-    const monthNum = nextMonday.getMonth(); // 0-11
+    const monthNum = targetMonday.getMonth(); // 0-11
     const isPDT = monthNum >= 2 && monthNum <= 9; // March(2) through October(9)
     
     // 5pm PT in UTC:
@@ -106,8 +118,15 @@ export default function Home() {
     // Create ISO string with PT timezone offset
     const isoString = `${year}-${month}-${day}T17:00:00${ptOffset}`;
     
-    // Parse and return as Date object
-    return new Date(isoString);
+    // Parse as Date object
+    const targetDate = new Date(isoString);
+    
+    // If the target date is in the past, add 7 days
+    if (targetDate.getTime() <= now.getTime()) {
+      targetDate.setDate(targetDate.getDate() + 7);
+    }
+    
+    return targetDate;
   };
 
   const nextShowDate = upcomingShows?.[0]?.startAt 
