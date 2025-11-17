@@ -75,58 +75,97 @@ export default function Home() {
     queryKey: ["/api/schedule?upcoming=true&limit=1"],
   });
 
-  // Calculate next Monday at 5pm PT (8pm ET)
+  // Calculate next Monday at 5pm PT
   const getNextMonday5pmPT = () => {
     const now = new Date();
     
-    // Start with today
-    const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+    // Helper to create a Date object representing a specific time in PT
+    const createPTDate = (year: number, month: number, day: number, hour: number, minute: number = 0) => {
+      // Create a UTC date for the target date at noon (arbitrary time to start)
+      const utcDate = Date.UTC(year, month - 1, day, 12, 0, 0);
+      const tempDate = new Date(utcDate);
+      
+      // Get the UTC offset for PT on this specific date (handles DST automatically)
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+        timeZoneName: 'shortOffset'
+      });
+      
+      const parts = formatter.formatToParts(tempDate);
+      const offsetStr = parts.find(p => p.type === 'timeZoneName')?.value || 'GMT-8';
+      
+      // Parse offset (e.g., "GMT-8" or "GMT-7")
+      const offsetMatch = offsetStr.match(/GMT([+-])(\d+)/);
+      const offsetSign = offsetMatch?.[1] === '-' ? 1 : -1;
+      const offsetHours = offsetMatch?.[2] ? parseInt(offsetMatch[2]) : 8;
+      const offsetMs = offsetSign * offsetHours * 60 * 60 * 1000;
+      
+      // Create the target time in UTC
+      // We want hour:minute PT, which means we need to add the offset to get UTC time
+      const targetUTC = Date.UTC(year, month - 1, day, hour, minute, 0) + offsetMs;
+      
+      return new Date(targetUTC);
+    };
     
-    // Calculate days to add to get to Monday
-    // If today is Monday (1), try today first (0 days)
-    // If today is Sunday (0), next Monday is 1 day away
-    // For other days (Tue-Sat), calculate days until next Monday
+    // Get current date/time in PT
+    const ptParts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).formatToParts(now);
+    
+    const ptYear = parseInt(ptParts.find(p => p.type === 'year')?.value || '0');
+    const ptMonth = parseInt(ptParts.find(p => p.type === 'month')?.value || '0');
+    const ptDay = parseInt(ptParts.find(p => p.type === 'day')?.value || '0');
+    const ptWeekday = ptParts.find(p => p.type === 'weekday')?.value;
+    const ptHour = parseInt(ptParts.find(p => p.type === 'hour')?.value || '0');
+    const ptMinute = parseInt(ptParts.find(p => p.type === 'minute')?.value || '0');
+    
+    // Map weekday to number
+    const weekdayMap: {[key: string]: number} = {
+      'Sun': 0, 'Mon': 1, 'Tue': 2, 'Wed': 3, 'Thu': 4, 'Fri': 5, 'Sat': 6
+    };
+    const currentPTDay = weekdayMap[ptWeekday || 'Sun'];
+    
+    // Calculate days to next Monday
     let daysToAdd = 0;
-    if (currentDay === 0) {
-      daysToAdd = 1; // Sunday -> Monday
-    } else if (currentDay === 1) {
-      daysToAdd = 0; // Monday -> try today first
+    if (currentPTDay === 1) {
+      // It's Monday in PT
+      if (ptHour < 17 || (ptHour === 17 && ptMinute === 0)) {
+        // Before or at 5pm - use today
+        daysToAdd = 0;
+      } else {
+        // After 5pm - use next Monday
+        daysToAdd = 7;
+      }
+    } else if (currentPTDay === 0) {
+      // Sunday
+      daysToAdd = 1;
     } else {
-      daysToAdd = (8 - currentDay); // Days until next Monday
+      // Tuesday through Saturday
+      daysToAdd = (8 - currentPTDay) % 7;
     }
     
-    const targetMonday = new Date(now);
-    targetMonday.setDate(now.getDate() + daysToAdd);
+    // Calculate the target date in PT (use Date object to handle month rollovers)
+    const targetPTDate = new Date(ptYear, ptMonth - 1, ptDay + daysToAdd);
+    const targetYear = targetPTDate.getFullYear();
+    const targetMonth = targetPTDate.getMonth() + 1;
+    const targetDay = targetPTDate.getDate();
     
-    // Get the date parts for the target Monday
-    const year = targetMonday.getFullYear();
-    const month = String(targetMonday.getMonth() + 1).padStart(2, '0');
-    const day = String(targetMonday.getDate()).padStart(2, '0');
-    
-    // Determine if PT is in DST (PDT) or standard time (PST)
-    // PDT (UTC-7): mid-March to early November
-    // PST (UTC-8): early November to mid-March
-    // Simple approximation: use PDT from March through October
-    const monthNum = targetMonday.getMonth(); // 0-11
-    const isPDT = monthNum >= 2 && monthNum <= 9; // March(2) through October(9)
-    
-    // 5pm PT in UTC:
-    // PDT (summer) is UTC-7, so 5pm PDT = 12am UTC (same day turns to next day)
-    // PST (winter) is UTC-8, so 5pm PST = 1am UTC (next day)
-    const ptOffset = isPDT ? '-07:00' : '-08:00';
-    
-    // Create ISO string with PT timezone offset
-    const isoString = `${year}-${month}-${day}T17:00:00${ptOffset}`;
-    
-    // Parse as Date object
-    const targetDate = new Date(isoString);
-    
-    // If the target date is in the past, add 7 days
-    if (targetDate.getTime() <= now.getTime()) {
-      targetDate.setDate(targetDate.getDate() + 7);
-    }
-    
-    return targetDate;
+    // Create the show date at 5pm PT
+    return createPTDate(targetYear, targetMonth, targetDay, 17, 0);
   };
 
   const nextShowDate = upcomingShows?.[0]?.startAt 
