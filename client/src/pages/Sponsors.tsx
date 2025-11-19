@@ -8,8 +8,15 @@ import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/PageMeta";
 import { Eye, Play, TrendingUp, Users, Download } from "lucide-react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Sponsors() {
+  // Fetch active sponsors from database
+  const { data: sponsors, isLoading: sponsorsLoading } = useQuery<any[]>({
+    queryKey: ["/api/sponsors?active=true"],
+  });
+
   // Real analytics data
   const stats = {
     totalViews: 200000000,
@@ -82,6 +89,40 @@ export default function Sponsors() {
             <p className="text-lg text-muted-foreground max-w-2xl">
               <em>In The Pocket</em> partners with world-class brands that share our passion for music, performance, and community. From product spotlights to on-air integrations, we build campaigns that connect directly with the global drumming audience.
             </p>
+          </div>
+        </section>
+
+        {/* Current Sponsors */}
+        <section className="py-12">
+          <div className="container mx-auto px-4">
+            <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-8 text-center">
+              Our Partners
+            </h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto mb-12">
+              {sponsorsLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <Card key={i} className="p-8">
+                    <Skeleton className="h-32 w-full" />
+                  </Card>
+                ))
+              ) : sponsors && sponsors.length > 0 ? (
+                sponsors.map((sponsor: any) => (
+                  <SponsorCard
+                    key={sponsor.id}
+                    id={sponsor.id}
+                    name={sponsor.name}
+                    logo={sponsor.logo}
+                    url={sponsor.url}
+                    tier={sponsor.tier}
+                  />
+                ))
+              ) : (
+                <div className="col-span-full text-center py-8 text-muted-foreground">
+                  No active sponsors at this time.
+                </div>
+              )}
+            </div>
           </div>
         </section>
 
