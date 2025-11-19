@@ -176,8 +176,9 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="In The Pocket - Where Drummers Come to Play"
-        description="The world's most electrifying live drumming show, featuring world-class drummers, industry professionals, and educators. Watch live every Monday at 5pm PT on TikTok."
+        description="Join the world's most electrifying live drumming show every Monday at 5pm PT. Watch world-class drummers perform, share techniques, and jam live. Free to watch on YouTube and TikTok."
         ogImage="/og-image.jpg"
+        keywords="live drumming show, drum performances, drumming lessons, professional drummers, drum techniques, percussion show, drumming community"
         jsonLd={{
           '@context': 'https://schema.org',
           '@graph': [createOrganizationSchema(), createWebSiteSchema()],

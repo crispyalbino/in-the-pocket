@@ -55,7 +55,8 @@ export default function Episodes() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Full Episodes - In The Pocket"
-        description="Watch complete episodes of In The Pocket featuring performances, interviews, and deep dives with today's most inspiring drummers. New videos added weekly."
+        description="Binge-watch full episodes featuring legendary drummers and rising stars. Learn advanced techniques, hear inspiring stories, and witness incredible performances. New episodes every week."
+        keywords="drum episodes, drumming videos, drum tutorials, drummer interviews, full drum performances"
       />
       <Header />
 

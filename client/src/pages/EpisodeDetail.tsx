@@ -6,6 +6,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Share2, User } from "lucide-react";
 import { VideoCard } from "@/components/VideoCard";
+import { PageMeta, createVideoSchema } from "@/components/PageMeta";
 import { useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 
@@ -86,8 +87,83 @@ export default function EpisodeDetail() {
     );
   }
 
+  const formatDurationForSchema = (seconds: number) => {
+    if (!seconds || seconds <= 0) return undefined;
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    
+    // Build ISO 8601 duration format
+    let duration = 'PT';
+    if (hours > 0) duration += `${hours}H`;
+    if (mins > 0) duration += `${mins}M`;
+    if (secs > 0 || (hours === 0 && mins === 0)) duration += `${secs}S`;
+    
+    return duration;
+  };
+
+  const thumbnailUrl = episode.videoId 
+    ? `https://img.youtube.com/vi/${episode.videoId}/maxresdefault.jpg`
+    : 'https://inthepocketshow.com/og-image.jpg';
+
+  const videoSchema = episode.videoId ? (() => {
+    try {
+      return createVideoSchema({
+        title: episode.title,
+        description: episode.description || `Full episode of In The Pocket featuring ${episode.guests?.map(g => g.name).join(', ') || 'world-class drummers'}. Watch performances, interviews, and deep dives into drumming techniques.`,
+        thumbnailUrl,
+        uploadDate: episode.publishedAt,
+        duration: formatDurationForSchema(episode.duration || 0),
+        embedUrl: `https://www.youtube-nocookie.com/embed/${episode.videoId}`,
+      });
+    } catch (error) {
+      console.error('Error creating video schema:', error);
+      return undefined;
+    }
+  })() : undefined;
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://inthepocketshow.com',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Episodes',
+        item: 'https://inthepocketshow.com/episodes',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: episode.title,
+        item: `https://inthepocketshow.com/episodes/${episode.slug}`,
+      },
+    ],
+  };
+
+  const guestNames = episode.guests?.map(g => g.name).join(', ') || '';
+  const metaDescription = episode.description 
+    ? `${episode.description.slice(0, 140)}... Watch the full episode on In The Pocket.`
+    : `Watch ${episode.title}${guestNames ? ` featuring ${guestNames}` : ''}. Full episode from In The Pocket with performances, interviews, and drumming insights.`;
+
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta
+        title={`${episode.title} - Episode - In The Pocket`}
+        description={metaDescription}
+        ogImage={thumbnailUrl}
+        ogType="video.other"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@graph': videoSchema ? [videoSchema, breadcrumbSchema] : [breadcrumbSchema],
+        }}
+      />
       <Header />
 
       <div className="pt-16">

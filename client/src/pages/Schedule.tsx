@@ -34,7 +34,8 @@ export default function Schedule() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Schedule - In The Pocket"
-        description="Upcoming live shows, special themes, and featured guests. Join us every Monday at 5pm PT/8pm ET on TikTok for world-class drumming performances and interviews."
+        description="Never miss a show! See upcoming episodes, special guests, and exclusive themes. Mark your calendar for live shows every Monday at 5pm PT with the world's best drummers."
+        keywords="drumming schedule, upcoming drum shows, live drumming events, drum show calendar"
       />
       <Header />
 

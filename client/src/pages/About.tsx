@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
-import { PageMeta } from "@/components/PageMeta";
+import { PageMeta, createOrganizationSchema } from "@/components/PageMeta";
 import { Play, Mic, Users, Zap } from "lucide-react";
 
 export default function About() {
@@ -32,11 +32,25 @@ export default function About() {
     },
   ];
 
+  const organizationSchema = createOrganizationSchema();
+  const aboutPageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'About In The Pocket',
+    description: 'Learn about In The Pocket, the world\'s most electrifying live drumming show featuring world-class drummers, industry professionals, and educators.',
+    mainEntity: organizationSchema,
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <PageMeta
-        title="About - In The Pocket"
-        description="The heartbeat of the drumming community. Learn about In The Pocket's mission to connect drummers through live shows, real conversations, and authentic content every Monday at 8pm ET."
+        title="About Us - In The Pocket"
+        description="Discover In The Pocket, the world's most electrifying live drumming show. Meet our hosts, learn our mission, and join thousands of drummers worldwide every Monday at 5pm PT."
+        ogImage="/og-image.jpg"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@graph': [organizationSchema, aboutPageSchema],
+        }}
       />
       <Header />
 

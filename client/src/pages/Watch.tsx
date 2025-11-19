@@ -5,7 +5,7 @@ import { Countdown } from "@/components/Countdown";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageMeta } from "@/components/PageMeta";
+import { PageMeta, createEventSchema } from "@/components/PageMeta";
 import { Calendar, Clock } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -63,12 +63,33 @@ export default function Watch() {
   const isLive = liveStatus?.isLive || false;
   const viewerCount = liveStatus?.viewerCount || 0;
 
+  // Create Event schema for next scheduled show (with validation)
+  const eventSchema = nextShow && nextShow.startAt ? (() => {
+    try {
+      return createEventSchema({
+        name: nextShow.title || 'In The Pocket - Live Drumming Show',
+        description: `Join us for In The Pocket live stream${nextShow.guests && nextShow.guests.length > 0 ? ` featuring ${nextShow.guests.map((g: any) => g.name).join(', ')}` : ''}. World-class drumming performances, interviews, and technique discussions.`,
+        startDate: new Date(nextShow.startAt).toISOString(),
+        location: 'https://inthepocketshow.com/watch',
+        image: 'https://inthepocketshow.com/og-image.jpg',
+      });
+    } catch (error) {
+      console.error('Error creating event schema:', error);
+      return undefined;
+    }
+  })() : undefined;
+
   return (
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Watch Live - In The Pocket"
-        description="Watch In The Pocket live every Monday at 5pm PT/8pm ET on TikTok. Featuring world-class drummers in live performances, interviews, and jam sessions."
+        description="Watch live now or catch the next show! Tune in every Monday at 5pm PT for world-class drumming performances, technique breakdowns, and exclusive interviews. Stream free on YouTube."
         ogType="video.other"
+        keywords="watch live drumming, live drum stream, drumming show online, watch drummers live, drum performance stream"
+        jsonLd={eventSchema ? {
+          '@context': 'https://schema.org',
+          '@graph': [eventSchema],
+        } : undefined}
       />
       <Header />
 

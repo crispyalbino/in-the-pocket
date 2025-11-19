@@ -67,7 +67,8 @@ export default function Sponsors() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Sponsors & Partners - In The Pocket"
-        description="Partner with In The Pocket to reach over 200 million views and connect with passionate drummers worldwide. Explore our sponsorship opportunities and audience reach."
+        description="Reach 200M+ passionate drummers worldwide. Partner with In The Pocket for authentic brand exposure through our live shows, episodes, and engaged community. Contact us today."
+        keywords="drum sponsorship, music marketing, drummer audience, brand partnerships, sponsor opportunities"
       />
       <Header />
 

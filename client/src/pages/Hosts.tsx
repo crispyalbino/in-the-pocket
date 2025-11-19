@@ -20,7 +20,8 @@ export default function Hosts() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Meet Your Hosts - In The Pocket"
-        description="Meet Dorothea Taylor, Jaime Gehly, and Darren Cohen - the powerhouse team behind In The Pocket. Drummers, educators, and creators with experience spanning stages, studios, and screens worldwide."
+        description="Meet the powerhouse trio: Dorothea Taylor, Jaime Gehly, and Darren Cohen. Professional drummers, educators, and creators bringing you the best drumming content every week."
+        keywords="drumming hosts, professional drummers, drum educators, Dorothea Taylor, Jaime Gehly, Darren Cohen"
       />
       <Header />
 

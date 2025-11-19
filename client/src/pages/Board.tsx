@@ -48,7 +48,8 @@ export default function Board() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Message Board - In The Pocket"
-        description="Join the In The Pocket community. Connect with fellow drummers, discuss episodes, share gear knowledge, and be part of our growing community."
+        description="Join thousands of drummers in our community! Discuss episodes, share tips, talk gear, and connect with fellow percussionists. Your drumming family awaits."
+        keywords="drumming community, drum forum, drummer discussions, percussion community, drumming message board"
       />
       <Header />
 

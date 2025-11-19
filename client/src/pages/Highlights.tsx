@@ -30,7 +30,8 @@ export default function Highlights() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Highlights - In The Pocket"
-        description="Quick hits and standout moments from In The Pocket. Perfect for a fast dose of drumming inspiration and discovering new artists to follow."
+        description="Watch quick clips of the best moments! Standout performances, technique tips, and inspiring drum solos from our shows. Perfect for daily drumming motivation."
+        keywords="drum highlights, drumming clips, drum solos, percussion clips, drumming moments"
       />
       <Header />
 

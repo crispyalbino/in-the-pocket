@@ -36,7 +36,8 @@ export default function Guests() {
     <div className="min-h-screen bg-background">
       <PageMeta
         title="Guest Artists - In The Pocket"
-        description="Explore our directory of talented guest drummers and percussionists who've appeared on In The Pocket. Discover new artists and their episodes."
+        description="Discover legendary drummers and rising stars who've appeared on the show. Explore their episodes, techniques, and stories. Find your next drumming inspiration."
+        keywords="guest drummers, professional percussionists, drum artists, drumming guests, famous drummers"
       />
       <Header />
 
