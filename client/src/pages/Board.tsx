@@ -4,45 +4,38 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/PageMeta";
-import { MessageCircle, Users, Clock, Lock } from "lucide-react";
+import { MessageCircle, Users, Lock, LogOut } from "lucide-react";
 import { SiDiscord } from "react-icons/si";
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { ForumCategory, User } from "@shared/schema";
 
 export default function Board() {
-  // Mock data - will be connected to backend in phase 3
-  const categories = [
-    {
-      id: 1,
-      slug: "general",
-      title: "General Discussion",
-      description: "Talk about anything drumming related",
-      threadCount: 42,
-      postCount: 156,
-    },
-    {
-      id: 2,
-      slug: "episodes",
-      title: "Episode Discussions",
-      description: "Discuss episodes and ask follow-up questions",
-      threadCount: 38,
-      postCount: 203,
-    },
-    {
-      id: 3,
-      slug: "gear",
-      title: "Gear & Equipment",
-      description: "Share and discuss drum gear, setup tips, and reviews",
-      threadCount: 65,
-      postCount: 287,
-    },
-    {
-      id: 4,
-      slug: "saa",
-      title: "SAA Community",
-      description: "Streaming Artist Agency discussions",
-      threadCount: 28,
-      postCount: 94,
-    },
-  ];
+  const { data: categoriesData, isLoading: categoriesLoading } = useQuery<ForumCategory[]>({
+    queryKey: ['/api/forum/categories'],
+  });
+
+  const { data: authData } = useQuery<{ user: User | null }>({
+    queryKey: ['/api/auth/me'],
+  });
+
+  const user = authData?.user;
+  const categories = categoriesData || [];
+
+  const handleLogin = () => {
+    window.location.href = "/api/auth/discord/login";
+  };
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest("/api/auth/logout", {
+        method: "POST",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -68,70 +61,114 @@ export default function Board() {
                 </p>
               </div>
 
-              <Button
-                size="lg"
-                variant="default"
-                data-testid="button-login-discord"
-                className="flex items-center gap-2"
-              >
-                <SiDiscord className="h-5 w-5" />
-                Sign In with Discord
-              </Button>
+              {user ? (
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3">
+                    {user.avatar && (
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="w-10 h-10 rounded-full"
+                        data-testid="img-user-avatar"
+                      />
+                    )}
+                    <div>
+                      <p className="font-semibold" data-testid="text-username">{user.name}</p>
+                      <p className="text-sm text-muted-foreground">Logged in</p>
+                    </div>
+                  </div>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    onClick={handleLogout}
+                    data-testid="button-logout"
+                    className="flex items-center gap-2"
+                  >
+                    <LogOut className="h-5 w-5" />
+                    Logout
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  size="lg"
+                  variant="default"
+                  onClick={handleLogin}
+                  data-testid="button-login-discord"
+                  className="flex items-center gap-2"
+                >
+                  <SiDiscord className="h-5 w-5" />
+                  Sign In with Discord
+                </Button>
+              )}
             </div>
           </div>
         </section>
 
         {/* Auth Notice */}
-        <section className="py-8 bg-muted/50">
-          <div className="container mx-auto px-4">
-            <Card className="p-4 flex items-center gap-4 max-w-4xl mx-auto border-primary/20 bg-primary/5">
-              <Lock className="h-5 w-5 text-primary flex-shrink-0" />
-              <p className="text-sm">
-                <strong className="text-primary">Discord login required</strong> - Sign in with
-                Discord to create threads, post replies, and react to posts.
-              </p>
-            </Card>
-          </div>
-        </section>
+        {!user && (
+          <section className="py-8 bg-muted/50">
+            <div className="container mx-auto px-4">
+              <Card className="p-4 flex items-center gap-4 max-w-4xl mx-auto border-primary/20 bg-primary/5">
+                <Lock className="h-5 w-5 text-primary flex-shrink-0" />
+                <p className="text-sm">
+                  <strong className="text-primary">Discord login required</strong> - Sign in with
+                  Discord to create threads, post replies, and react to posts.
+                </p>
+              </Card>
+            </div>
+          </section>
+        )}
 
         {/* Categories */}
         <section className="py-12">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto space-y-4">
-              {categories.map((category) => (
-                <Card
-                  key={category.id}
-                  className="p-6 hover-elevate cursor-pointer min-h-[88px]"
-                  data-testid={`card-category-${category.slug}`}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <MessageCircle className="h-5 w-5 text-primary" />
-                        <h3 className="font-semibold text-xl">{category.title}</h3>
-                      </div>
-                      <p className="text-muted-foreground text-sm mb-3">
-                        {category.description}
-                      </p>
-                      
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-1.5">
-                          <MessageCircle className="h-4 w-4" />
-                          <span>{category.threadCount} threads</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Users className="h-4 w-4" />
-                          <span>{category.postCount} posts</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <Badge variant="secondary" className="shrink-0 min-h-8">
-                      View
-                    </Badge>
-                  </div>
+              {categoriesLoading ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  Loading categories...
+                </div>
+              ) : categories.length === 0 ? (
+                <Card className="p-8 text-center">
+                  <p className="text-muted-foreground">
+                    No forum categories yet. Check back soon!
+                  </p>
                 </Card>
-              ))}
+              ) : (
+                categories.map((category) => (
+                  <Card
+                    key={category.id}
+                    className="p-6 hover-elevate cursor-pointer min-h-[88px]"
+                    data-testid={`card-category-${category.slug}`}
+                    onClick={() => {
+                      // TODO: Navigate to category page when implemented
+                      console.log("Navigate to category:", category.slug);
+                    }}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                          <MessageCircle className="h-5 w-5 text-primary" />
+                          <h3 className="font-semibold text-xl">{category.title}</h3>
+                        </div>
+                        <p className="text-muted-foreground text-sm mb-3">
+                          {category.description}
+                        </p>
+                        
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1.5">
+                            <MessageCircle className="h-4 w-4" />
+                            <span>Coming soon</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <Badge variant="secondary" className="shrink-0 min-h-8">
+                        View
+                      </Badge>
+                    </div>
+                  </Card>
+                ))
+              )}
             </div>
 
             {/* Community Guidelines */}

@@ -1382,8 +1382,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get("/api/auth/discord/login", async (req, res) => {
     try {
-      const { getDiscordOAuthUrl } = await import("./services/discordAuth.js");
-      const authUrl = await getDiscordOAuthUrl();
+      const { getDiscordAuthUrl } = await import("./services/discordAuth.js");
+      const authUrl = await getDiscordAuthUrl();
       res.redirect(authUrl);
     } catch (error) {
       console.error("Error initiating Discord login:", error);
@@ -1393,22 +1393,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/auth/discord/callback", async (req, res) => {
     try {
-      const { getDiscordClient } = await import("./services/discordAuth.js");
-      const client = await getDiscordClient();
+      const code = req.query.code as string;
       
-      if (!client.user) {
-        throw new Error("Failed to get Discord user");
+      if (!code) {
+        throw new Error("No authorization code provided");
       }
 
-      const discordUser = client.user;
+      const { exchangeCodeForUser } = await import("./services/discordAuth.js");
+      const discordUser = await exchangeCodeForUser(code);
       
       // Find or create user in database
       let user = await storage.getUserByDiscordId(discordUser.id);
       if (!user) {
+        // Create avatar URL if available
+        const avatarUrl = discordUser.avatar 
+          ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png`
+          : null;
+        
         user = await storage.createUser({
           discordId: discordUser.id,
           name: discordUser.username,
-          avatar: discordUser.avatar ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png` : null,
+          avatar: avatarUrl,
           role: "USER",
         });
       }
@@ -1421,9 +1426,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Redirect to board
       res.redirect("/board");
-      
-      // Clean up Discord client
-      client.destroy();
     } catch (error) {
       console.error("Error handling Discord callback:", error);
       res.redirect("/board?error=auth_failed");
