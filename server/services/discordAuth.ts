@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+
 interface DiscordUser {
   id: string;
   username: string;
@@ -6,54 +8,106 @@ interface DiscordUser {
   email?: string;
 }
 
-export async function getDiscordAuthUrl(): Promise<string> {
-  // Get the Replit connector authorization URL
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  if (!hostname) {
-    throw new Error('REPLIT_CONNECTORS_HOSTNAME not found');
-  }
-
-  const xReplitToken = process.env.REPL_IDENTITY 
-    ? 'repl ' + process.env.REPL_IDENTITY 
-    : process.env.WEB_REPL_RENEWAL 
-    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
-    : null;
-
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
-  }
-
-  try {
-    const response = await fetch(
-      `https://${hostname}/api/v2/connection/discord/authorize`,
-      {
-        headers: {
-          'Accept': 'application/json',
-          'X_REPLIT_TOKEN': xReplitToken
-        }
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Failed to get Discord auth URL: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    return data.url;
-  } catch (error) {
-    console.error('Error getting Discord auth URL:', error);
-    throw error;
-  }
+interface OAuthState {
+  state: string;
+  createdAt: number;
 }
 
-export async function getDiscordUserFromCode(code: string): Promise<DiscordUser> {
-  // Exchange the authorization code for user access token via Discord API
+// Store OAuth states temporarily (in production, use Redis or database)
+const oauthStates = new Map<string, OAuthState>();
+
+// Clean up old states every 10 minutes
+setInterval(() => {
+  const now = Date.now();
+  const entries = Array.from(oauthStates.entries());
+  for (const [state, data] of entries) {
+    // Remove states older than 10 minutes
+    if (now - data.createdAt > 10 * 60 * 1000) {
+      oauthStates.delete(state);
+    }
+  }
+}, 10 * 60 * 1000);
+
+export function generateOAuthState(): string {
+  const state = crypto.randomBytes(32).toString('hex');
+  oauthStates.set(state, {
+    state,
+    createdAt: Date.now(),
+  });
+  return state;
+}
+
+export function validateOAuthState(state: string): boolean {
+  const stored = oauthStates.get(state);
+  if (!stored) {
+    return false;
+  }
+  
+  // Check if state is still valid (not older than 10 minutes)
+  const isValid = Date.now() - stored.createdAt < 10 * 60 * 1000;
+  
+  // Delete after validation (one-time use)
+  oauthStates.delete(state);
+  
+  return isValid;
+}
+
+export function getDiscordAuthUrl(): string {
+  const clientId = process.env.DISCORD_CLIENT_ID;
+  if (!clientId) {
+    throw new Error('DISCORD_CLIENT_ID not configured');
+  }
+
+  // Generate state for CSRF protection
+  const state = generateOAuthState();
+
+  // Get the redirect URI from environment or construct from REPLIT_DOMAINS
+  let redirectUri = process.env.DISCORD_REDIRECT_URI;
+  if (!redirectUri) {
+    const replitDomains = process.env.REPLIT_DOMAINS;
+    if (replitDomains) {
+      const domain = replitDomains.split(',')[0];
+      redirectUri = `https://${domain}/api/auth/discord/callback`;
+    } else {
+      redirectUri = 'http://localhost:5000/api/auth/discord/callback';
+    }
+  }
+
+  // Build Discord OAuth URL
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'identify email',
+    state: state,
+  });
+
+  return `https://discord.com/api/oauth2/authorize?${params.toString()}`;
+}
+
+export async function exchangeCodeForUser(code: string, state: string): Promise<DiscordUser> {
+  // Validate state to prevent CSRF attacks
+  if (!validateOAuthState(state)) {
+    throw new Error('Invalid or expired OAuth state');
+  }
+
   const clientId = process.env.DISCORD_CLIENT_ID;
   const clientSecret = process.env.DISCORD_CLIENT_SECRET;
-  const redirectUri = `${process.env.REPL_HOME || 'http://localhost:5000'}/api/auth/discord/callback`;
 
   if (!clientId || !clientSecret) {
     throw new Error('Discord OAuth credentials not configured');
+  }
+
+  // Get the redirect URI (must match what was used in authorization)
+  let redirectUri = process.env.DISCORD_REDIRECT_URI;
+  if (!redirectUri) {
+    const replitDomains = process.env.REPLIT_DOMAINS;
+    if (replitDomains) {
+      const domain = replitDomains.split(',')[0];
+      redirectUri = `https://${domain}/api/auth/discord/callback`;
+    } else {
+      redirectUri = 'http://localhost:5000/api/auth/discord/callback';
+    }
   }
 
   // Exchange code for access token
@@ -73,7 +127,8 @@ export async function getDiscordUserFromCode(code: string): Promise<DiscordUser>
 
   if (!tokenResponse.ok) {
     const error = await tokenResponse.text();
-    throw new Error(`Failed to exchange code for token: ${error}`);
+    console.error('Discord token exchange failed:', error);
+    throw new Error(`Failed to exchange code for token: ${tokenResponse.statusText}`);
   }
 
   const tokenData = await tokenResponse.json();
@@ -92,68 +147,4 @@ export async function getDiscordUserFromCode(code: string): Promise<DiscordUser>
 
   const user: DiscordUser = await userResponse.json();
   return user;
-}
-
-export async function exchangeCodeForUser(code: string): Promise<DiscordUser> {
-  // Use the Replit connector to exchange the code for user data
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  if (!hostname) {
-    throw new Error('REPLIT_CONNECTORS_HOSTNAME not found');
-  }
-
-  const xReplitToken = process.env.REPL_IDENTITY 
-    ? 'repl ' + process.env.REPL_IDENTITY 
-    : process.env.WEB_REPL_RENEWAL 
-    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
-    : null;
-
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
-  }
-
-  try {
-    // Use Replit connector to exchange code
-    const response = await fetch(
-      `https://${hostname}/api/v2/connection/discord/callback?code=${encodeURIComponent(code)}`,
-      {
-        headers: {
-          'Accept': 'application/json',
-          'X_REPLIT_TOKEN': xReplitToken
-        }
-      }
-    );
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Replit connector callback error:', errorText);
-      throw new Error(`Failed to exchange code: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    
-    // The connector should return user data
-    if (data.user) {
-      return data.user;
-    }
-
-    // If connector doesn't provide user data, we need to fetch it manually
-    if (data.access_token) {
-      const userResponse = await fetch('https://discord.com/api/users/@me', {
-        headers: {
-          'Authorization': `Bearer ${data.access_token}`,
-        },
-      });
-
-      if (!userResponse.ok) {
-        throw new Error('Failed to fetch Discord user data');
-      }
-
-      return await userResponse.json();
-    }
-
-    throw new Error('No user data or access token returned from connector');
-  } catch (error) {
-    console.error('Error exchanging code for user:', error);
-    throw error;
-  }
 }

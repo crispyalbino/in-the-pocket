@@ -1394,13 +1394,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/auth/discord/callback", async (req, res) => {
     try {
       const code = req.query.code as string;
+      const state = req.query.state as string;
       
       if (!code) {
         throw new Error("No authorization code provided");
       }
 
+      if (!state) {
+        throw new Error("No state parameter provided");
+      }
+
       const { exchangeCodeForUser } = await import("./services/discordAuth.js");
-      const discordUser = await exchangeCodeForUser(code);
+      const discordUser = await exchangeCodeForUser(code, state);
       
       // Find or create user in database
       let user = await storage.getUserByDiscordId(discordUser.id);
