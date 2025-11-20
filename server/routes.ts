@@ -1378,6 +1378,172 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== Discord OAuth Routes =====
+  
+  app.get("/api/auth/discord/login", async (req, res) => {
+    try {
+      const { getDiscordOAuthUrl } = await import("./services/discordAuth.js");
+      const authUrl = await getDiscordOAuthUrl();
+      res.redirect(authUrl);
+    } catch (error) {
+      console.error("Error initiating Discord login:", error);
+      res.status(500).json({ error: "Failed to initiate Discord login" });
+    }
+  });
+
+  app.get("/api/auth/discord/callback", async (req, res) => {
+    try {
+      const { getDiscordClient } = await import("./services/discordAuth.js");
+      const client = await getDiscordClient();
+      
+      if (!client.user) {
+        throw new Error("Failed to get Discord user");
+      }
+
+      const discordUser = client.user;
+      
+      // Find or create user in database
+      let user = await storage.getUserByDiscordId(discordUser.id);
+      if (!user) {
+        user = await storage.createUser({
+          discordId: discordUser.id,
+          name: discordUser.username,
+          avatar: discordUser.avatar ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png` : null,
+          role: "USER",
+        });
+      }
+
+      // Store user in session
+      if ((req as any).session) {
+        (req as any).session.userId = user.id;
+        (req as any).session.discordId = user.discordId;
+      }
+
+      // Redirect to board
+      res.redirect("/board");
+      
+      // Clean up Discord client
+      client.destroy();
+    } catch (error) {
+      console.error("Error handling Discord callback:", error);
+      res.redirect("/board?error=auth_failed");
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    if ((req as any).session) {
+      (req as any).session.destroy((err: any) => {
+        if (err) {
+          console.error("Error destroying session:", err);
+          return res.status(500).json({ error: "Failed to logout" });
+        }
+        res.json({ success: true });
+      });
+    } else {
+      res.json({ success: true });
+    }
+  });
+
+  app.get("/api/auth/me", async (req, res) => {
+    try {
+      if (!(req as any).session?.userId) {
+        return res.json({ user: null });
+      }
+
+      const user = await storage.getUser((req as any).session.userId);
+      if (!user) {
+        return res.json({ user: null });
+      }
+
+      res.json({ user });
+    } catch (error) {
+      console.error("Error fetching current user:", error);
+      res.status(500).json({ error: "Failed to fetch user" });
+    }
+  });
+
+  // ===== Forum Routes =====
+  
+  app.get("/api/forum/categories", async (req, res) => {
+    try {
+      const categories = await storage.getForumCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching forum categories:", error);
+      res.status(500).json({ error: "Failed to fetch categories" });
+    }
+  });
+
+  app.get("/api/forum/categories/:slug", async (req, res) => {
+    try {
+      // Find category by slug
+      const allCategories = await storage.getForumCategories();
+      const category = allCategories.find(c => c.slug === req.params.slug);
+      
+      if (!category) {
+        return res.status(404).json({ error: "Category not found" });
+      }
+
+      const threads = await storage.getForumThreads(category.id);
+      res.json({ category, threads });
+    } catch (error) {
+      console.error("Error fetching category:", error);
+      res.status(500).json({ error: "Failed to fetch category" });
+    }
+  });
+
+  app.post("/api/forum/threads", async (req, res) => {
+    try {
+      if (!(req as any).session?.userId) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+
+      const data = insertForumThreadSchema.parse(req.body);
+      const thread = await storage.createForumThread({
+        ...data,
+        authorId: (req as any).session.userId,
+      });
+      res.json(thread);
+    } catch (error) {
+      console.error("Error creating thread:", error);
+      res.status(500).json({ error: "Failed to create thread" });
+    }
+  });
+
+  app.get("/api/forum/threads/:id", async (req, res) => {
+    try {
+      const threadId = parseInt(req.params.id);
+      const thread = await storage.getForumThread(threadId);
+      if (!thread) {
+        return res.status(404).json({ error: "Thread not found" });
+      }
+
+      const posts = await storage.getForumPosts(threadId);
+      res.json({ thread, posts });
+    } catch (error) {
+      console.error("Error fetching thread:", error);
+      res.status(500).json({ error: "Failed to fetch thread" });
+    }
+  });
+
+  app.post("/api/forum/posts", async (req, res) => {
+    try {
+      if (!(req as any).session?.userId) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+
+      const data = insertForumPostSchema.parse(req.body);
+      const post = await storage.createForumPost({
+        ...data,
+        authorId: (req as any).session.userId,
+      });
+      res.json(post);
+    } catch (error) {
+      console.error("Error creating post:", error);
+      res.status(500).json({ error: "Failed to create post" });
+    }
+  });
+
   // ===== SEO Routes =====
   
   // Sitemap.xml
