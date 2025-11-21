@@ -62,6 +62,7 @@ export default function SponsorshipBuilder() {
       // Reset form
       setCompanyName("");
       setCompanyEmail("");
+      setLogo(null);
       setTier("bronze");
     },
     onError: (error) => {
@@ -186,17 +187,15 @@ export default function SponsorshipBuilder() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-semibold mb-2 block text-foreground">Company Logo</label>
-                    <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-primary/50 transition-colors cursor-pointer" data-testid="area-logo-upload">
-                      {logo ? (
-                        <img src={logo} alt="Company logo" className="h-20 w-auto mx-auto" />
-                      ) : (
-                        <div className="text-muted-foreground">
-                          <Plus className="h-6 w-6 mx-auto mb-2" />
-                          <p className="text-sm">Click to upload logo</p>
-                        </div>
-                      )}
-                    </div>
+                    <label className="text-sm font-semibold mb-2 block text-foreground">Company Logo URL (optional)</label>
+                    <Input 
+                      type="url"
+                      placeholder="https://example.com/logo.png"
+                      value={logo || ""}
+                      onChange={(e) => setLogo(e.target.value || null)}
+                      data-testid="input-company-logo-url"
+                    />
+                    <p className="text-xs text-muted-foreground mt-2">Paste a direct link to your company logo image</p>
                   </div>
                 </div>
               </Card>
@@ -257,6 +256,14 @@ export default function SponsorshipBuilder() {
                 <h3 className="font-display text-lg mb-6 font-semibold">Proposal Summary</h3>
                 
                 <div className="space-y-5">
+                  {logo && (
+                    <div className="pb-4 border-b border-border/50">
+                      <img src={logo} alt="Company logo" className="h-12 w-auto rounded-md" onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }} />
+                    </div>
+                  )}
+
                   {companyName && (
                     <div className="pb-4 border-b border-border/50">
                       <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Company</p>

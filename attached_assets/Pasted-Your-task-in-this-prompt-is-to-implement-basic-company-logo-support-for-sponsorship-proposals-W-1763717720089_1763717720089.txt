@@ -1,0 +1,66 @@
+Your task in this prompt is to implement **basic company logo support** for sponsorship proposals, WITHOUT complex file storage.
+
+Use a simple and robust approach:
+- Accept and store a LOGO URL (string) on the backend
+- Allow admins to paste a logo URL in the builder
+- Show it in the live preview and in the proposals list
+
+Do NOT implement actual file uploads in this prompt.
+
+==================================================
+1. BACKEND – ENSURE companyLogo FIELD IS WIRED
+==================================================
+1. In the sponsorshipProposals Drizzle and Zod schemas, confirm:
+   - There is a companyLogo: string | null field.
+   - It is included in:
+     - insertSponsorshipProposal schema
+     - select/output types
+
+2. In the POST /api/admin/sponsorship-proposals handler:
+   - Accept companyLogo from the request body (optional)
+   - Persist it to the database
+   - Return it in the response
+
+3. In the GET /api/admin/sponsorship-proposals handler:
+   - Ensure companyLogo is included in each returned proposal object.
+
+==================================================
+2. FRONTEND – SPONSORSHIP BUILDER FORM
+==================================================
+In the SponsorshipBuilder page:
+
+1. Add a new input field:
+   - Label: "Company Logo URL (optional)"
+   - Name: companyLogo
+   - Type: text
+
+2. Include companyLogo in:
+   - React Hook Form schema
+   - Zod validation schema (optional string, must be a valid URL if provided)
+
+3. When submitting the proposal:
+   - Include companyLogo in the body sent to POST /api/admin/sponsorship-proposals.
+
+==================================================
+3. LIVE PREVIEW & PROPOSALS LIST
+==================================================
+1. In the SponsorshipBuilder live preview panel:
+   - If companyLogo is present:
+     - Render an <img> with that URL, with safe size constraints (e.g., max-width, max-height).
+
+2. In the AdminProposals page (if implemented already):
+   - Add a small logo thumbnail column:
+     - If companyLogo is present, render a tiny image or an icon with a link to the logo URL.
+
+==================================================
+4. FINAL CHECK
+==================================================
+1. Ensure TypeScript types are updated everywhere companyLogo is used.
+2. Ensure:
+   - A proposal created with a companyLogo URL persists it.
+   - The logo appears in both the builder preview AND the admin proposals list.
+
+At the end, summarize:
+- Any schema changes
+- Any new fields in the builder
+- How admins should use the logo URL field in practice

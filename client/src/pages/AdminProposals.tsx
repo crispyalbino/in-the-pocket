@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/PageMeta";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Link as LinkIcon, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+import { Link as LinkIcon, Loader2, AlertCircle, RefreshCw, Image as ImageIcon } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -18,6 +18,7 @@ interface Proposal {
   title: string;
   companyName: string;
   contactEmail?: string;
+  companyLogo?: string;
   tier: string;
   status: string;
   createdAt: string;
@@ -146,7 +147,26 @@ export default function AdminProposals() {
                   className="p-6 hover-elevate transition-all"
                   data-testid={`card-proposal-${proposal.id}`}
                 >
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-center">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-4 items-center">
+                    {/* Logo */}
+                    <div data-testid={`logo-cell-${proposal.id}`}>
+                      <p className="text-xs text-muted-foreground mb-1">Logo</p>
+                      {proposal.companyLogo ? (
+                        <a href={proposal.companyLogo} target="_blank" rel="noopener noreferrer" className="inline-block">
+                          <img 
+                            src={proposal.companyLogo} 
+                            alt="Company logo" 
+                            className="h-8 w-auto rounded-sm border border-border/50 hover-elevate cursor-pointer"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
+                        </a>
+                      ) : (
+                        <ImageIcon className="h-5 w-5 text-muted-foreground/50" />
+                      )}
+                    </div>
+
                     {/* Title */}
                     <div data-testid={`text-title-${proposal.id}`}>
                       <p className="text-xs text-muted-foreground mb-1">Title</p>
