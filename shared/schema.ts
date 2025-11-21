@@ -128,6 +128,41 @@ export const settings = pgTable("settings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Analytics Metrics
+export const analyticsMetrics = pgTable("analytics_metrics", {
+  id: serial("id").primaryKey(),
+  platform: text("platform").notNull(), // website, tiktok, instagram, youtube, discord, facebook
+  metric: text("metric").notNull(), // views, followers, engagement, reach
+  value: integer("value").notNull(),
+  date: timestamp("date").defaultNow().notNull(),
+  accountType: text("account_type"), // show, host, or specific host name
+});
+
+// Sponsorship Proposals
+export const sponsorshipProposals = pgTable("sponsorship_proposals", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  companyName: text("company_name").notNull(),
+  companyLogo: text("company_logo"),
+  contactEmail: text("contact_email"),
+  tier: text("tier").notNull().default("bronze"),
+  status: text("status").notNull().default("draft"), // draft, sent, accepted, rejected
+  metrics: json("metrics").$type<{
+    website?: number;
+    tiktok?: number;
+    instagram?: number;
+    youtube?: number;
+    discord?: number;
+    facebook?: number;
+    totalReach?: number;
+    [key: string]: number | undefined;
+  }>().default({}),
+  proposalData: json("proposal_data").$type<Record<string, any>>().default({}),
+  createdBy: integer("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Forum Categories
 export const forumCategories = pgTable("forum_categories", {
   id: serial("id").primaryKey(),
