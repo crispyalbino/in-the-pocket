@@ -1,0 +1,74 @@
+You are working on the In The Pocket frontend (React + TypeScript + React Query + shadcn/ui). Your task in THIS prompt ONLY is to add a “Send Proposal” button for each sponsorship proposal, using the new backend endpoint:
+
+POST /api/admin/sponsorship-proposals/:id/send
+
+Do NOT refactor unrelated pages.
+
+==================================================
+1. ADMIN PROPOSALS PAGE – ADD SEND BUTTON
+==================================================
+1. Open the AdminProposals page (or whatever file renders the proposals list, e.g. client/src/pages/AdminProposals.tsx).
+
+2. For each proposal row in the table/list:
+   - Add a “Send Proposal” button (use existing Button component).
+   - Place it in an “Actions” column with any other buttons (e.g. status controls).
+
+==================================================
+2. MUTATION HOOK
+==================================================
+1. Use TanStack Query’s useMutation to create a sendProposal mutation:
+
+   - Endpoint: POST /api/admin/sponsorship-proposals/:id/send
+   - Method: POST
+   - No body required unless backend expects some extra info.
+
+2. Behavior:
+   - While the mutation is pending for a proposal:
+     - Disable that proposal’s “Send Proposal” button.
+     - Optionally show a small spinner inside the button or change its label to “Sending…”.
+
+   - On success:
+     - Show a success toast: “Proposal email sent to {contactEmail}.”
+     - Optionally refetch the proposals list or update the proposal status locally if backend returns an updated proposal object.
+
+   - On error:
+     - Show a destructive toast: “Failed to send proposal email. Please try again.”
+
+==================================================
+3. CONFIRMATION DIALOG (MINIMAL)
+==================================================
+1. Before actually calling the mutation, show a minimal confirmation:
+
+   - “Send this proposal to {proposal.contactEmail}?”
+   - Buttons: “Cancel” and “Send”
+
+2. Use a simple pattern:
+   - window.confirm is acceptable if there is no existing modal/dialog pattern,
+   OR
+   - If there is an existing AlertDialog or Dialog component in the design system, use that instead.
+
+Keep this as lightweight as possible to stay within time/turn limits.
+
+==================================================
+4. TYPE SAFETY & UX
+==================================================
+1. Ensure the proposal type used on this page includes at least:
+   - id
+   - companyName
+   - contactEmail
+   - status (if present)
+
+2. Make sure:
+   - Buttons are disabled if contactEmail is missing (and maybe show a tooltip or text indicating why).
+   - The page still works if the backend returns an error (no crashes).
+
+==================================================
+5. FINAL CHECK
+==================================================
+1. Confirm:
+   - The page compiles (no TypeScript errors).
+   - For an admin user, each proposal shows a “Send Proposal” button.
+   - Clicking it → confirm dialog → hits POST /api/admin/sponsorship-proposals/:id/send.
+2. Summarize:
+   - Which files you updated
+   - What the new user flow is for sending a proposal email

@@ -5,9 +5,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/PageMeta";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Link as LinkIcon, Loader2, AlertCircle, RefreshCw, Image as ImageIcon, Download, Mail } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { useState } from "react";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -27,6 +37,7 @@ interface Proposal {
 export default function AdminProposals() {
   const { toast } = useToast();
   const { isLoading: authLoading, isAdmin } = useRequireAdmin();
+  const [sendConfirmProposal, setSendConfirmProposal] = useState<Proposal | null>(null);
 
   const { data: proposals, isLoading, error, refetch } = useQuery<Proposal[]>({
     queryKey: ["/api/admin/sponsorship-proposals"],
@@ -50,6 +61,7 @@ export default function AdminProposals() {
       apiRequest("POST", `/api/admin/sponsorship-proposals/${id}/send`, {}).then(res => res.json()),
     onSuccess: (data, variables) => {
       toast({ title: "Success", description: "Proposal email sent successfully" });
+      setSendConfirmProposal(null);
       queryClient.invalidateQueries({ queryKey: ["/api/admin/sponsorship-proposals"] });
     },
     onError: () => {
@@ -242,7 +254,7 @@ export default function AdminProposals() {
                         <Button
                           size="icon"
                           variant="outline"
-                          onClick={() => sendProposal.mutate(proposal.id)}
+                          onClick={() => setSendConfirmProposal(proposal)}
                           disabled={sendProposal.isPending || !proposal.contactEmail || proposal.status === "sent"}
                           data-testid={`button-send-email-${proposal.id}`}
                           title={!proposal.contactEmail ? "No contact email" : proposal.status === "sent" ? "Already sent" : "Send email"}
@@ -276,6 +288,40 @@ export default function AdminProposals() {
           )}
         </div>
       </div>
+
+      {/* Send Confirmation Dialog */}
+      <AlertDialog open={!!sendConfirmProposal} onOpenChange={(open) => !open && setSendConfirmProposal(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Send Proposal Email?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Send the sponsorship proposal to <span className="font-semibold text-foreground">{sendConfirmProposal?.contactEmail}</span> for{" "}
+              <span className="font-semibold text-foreground">{sendConfirmProposal?.companyName}</span>?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex gap-3 justify-end">
+            <AlertDialogCancel data-testid="button-cancel-send">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (sendConfirmProposal) {
+                  sendProposal.mutate(sendConfirmProposal.id);
+                }
+              }}
+              disabled={sendProposal.isPending}
+              data-testid="button-confirm-send"
+            >
+              {sendProposal.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  Sending...
+                </>
+              ) : (
+                "Send"
+              )}
+            </AlertDialogAction>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Footer />
     </div>
