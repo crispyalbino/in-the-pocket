@@ -52,7 +52,7 @@ export function validateOAuthState(state: string): boolean {
   return isValid;
 }
 
-export function getDiscordAuthUrl(): string {
+export function getDiscordAuthUrl(host?: string): string {
   const clientId = process.env.DISCORD_CLIENT_ID;
   if (!clientId) {
     throw new Error('DISCORD_CLIENT_ID not configured');
@@ -61,19 +61,24 @@ export function getDiscordAuthUrl(): string {
   // Generate state for CSRF protection
   const state = generateOAuthState();
 
-  // PRIORITIZE DISCORD_REDIRECT_URI - this is what's registered in Discord app
+  // Use the request host if available to ensure domain consistency
   let redirectUri: string;
   
-  if (process.env.DISCORD_REDIRECT_URI) {
+  if (host) {
+    // Use the actual host from the request
+    redirectUri = `https://${host}/api/auth/discord/callback`;
+    console.log("🔗 Using request host for redirect URI:", redirectUri);
+  } else if (process.env.DISCORD_REDIRECT_URI) {
     redirectUri = process.env.DISCORD_REDIRECT_URI;
+    console.log("🔗 Using DISCORD_REDIRECT_URI:", redirectUri);
   } else if (process.env.REPLIT_DOMAINS) {
     const domain = process.env.REPLIT_DOMAINS.split(',')[0];
     redirectUri = `https://${domain}/api/auth/discord/callback`;
+    console.log("🔗 Using REPLIT_DOMAINS:", redirectUri);
   } else {
     redirectUri = 'http://localhost:5000/api/auth/discord/callback';
+    console.log("🔗 Using localhost fallback:", redirectUri);
   }
-  
-  console.log("🔗 Auth URL redirect URI:", redirectUri);
 
   // Build Discord OAuth URL
   const params = new URLSearchParams({
@@ -87,7 +92,7 @@ export function getDiscordAuthUrl(): string {
   return `https://discord.com/api/oauth2/authorize?${params.toString()}`;
 }
 
-export async function exchangeCodeForUser(code: string, state: string): Promise<DiscordUser> {
+export async function exchangeCodeForUser(code: string, state: string, host?: string): Promise<DiscordUser> {
   console.log("🔄 exchangeCodeForUser called with code and state");
   
   // Validate state to prevent CSRF attacks
@@ -104,19 +109,24 @@ export async function exchangeCodeForUser(code: string, state: string): Promise<
     throw new Error('Discord OAuth credentials not configured');
   }
 
-  // PRIORITIZE DISCORD_REDIRECT_URI - this is what's registered in Discord app
+  // Use the request host if available to ensure domain consistency
   let redirectUri: string;
   
-  if (process.env.DISCORD_REDIRECT_URI) {
+  if (host) {
+    // Use the actual host from the request
+    redirectUri = `https://${host}/api/auth/discord/callback`;
+    console.log("🔗 Token exchange using request host:", redirectUri);
+  } else if (process.env.DISCORD_REDIRECT_URI) {
     redirectUri = process.env.DISCORD_REDIRECT_URI;
+    console.log("🔗 Token exchange using DISCORD_REDIRECT_URI:", redirectUri);
   } else if (process.env.REPLIT_DOMAINS) {
     const domain = process.env.REPLIT_DOMAINS.split(',')[0];
     redirectUri = `https://${domain}/api/auth/discord/callback`;
+    console.log("🔗 Token exchange using REPLIT_DOMAINS:", redirectUri);
   } else {
     redirectUri = 'http://localhost:5000/api/auth/discord/callback';
+    console.log("🔗 Token exchange using localhost fallback:", redirectUri);
   }
-  
-  console.log("🔗 Token exchange redirect URI:", redirectUri);
 
   // Exchange code for access token
   console.log("🔐 Exchanging code for access token...");

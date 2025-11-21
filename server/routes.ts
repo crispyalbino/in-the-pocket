@@ -1392,8 +1392,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/auth/discord/login", async (req, res) => {
     try {
       const { getDiscordAuthUrl } = await import("./services/discordAuth.js");
-      const authUrl = await getDiscordAuthUrl();
-      console.log("📱 Discord login initiated, redirecting to:", authUrl.split('?')[0] + "?...");
+      const host = req.get('host') || req.hostname;
+      console.log("📱 Discord login initiated from host:", host);
+      const authUrl = getDiscordAuthUrl(host);
+      console.log("📱 Redirecting to Discord with callback:", authUrl.split('?')[0] + "?...");
       res.redirect(authUrl);
     } catch (error) {
       console.error("Error initiating Discord login:", error);
@@ -1402,7 +1404,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/auth/discord/callback", async (req, res) => {
-    console.log("🔔 CALLBACK ROUTE HIT! Query params:", req.query);
+    const host = req.get('host') || req.hostname;
+    console.log("🔔 CALLBACK ROUTE HIT from host:", host);
+    console.log("🔔 Query params:", req.query);
     try {
       const code = req.query.code as string;
       const state = req.query.state as string;
@@ -1418,8 +1422,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { exchangeCodeForUser } = await import("./services/discordAuth.js");
-      const discordUser = await exchangeCodeForUser(code, state);
-      console.log("Discord user retrieved:", { id: discordUser.id, username: discordUser.username });
+      console.log("🔄 Calling exchangeCodeForUser with host:", host);
+      const discordUser = await exchangeCodeForUser(code, state, host);
+      console.log("✅ Discord user retrieved:", { id: discordUser.id, username: discordUser.username });
       
       // Find or create user in database
       let user = await storage.getUserByDiscordId(discordUser.id);
