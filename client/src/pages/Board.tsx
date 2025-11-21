@@ -26,7 +26,8 @@ export default function Board() {
   const handleLogout = async () => {
     try {
       await apiRequest("POST", "/api/auth/logout");
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      queryClient.clear();
+      window.location.href = "/board";
     } catch (error) {
       console.error("Logout failed:", error);
     }
