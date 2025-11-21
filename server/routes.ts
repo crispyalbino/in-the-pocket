@@ -1437,10 +1437,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         (req as any).session.userId = user.id;
         (req as any).session.discordId = user.discordId;
         (req as any).session.userRole = user.role;
+        
+        // Explicitly save session before redirecting
+        (req as any).session.save((err: any) => {
+          if (err) {
+            console.error("Error saving session:", err);
+            return res.redirect("/board?error=session_save_failed");
+          }
+          // Redirect to board after session is saved
+          res.redirect("/board");
+        });
+      } else {
+        res.redirect("/board?error=no_session");
       }
-
-      // Redirect to board
-      res.redirect("/board");
     } catch (error) {
       console.error("Error handling Discord callback:", error);
       res.redirect("/board?error=auth_failed");
