@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { useState } from "react";
+import { BarChart, Bar, LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 interface AnalyticsData {
   totalReach: number;
@@ -49,6 +50,26 @@ export default function AdminDashboard() {
     discord: { members: 3450 },
     facebook: { reach: 28000, followers: 5600 },
   };
+
+  // Prepare chart data for reach by platform
+  const chartData = [
+    { platform: "Website", reach: analyticsData.website?.views || 0 },
+    { platform: "TikTok", reach: analyticsData.tiktok?.views || 0 },
+    { platform: "Instagram", reach: analyticsData.instagram?.reach || 0 },
+    { platform: "YouTube", reach: analyticsData.youtube?.views || 0 },
+    { platform: "Discord", reach: analyticsData.discord?.members || 0 },
+    { platform: "Facebook", reach: analyticsData.facebook?.reach || 0 },
+  ];
+
+  // Mock trend data (placeholder for time-series analysis)
+  const trendData = [
+    { week: "Week 1", reach: 450000 },
+    { week: "Week 2", reach: 520000 },
+    { week: "Week 3", reach: 485000 },
+    { week: "Week 4", reach: 650000 },
+    { week: "Week 5", reach: 720000 },
+    { week: "Week 6", reach: 780000 },
+  ];
 
   if (authLoading) {
     return (
@@ -303,6 +324,101 @@ export default function AdminDashboard() {
                 </div>
               </Card>
             </div>
+          </div>
+
+          {/* Charts Section */}
+          <div className="mb-12">
+            <h2 className="font-display text-2xl mb-6 font-semibold">Analytics Charts</h2>
+            
+            {/* Reach by Platform Bar Chart */}
+            <Card className="p-6 mb-8" data-testid="card-reach-chart">
+              <h3 className="font-semibold text-lg mb-6">Reach by Platform</h3>
+              {analyticsLoading ? (
+                <div className="h-80 flex items-center justify-center text-muted-foreground">
+                  <Loader2 className="h-6 w-6 animate-spin mr-2" />
+                  Loading chart...
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height={320}>
+                  <BarChart
+                    data={chartData}
+                    margin={{ top: 20, right: 30, left: 0, bottom: 60 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis
+                      dataKey="platform"
+                      angle={-45}
+                      textAnchor="end"
+                      height={100}
+                      tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    />
+                    <YAxis
+                      label={{ value: "Reach", angle: -90, position: "insideLeft" }}
+                      tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "var(--card)",
+                        border: `1px solid var(--border)`,
+                        borderRadius: "6px",
+                      }}
+                      formatter={(value) => `${(value as number).toLocaleString()}`}
+                    />
+                    <Bar
+                      dataKey="reach"
+                      fill="hsl(var(--primary))"
+                      radius={[8, 8, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </Card>
+
+            {/* Total Reach Trend (Placeholder) */}
+            <Card className="p-6" data-testid="card-trend-chart">
+              <h3 className="font-semibold text-lg mb-2">Total Reach Trend</h3>
+              <p className="text-xs text-muted-foreground mb-6">Sample trend data (placeholder)</p>
+              {analyticsLoading ? (
+                <div className="h-80 flex items-center justify-center text-muted-foreground">
+                  <Loader2 className="h-6 w-6 animate-spin mr-2" />
+                  Loading chart...
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height={320}>
+                  <LineChart
+                    data={trendData}
+                    margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis
+                      dataKey="week"
+                      tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    />
+                    <YAxis
+                      label={{ value: "Reach", angle: -90, position: "insideLeft" }}
+                      tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "var(--card)",
+                        border: `1px solid var(--border)`,
+                        borderRadius: "6px",
+                      }}
+                      formatter={(value) => `${(value as number).toLocaleString()}`}
+                    />
+                    <Legend wrapperStyle={{ color: "var(--muted-foreground)" }} />
+                    <Line
+                      type="monotone"
+                      dataKey="reach"
+                      stroke="hsl(var(--primary))"
+                      dot={{ fill: "hsl(var(--primary))" }}
+                      strokeWidth={2}
+                      name="Weekly Reach"
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
+            </Card>
           </div>
 
           {/* Actions */}

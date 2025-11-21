@@ -1,0 +1,79 @@
+You are working on the In The Pocket frontend. Your task in THIS prompt ONLY is to add simple charts to the Admin Dashboard using the existing analytics data.
+
+Do NOT change the existing metrics cards or layouts drastically; just add charts below them.
+
+==================================================
+1. SETUP RECHARTS IMPORTS
+==================================================
+1. In client/src/pages/AdminDashboard.tsx, import the necessary Recharts components, for example:
+
+   - LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend
+   - Or BarChart, Bar if that’s easier.
+
+2. Assume Recharts is already installed. If not, add a brief comment indicating it should be added, but don’t change package.json in this prompt.
+
+==================================================
+2. PREPARE DATA FOR CHARTS
+==================================================
+1. The existing analytics endpoint returns an object like:
+
+   {
+     totalReach,
+     platforms: {
+       website: {...},
+       tiktok: {...},
+       instagram: {...},
+       youtube: {...},
+       discord: {...},
+       facebook: {...}
+     }
+   }
+
+2. Prepare a simple array of data for charting, e.g.:
+
+   const chartData = [
+     { platform: "Website", reach: website.views || 0 },
+     { platform: "TikTok", reach: tiktok.views || tiktok.reach || 0 },
+     { platform: "Instagram", reach: instagram.reach || 0 },
+     { platform: "YouTube", reach: youtube.views || 0 },
+     { platform: "Discord", reach: discord.members || 0 },
+     { platform: "Facebook", reach: facebook.reach || facebook.views || 0 },
+   ];
+
+3. Keep the logic simple and well-typed.
+
+==================================================
+3. ADD A REACH BAR CHART
+==================================================
+1. Under the existing cards/grid (without breaking them), add a new section:
+
+   - Title: “Reach by Platform”
+   - A Card containing a BarChart (or LineChart) wrapped in ResponsiveContainer.
+
+2. Use chartData as the data source and show a single series (reach).
+
+3. The chart should:
+   - Show platform names on X-axis
+   - Show reach values on Y-axis
+   - Include Tooltip and Legend for clarity
+
+==================================================
+4. OPTIONAL: TOTAL REACH TREND PLACEHOLDER
+==================================================
+If there is existing or planned time-series data, you can add a simple placeholder line chart that uses mock data for now, but:
+
+- Label it clearly as “Sample Trend (placeholder)”.
+- Keep the implementation small.
+- You may skip this if it feels too large for this prompt.
+
+==================================================
+5. FINAL CHECK
+==================================================
+1. Ensure:
+   - AdminDashboard.tsx compiles with no TypeScript errors.
+   - The chart renders when analytics data is loaded.
+   - Layout remains readable on desktop (and not completely broken on mobile).
+
+2. Summarize:
+   - What chart(s) you added
+   - What data they use (which fields from analytics)
