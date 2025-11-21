@@ -28,6 +28,7 @@ import Terms from "@/pages/Terms";
 import AdminSetup from "@/pages/AdminSetup";
 import AdminDashboard from "@/pages/AdminDashboard";
 import SponsorshipBuilder from "@/pages/SponsorshipBuilder";
+import AdminProposals from "@/pages/AdminProposals";
 import NotFound from "@/pages/not-found";
 
 function ScrollToTop() {
@@ -67,6 +68,7 @@ function Router() {
         <Route path="/admin/setup" component={AdminSetup} />
         <Route path="/admin/dashboard" component={AdminDashboard} />
         <Route path="/admin/sponsorship-builder" component={SponsorshipBuilder} />
+        <Route path="/admin/proposals" component={AdminProposals} />
         <Route component={NotFound} />
       </Switch>
     </>
