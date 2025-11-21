@@ -1458,6 +1458,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const redirectUri = process.env.DISCORD_REDIRECT_URI;
+      if (!redirectUri) {
+        console.error("❌ DISCORD_REDIRECT_URI not configured");
+        return res.redirect("/board?error=redirect_uri_missing");
+      }
       
       // Exchange code for access token
       console.log("🔐 Exchanging code for access token...");
