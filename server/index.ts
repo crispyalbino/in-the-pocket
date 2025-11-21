@@ -135,7 +135,7 @@ app.use((req, res, next) => {
 
 // Session middleware for Discord OAuth
 const MemoryStore = memorystore(session);
-const sessionStore = new MemoryStore();
+const sessionStore = new MemoryStore({});
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "development-secret-change-in-production",

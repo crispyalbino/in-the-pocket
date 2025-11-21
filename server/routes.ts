@@ -1457,7 +1457,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.redirect("/board?error=config_error");
       }
 
-      const redirectUri = process.env.DISCORD_REDIRECT_URI || `https://${host}/api/auth/discord/callback`;
+      const redirectUri = process.env.DISCORD_REDIRECT_URI;
       
       // Exchange code for access token
       console.log("🔐 Exchanging code for access token...");
