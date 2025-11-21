@@ -1556,7 +1556,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Sitemap.xml
   app.get("/sitemap.xml", async (req, res) => {
     try {
-      const baseUrl = "https://inthepocketshow.com";
+      const baseUrl = "https://InThePocketLive.com";
       const episodes = await storage.getEpisodes({});
       const people = await storage.getPeople({ role: 'host' });
       const guests = await storage.getPeople({ role: 'guest' });
@@ -1614,7 +1614,7 @@ Disallow: /api/
 Disallow: /admin/
 
 # Sitemaps
-Sitemap: https://inthepocketshow.com/sitemap.xml
+Sitemap: https://InThePocketLive.com/sitemap.xml
 
 # Crawl-delay for polite bots
 Crawl-delay: 1`;
