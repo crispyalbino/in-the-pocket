@@ -1,0 +1,100 @@
+You are working on the In The Pocket backend. Your task in THIS prompt ONLY is to add support for a **public, read-only proposal share link** backed by a random token.
+
+Do NOT remove or weaken admin authentication on existing admin routes.
+
+==================================================
+1. EXTEND DATABASE SCHEMA
+==================================================
+In the sponsorshipProposals table (Drizzle + Zod schemas):
+
+1. Add fields:
+   - shareToken: string | null
+   - shareTokenCreatedAt: Date | null
+
+2. These fields should:
+   - Be optional/nullable in Zod.
+   - Default to null in the database.
+
+3. Update the Drizzle schema and Zod insert/update schemas accordingly.
+
+==================================================
+2. TOKEN GENERATION HELPER
+==================================================
+1. In a suitable util file (e.g. shared/utils.ts or server/services/shareToken.ts), add:
+
+   - function generateShareToken(): string
+
+2. Implementation:
+   - Use a cryptographically strong random generator if available (e.g. node:crypto randomBytes).
+   - Encode as a URL-safe string (e.g. base64url or hex).
+   - Length should be reasonably long (e.g. 32+ chars).
+
+==================================================
+3. STORAGE METHODS
+==================================================
+In server/storage.ts (or equivalent storage file):
+
+1. Add a method like:
+   - async setProposalShareToken(id: number, token: string): Promise<Proposal>
+
+   Behavior:
+   - Updates shareToken and shareTokenCreatedAt = now() for the given proposal ID.
+   - Returns the updated proposal.
+
+2. Add a method:
+   - async getProposalByShareToken(token: string): Promise<Proposal | null>
+
+==================================================
+4. ADMIN ROUTE – GENERATE/REFRESH SHARE LINK
+==================================================
+1. In server/routes.ts, add a new admin route:
+
+   - POST /api/admin/sponsorship-proposals/:id/share
+
+   Behavior:
+   - Uses requireAdmin middleware.
+   - Loads proposal by ID.
+   - If not found → 404.
+   - Generate a new token with generateShareToken().
+   - Call storage.setProposalShareToken(id, token).
+   - Return JSON:
+     {
+       shareToken: string,
+       shareUrl: string // e.g. `${PUBLIC_BASE_URL}/proposals/${token}`
+     }
+
+   - PUBLIC_BASE_URL can be assembled from an env var like PUBLIC_APP_URL (if present) or a fallback like "http://localhost:3000" for dev.
+
+==================================================
+5. PUBLIC ROUTE – READ-ONLY PROPOSAL VIEW
+==================================================
+1. Add a public (no admin auth) route:
+
+   - GET /api/public/proposals/:shareToken
+
+   Behavior:
+   - Uses getProposalByShareToken(shareToken).
+   - If not found → 404.
+   - Returns a SAFE subset of fields:
+     {
+       title,
+       companyName,
+       tier,
+       status,
+       metrics,
+       proposalData
+     }
+
+   - Do NOT return admin-only details (e.g. internal IDs, admin notes, raw contactEmail if you prefer to keep that private).
+
+==================================================
+6. FINAL CHECK
+==================================================
+1. Ensure:
+   - All new schema changes compile.
+   - No existing routes are broken.
+2. Summarize:
+   - Schema changes
+   - New storage methods
+   - New routes added
+   - Any env vars referenced (e.g. PUBLIC_APP_URL)

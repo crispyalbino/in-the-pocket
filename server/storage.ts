@@ -642,6 +642,23 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return result || undefined;
   }
+
+  async setProposalShareToken(id: number, token: string): Promise<SponsorshipProposal> {
+    const [result] = await db
+      .update(sponsorshipProposals)
+      .set({ shareToken: token, shareTokenCreatedAt: new Date(), updatedAt: new Date() })
+      .where(eq(sponsorshipProposals.id, id))
+      .returning();
+    return result;
+  }
+
+  async getProposalByShareToken(token: string): Promise<SponsorshipProposal | null> {
+    const [result] = await db
+      .select()
+      .from(sponsorshipProposals)
+      .where(eq(sponsorshipProposals.shareToken, token));
+    return result || null;
+  }
 }
 
 export const storage = new DatabaseStorage();

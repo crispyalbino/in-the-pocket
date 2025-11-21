@@ -159,6 +159,8 @@ export const sponsorshipProposals = pgTable("sponsorship_proposals", {
   }>().default({}),
   proposalData: json("proposal_data").$type<Record<string, any>>().default({}),
   createdBy: integer("created_by").references(() => users.id),
+  shareToken: text("share_token"),
+  shareTokenCreatedAt: timestamp("share_token_created_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -390,6 +392,8 @@ export const insertSponsorshipProposalSchema = createInsertSchema(sponsorshipPro
   id: true,
   createdAt: true,
   updatedAt: true,
+  shareToken: true,
+  shareTokenCreatedAt: true,
 });
 
 // TypeScript types
