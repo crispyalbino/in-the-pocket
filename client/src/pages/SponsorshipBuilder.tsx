@@ -7,8 +7,11 @@ import { PageMeta } from "@/components/PageMeta";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Download, Eye } from "lucide-react";
+import { Plus, Download, Eye, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface MetricsSelection {
   website: boolean;
@@ -20,6 +23,7 @@ interface MetricsSelection {
 }
 
 export default function SponsorshipBuilder() {
+  const { toast } = useToast();
   const [companyName, setCompanyName] = useState("");
   const [companyEmail, setCompanyEmail] = useState("");
   const [logo, setLogo] = useState<string | null>(null);
@@ -31,6 +35,18 @@ export default function SponsorshipBuilder() {
     youtube: true,
     discord: true,
     facebook: true,
+  });
+
+  const createProposal = useMutation({
+    mutationFn: (proposalData: any) => 
+      apiRequest("/api/admin/sponsorship-proposals", { method: "POST", body: JSON.stringify(proposalData) }),
+    onSuccess: (data) => {
+      toast({ title: "Success", description: "Sponsorship proposal created!" });
+      console.log("Created proposal:", data);
+    },
+    onError: (error) => {
+      toast({ title: "Error", description: "Failed to create proposal", variant: "destructive" });
+    },
   });
 
   const analyticsData = {
@@ -61,17 +77,32 @@ export default function SponsorshipBuilder() {
   };
 
   const handleGenerateProposal = () => {
+    const totalReach = calculateTotalReach();
     const proposal = {
-      company: companyName,
-      email: companyEmail,
+      title: `${companyName} Sponsorship Proposal`,
+      companyName,
+      contactEmail: companyEmail,
+      companyLogo: logo,
       tier,
-      logo,
-      metrics: selectedMetrics,
-      totalReach: calculateTotalReach(),
-      generatedAt: new Date().toISOString(),
+      status: "draft",
+      metrics: {
+        website: selectedMetrics.website ? analyticsData.website.views : 0,
+        tiktok: selectedMetrics.tiktok ? analyticsData.tiktok.views : 0,
+        instagram: selectedMetrics.instagram ? analyticsData.instagram.reach : 0,
+        youtube: selectedMetrics.youtube ? analyticsData.youtube.views : 0,
+        discord: selectedMetrics.discord ? analyticsData.discord.members * 100 : 0,
+        facebook: selectedMetrics.facebook ? analyticsData.facebook.reach : 0,
+        totalReach,
+      },
+      proposalData: {
+        showName: "In The Pocket",
+        showDescription: "A live drumming show featuring discussions, performances, and exclusive content",
+        hosts: ["Dorothea Taylor", "Jaime Oliver", "Darren Drake"],
+        selectedMetrics,
+        generatedAt: new Date().toISOString(),
+      },
     };
-    console.log("Generated proposal:", proposal);
-    alert("Proposal generated! Check console for details.");
+    createProposal.mutate(proposal);
   };
 
   return (
@@ -229,11 +260,20 @@ export default function SponsorshipBuilder() {
                   <Button 
                     className="w-full" 
                     onClick={handleGenerateProposal}
-                    disabled={!companyName}
+                    disabled={!companyName || createProposal.isPending}
                     data-testid="button-generate-proposal"
                   >
-                    <Download className="h-4 w-4 mr-2" />
-                    Generate Proposal
+                    {createProposal.isPending ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4 mr-2" />
+                        Generate Proposal
+                      </>
+                    )}
                   </Button>
                   <Button variant="outline" className="w-full" data-testid="button-preview-proposal">
                     <Eye className="h-4 w-4 mr-2" />

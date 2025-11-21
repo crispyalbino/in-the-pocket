@@ -16,6 +16,8 @@ import {
   episodeHosts,
   episodeGuests,
   eventGuests,
+  analyticsMetrics,
+  sponsorshipProposals,
   type User,
   type InsertUser,
   type Person,
@@ -128,6 +130,15 @@ export interface IStorage {
   addReaction(reaction: InsertReaction): Promise<Reaction>;
   removeReaction(postId: number, userId: number, type: string): Promise<void>;
   getPostReactions(postId: number): Promise<Reaction[]>;
+
+  // Analytics
+  recordMetric(platform: string, metric: string, value: number, accountType?: string): Promise<void>;
+  getAnalytics(days?: number): Promise<any>;
+
+  // Sponsorship Proposals
+  createSponsorshipProposal(proposal: any): Promise<any>;
+  getSponsorshipProposals(filters?: { status?: string }): Promise<any[]>;
+  updateSponsorshipProposal(id: number, updates: any): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -523,6 +534,71 @@ export class DatabaseStorage implements IStorage {
 
   async getPostReactions(postId: number): Promise<Reaction[]> {
     return db.select().from(reactions).where(eq(reactions.postId, postId));
+  }
+
+  // Analytics
+  async recordMetric(platform: string, metric: string, value: number, accountType?: string): Promise<void> {
+    await db.insert(analyticsMetrics).values({
+      platform,
+      metric,
+      value,
+      accountType,
+      date: new Date(),
+    });
+  }
+
+  async getAnalytics(days: number = 30): Promise<any> {
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - days);
+    const metrics = await db
+      .select()
+      .from(analyticsMetrics)
+      .where(gte(analyticsMetrics.date, cutoffDate));
+    
+    // Aggregate metrics by platform
+    const aggregated: any = {};
+    metrics.forEach(m => {
+      if (!aggregated[m.platform]) aggregated[m.platform] = {};
+      if (!aggregated[m.platform][m.metric]) aggregated[m.platform][m.metric] = 0;
+      aggregated[m.platform][m.metric] += m.value;
+    });
+    return aggregated;
+  }
+
+  // Sponsorship Proposals
+  async createSponsorshipProposal(proposal: any): Promise<any> {
+    const [result] = await db
+      .insert(sponsorshipProposals)
+      .values({
+        title: proposal.title,
+        companyName: proposal.companyName,
+        companyLogo: proposal.companyLogo,
+        contactEmail: proposal.contactEmail,
+        tier: proposal.tier || "bronze",
+        status: proposal.status || "draft",
+        metrics: proposal.metrics || {},
+        proposalData: proposal.proposalData || {},
+        createdBy: proposal.createdBy,
+      })
+      .returning();
+    return result;
+  }
+
+  async getSponsorshipProposals(filters?: { status?: string }): Promise<any[]> {
+    let query = db.select().from(sponsorshipProposals);
+    if (filters?.status) {
+      query = query.where(eq(sponsorshipProposals.status, filters.status)) as any;
+    }
+    return query.orderBy(desc(sponsorshipProposals.createdAt));
+  }
+
+  async updateSponsorshipProposal(id: number, updates: any): Promise<any> {
+    const [result] = await db
+      .update(sponsorshipProposals)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(sponsorshipProposals.id, id))
+      .returning();
+    return result || undefined;
   }
 }
 

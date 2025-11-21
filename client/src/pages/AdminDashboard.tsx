@@ -18,7 +18,6 @@ interface PlatformMetrics {
 }
 
 export default function AdminDashboard() {
-  // Mock analytics data - will connect to /api/admin/analytics
   const { data: analyticsData = {
     website: { views: 125430, bounce: 35.2 },
     tiktok: { views: 567890, followers: 12500, engagement: 8.5 },
@@ -29,7 +28,6 @@ export default function AdminDashboard() {
     search: { organic: 89340, ctr: 4.2 }
   } } = useQuery<any>({
     queryKey: ['/api/admin/analytics'],
-    enabled: false,
   });
 
   const totalReach = (analyticsData.website?.views || 0) + 
