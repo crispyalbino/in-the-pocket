@@ -252,6 +252,12 @@ export default function AdminDashboard() {
                 Create Sponsorship Proposal
               </Button>
             </Link>
+            <Link href="/admin/proposals">
+              <Button variant="outline" data-testid="button-view-proposals">
+                <FileText className="h-4 w-4 mr-2" />
+                View All Proposals
+              </Button>
+            </Link>
             <Button variant="outline" data-testid="button-export-metrics">
               <LinkIcon className="h-4 w-4 mr-2" />
               Export Metrics
