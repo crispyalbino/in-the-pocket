@@ -608,6 +608,14 @@ export class DatabaseStorage implements IStorage {
     return query.orderBy(desc(sponsorshipProposals.createdAt));
   }
 
+  async getSponsorshipProposalById(id: number): Promise<SponsorshipProposal | undefined> {
+    const [result] = await db
+      .select()
+      .from(sponsorshipProposals)
+      .where(eq(sponsorshipProposals.id, id));
+    return result || undefined;
+  }
+
   async updateSponsorshipProposal(id: number, updates: Partial<InsertSponsorshipProposal>): Promise<SponsorshipProposal | undefined> {
     const [result] = await db
       .update(sponsorshipProposals)
