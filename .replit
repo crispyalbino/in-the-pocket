@@ -106,3 +106,5 @@ integrations = ["resend:1.0.0", "discord:1.0.0", "javascript_database:1.0.0", "y
 
 [userenv.shared]
 DISCORD_REDIRECT_URI = "https://replit-a-iagent-crispyalbinomus.replit.app/api/auth/discord/callback"
+DISCORD_CLIENT_ID = "1441548942709096498"
+DISCORD_CLIENT_SECRET = "vAVGSh4pVSvik2O2w7CxmYA5o_l2sQW3"
