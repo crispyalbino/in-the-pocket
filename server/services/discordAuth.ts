@@ -61,16 +61,17 @@ export function getDiscordAuthUrl(host?: string): string {
   // Generate state for CSRF protection
   const state = generateOAuthState();
 
-  // Use the request host if available to ensure domain consistency
+  // Priority: env var > x-forwarded-host > replit domains > localhost fallback
   let redirectUri: string;
   
-  if (host) {
-    // Use the actual host from the request
-    redirectUri = `https://${host}/api/auth/discord/callback`;
-    console.log("🔗 Using request host for redirect URI:", redirectUri);
-  } else if (process.env.DISCORD_REDIRECT_URI) {
+  if (process.env.DISCORD_REDIRECT_URI) {
+    // Use env var if configured (most reliable)
     redirectUri = process.env.DISCORD_REDIRECT_URI;
     console.log("🔗 Using DISCORD_REDIRECT_URI:", redirectUri);
+  } else if (host && !host.includes('localhost')) {
+    // Use the request host if it's not localhost
+    redirectUri = `https://${host}/api/auth/discord/callback`;
+    console.log("🔗 Using request host for redirect URI:", redirectUri);
   } else if (process.env.REPLIT_DOMAINS) {
     const domain = process.env.REPLIT_DOMAINS.split(',')[0];
     redirectUri = `https://${domain}/api/auth/discord/callback`;
@@ -109,16 +110,17 @@ export async function exchangeCodeForUser(code: string, state: string, host?: st
     throw new Error('Discord OAuth credentials not configured');
   }
 
-  // Use the request host if available to ensure domain consistency
+  // Priority: env var > x-forwarded-host > replit domains > localhost fallback
   let redirectUri: string;
   
-  if (host) {
-    // Use the actual host from the request
-    redirectUri = `https://${host}/api/auth/discord/callback`;
-    console.log("🔗 Token exchange using request host:", redirectUri);
-  } else if (process.env.DISCORD_REDIRECT_URI) {
+  if (process.env.DISCORD_REDIRECT_URI) {
+    // Use env var if configured (most reliable)
     redirectUri = process.env.DISCORD_REDIRECT_URI;
     console.log("🔗 Token exchange using DISCORD_REDIRECT_URI:", redirectUri);
+  } else if (host && !host.includes('localhost')) {
+    // Use the request host if it's not localhost
+    redirectUri = `https://${host}/api/auth/discord/callback`;
+    console.log("🔗 Token exchange using request host:", redirectUri);
   } else if (process.env.REPLIT_DOMAINS) {
     const domain = process.env.REPLIT_DOMAINS.split(',')[0];
     redirectUri = `https://${domain}/api/auth/discord/callback`;
