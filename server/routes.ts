@@ -1566,16 +1566,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post("/api/auth/logout", (req, res) => {
-    if ((req as any).session) {
-      (req as any).session.destroy((err: any) => {
-        if (err) {
-          console.error("Error destroying session:", err);
-          return res.status(500).json({ error: "Failed to logout" });
-        }
+    try {
+      if ((req as any).session) {
+        const sessionId = (req as any).sessionID;
+        console.log("🚪 Logout attempt for session:", sessionId?.substring(0, 8) + "...");
+        
+        (req as any).session.destroy((err: any) => {
+          if (err) {
+            console.error("❌ Error destroying session:", err);
+            return res.status(500).json({ error: "Failed to logout" });
+          }
+          
+          // Clear the session cookie
+          res.clearCookie("connect.sid", {
+            path: "/",
+            httpOnly: true,
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            secure: process.env.NODE_ENV === "production",
+          });
+          
+          console.log("✅ Session destroyed and cookie cleared");
+          res.json({ success: true });
+        });
+      } else {
+        console.log("ℹ️ No session to destroy");
+        res.clearCookie("connect.sid", {
+          path: "/",
+          httpOnly: true,
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+          secure: process.env.NODE_ENV === "production",
+        });
         res.json({ success: true });
-      });
-    } else {
-      res.json({ success: true });
+      }
+    } catch (error) {
+      console.error("❌ Logout error:", error);
+      res.status(500).json({ error: "Logout failed" });
     }
   });
 
