@@ -12,8 +12,14 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useState } from "react";
 import type { ForumThread, ForumPost, User } from "@shared/schema";
 
-export default function ThreadDetail({ params }: { params: { slug: string; id: string } }) {
-  const threadId = parseInt(params.id);
+interface ThreadDetailParams {
+  slug?: string;
+  id?: string;
+}
+
+export default function ThreadDetail(props: any) {
+  const params = props.params || {};
+  const threadId = parseInt(params.id || "0");
   const [replyContent, setReplyContent] = useState("");
 
   const { data: threadData, isLoading: threadLoading } = useQuery({
@@ -85,7 +91,7 @@ export default function ThreadDetail({ params }: { params: { slug: string; id: s
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             {/* Back Button */}
-            <Link href={`/board/${params.slug}`}>
+            <Link href={`/board/${params.slug || "general"}`}>
               <Button
                 variant="ghost"
                 size="sm"
