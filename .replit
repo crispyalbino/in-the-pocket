@@ -100,7 +100,7 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["resend:1.0.0", "discord:1.0.0", "javascript_database:1.0.0", "youtube:1.0.0"]
+integrations = ["resend:1.0.0", "discord:1.0.0", "javascript_database:1.0.0", "youtube:1.0.0", "github:1.0.0"]
 
 [userenv]
 
