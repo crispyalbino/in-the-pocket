@@ -1,0 +1,64 @@
+You are working on the In The Pocket frontend. Your task in THIS prompt ONLY is to let admins generate and copy a public, read-only share link for a proposal.
+
+Backend routes provided:
+- POST /api/admin/sponsorship-proposals/:id/share  → { shareToken, shareUrl }
+- GET /api/public/proposals/:shareToken           → public JSON
+
+==================================================
+1. ADMIN PROPOSALS PAGE – ADD “COPY LINK” ACTION
+==================================================
+1. Open the AdminProposals page (proposals list).
+
+2. For each proposal row, add a “Copy Link” or “Get Share Link” button in the actions column.
+
+3. Use the Button component from the existing UI library.
+
+==================================================
+2. MUTATION – GENERATE SHARE LINK
+==================================================
+1. Use useMutation from TanStack Query:
+
+   - Mutation:
+     - POST /api/admin/sponsorship-proposals/:id/share
+   - On success:
+     - Get shareUrl from the response.
+     - Copy it to the clipboard with `navigator.clipboard.writeText(shareUrl)` if available.
+     - Show a success toast: “Public link copied to clipboard.”
+
+   - On error:
+     - Show a destructive toast: “Failed to generate share link.”
+
+2. While the mutation is running:
+   - Disable the button for that row.
+   - Optionally show a spinner in the button.
+
+==================================================
+3. FALLBACKS
+==================================================
+1. If navigator.clipboard is not available:
+   - As a simple fallback, display the shareUrl in a small inline text field or alert so the admin can manually copy it.
+
+2. If the backend does not return shareUrl for some reason:
+   - Construct it from shareToken and window.location.origin if necessary.
+   - But prefer using the backend-provided shareUrl.
+
+==================================================
+4. TYPE SAFETY & UX
+==================================================
+1. Ensure the proposals list type includes proposal.id (number) so you can construct the endpoint URL.
+
+2. Make sure:
+   - The page still works if the share endpoint returns an error.
+   - The button is only visible to admins (same as rest of AdminProposals page).
+
+==================================================
+5. FINAL CHECK
+==================================================
+1. Confirm:
+   - The page compiles without TypeScript errors.
+   - Clicking “Copy Link” hits POST /api/admin/sponsorship-proposals/:id/share.
+   - On success, the link is available on the clipboard.
+
+2. Summarize:
+   - Files updated
+   - New user flow for generating and copying a sponsor-ready share link

@@ -14,7 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Link as LinkIcon, Loader2, AlertCircle, RefreshCw, Image as ImageIcon, Download, Mail } from "lucide-react";
+import { Link as LinkIcon, Loader2, AlertCircle, RefreshCw, Image as ImageIcon, Download, Mail, Copy } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useState } from "react";
@@ -66,6 +66,33 @@ export default function AdminProposals() {
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to send proposal email", variant: "destructive" });
+    },
+  });
+
+  const generateShareLink = useMutation({
+    mutationFn: (id: number) =>
+      apiRequest("POST", `/api/admin/sponsorship-proposals/${id}/share`, {}).then(res => res.json()),
+    onSuccess: async (data) => {
+      const shareUrl: string = data.shareUrl;
+      
+      // Try to copy to clipboard
+      if (navigator?.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          toast({ title: "Success", description: "Public link copied to clipboard" });
+        } catch (err) {
+          // Fallback: show alert with URL
+          alert(`Share URL:\n${shareUrl}`);
+          toast({ title: "Copied", description: "Link shown in alert - please copy manually" });
+        }
+      } else {
+        // Fallback for older browsers
+        alert(`Share URL:\n${shareUrl}`);
+        toast({ title: "Copied", description: "Link shown in alert - please copy manually" });
+      }
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to generate share link", variant: "destructive" });
     },
   });
 
@@ -263,6 +290,23 @@ export default function AdminProposals() {
                             <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
                             <Mail className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-1">Share</p>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          onClick={() => generateShareLink.mutate(proposal.id)}
+                          disabled={generateShareLink.isPending}
+                          data-testid={`button-copy-link-${proposal.id}`}
+                          title="Copy public share link"
+                        >
+                          {generateShareLink.isPending ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Copy className="h-4 w-4" />
                           )}
                         </Button>
                       </div>

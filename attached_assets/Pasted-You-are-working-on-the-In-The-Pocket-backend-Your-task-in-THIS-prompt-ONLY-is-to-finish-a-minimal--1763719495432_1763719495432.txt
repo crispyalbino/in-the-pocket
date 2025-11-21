@@ -1,0 +1,87 @@
+You are working on the In The Pocket backend. Your task in THIS prompt ONLY is to finish a minimal, safe Discord OAuth admin login flow WITHOUT breaking the existing ADMIN_TOKEN-based admin auth.
+
+Do NOT remove or weaken requireAdmin or the ADMIN_TOKEN flow. Only add an alternative path for logged-in admins.
+
+==================================================
+1. DISCORD AUTH SERVICE
+==================================================
+1. Open server/services/discordAuth.ts.
+
+2. Implement or complete helpers for:
+   - getDiscordOAuthUrl(state: string): string
+   - exchangeCodeForToken(code: string): Promise<{ accessToken: string; refreshToken?: string; }>
+   - fetchDiscordUser(accessToken: string): Promise<{ id: string; username: string; email?: string; }>
+
+3. Read client ID/secret/redirect URL from environment variables:
+   - DISCORD_CLIENT_ID
+   - DISCORD_CLIENT_SECRET
+   - DISCORD_REDIRECT_URI
+
+4. Handle errors defensively:
+   - Log details internally
+   - Throw safe, generic errors upwards
+
+==================================================
+2. USER MODEL & STORAGE
+==================================================
+1. In shared/schema.ts, check the users table (it already exists according to the state report).
+
+2. Ensure users has at least:
+   - id
+   - discordId (string)
+   - username
+   - email (nullable)
+   - isAdmin (boolean, default false)
+
+3. In server/storage.ts, add helpers:
+   - async findUserByDiscordId(discordId: string): Promise<User | null>
+   - async createUserFromDiscord(data: { discordId: string; username: string; email?: string; isAdmin?: boolean }): Promise<User>
+   - async updateUser(data: Partial<User> & { id: number }): Promise<User>
+
+==================================================
+3. DISCORD LOGIN & CALLBACK ROUTES
+==================================================
+In server/routes.ts add two new routes:
+
+1. GET /auth/discord/login
+   - Generates a state token (random string) and stores it in the session or a short-lived cookie.
+   - Redirects to the Discord OAuth URL from getDiscordOAuthUrl(state).
+
+2. GET /auth/discord/callback
+   - Validates state.
+   - Exchanges the code query param for an access token via exchangeCodeForToken().
+   - Fetches the Discord user info via fetchDiscordUser().
+   - Looks up the user by discordId; if none, creates one (default isAdmin: false).
+   - Issues an auth cookie or session for that user (e.g. set a signed cookie with userId).
+
+   NOTE:
+   - Do NOT auto-grant isAdmin = true.
+   - Mark isAdmin = true only manually in DB or via a separate admin-only path.
+
+==================================================
+4. REQUIRE ADMIN ENHANCEMENT (BUT KEEP TOKEN PATH)
+==================================================
+1. Open server/middleware/adminAuth.ts.
+
+2. Extend requireAdmin so it works like this:
+
+   - If a valid ADMIN_TOKEN is present (header or query), treat as admin (keep existing behavior).
+   - ELSE, if there is a logged-in user in the session/cookie AND user.isAdmin === true, treat as admin.
+   - ELSE, return 401.
+
+3. This ensures:
+   - Old token-based flow continues to work.
+   - New Discord-based admins (with isAdmin true) can access admin endpoints without the token.
+
+==================================================
+5. FINAL CHECK
+==================================================
+1. Ensure:
+   - No breaking changes to existing ADMIN_TOKEN behavior.
+   - New routes compile and are correctly exported.
+   - New env vars are used but not hard-coded.
+
+2. Summarize:
+   - New routes
+   - New storage helpers
+   - Any new env vars (DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI)
