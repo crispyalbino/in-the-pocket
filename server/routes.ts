@@ -1532,7 +1532,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         (req as any).session.discordId = user.discordId;
         (req as any).session.userRole = user.role;
         
-        console.log("Session data set:", {
+        console.log("✅ Session data set:", {
           userId: user.id,
           discordId: user.discordId,
           role: user.role
@@ -1542,6 +1542,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         (req as any).session.save((err: any) => {
           if (err) {
             console.error("❌ Error saving session:", err);
+            console.error("Stack:", err.stack);
             return res.redirect("/board?error=session_save_failed");
           }
           console.log("✅ Session saved successfully!");
