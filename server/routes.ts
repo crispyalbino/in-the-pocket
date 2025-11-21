@@ -1633,8 +1633,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalReach: typeof metricsInput.totalReach === 'number' ? metricsInput.totalReach : undefined,
       };
 
-      // Use type assertion for the validated data
-      const proposalInput: any = {
+      const parsedData = insertSponsorshipProposalSchema.parse({
         title: req.body.title,
         companyName: req.body.companyName,
         companyLogo: req.body.companyLogo,
@@ -1644,10 +1643,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         metrics,
         proposalData: req.body.proposalData,
         createdBy: userId,
-      };
+      } as any);
       
-      const data = insertSponsorshipProposalSchema.parse(proposalInput);
-      const proposal = await storage.createSponsorshipProposal(data);
+      const proposal = await storage.createSponsorshipProposal(parsedData as InsertSponsorshipProposal);
       res.json(proposal);
     } catch (error) {
       console.error("Error creating proposal:", error);
