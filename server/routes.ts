@@ -1621,30 +1621,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "Authentication required" });
       }
 
-      // Ensure metrics are properly typed as numbers
-      const metricsData = req.body.metrics || {};
-      const typedMetrics: Record<string, number | undefined> = {
-        website: typeof metricsData.website === 'number' ? metricsData.website : undefined,
-        tiktok: typeof metricsData.tiktok === 'number' ? metricsData.tiktok : undefined,
-        instagram: typeof metricsData.instagram === 'number' ? metricsData.instagram : undefined,
-        youtube: typeof metricsData.youtube === 'number' ? metricsData.youtube : undefined,
-        discord: typeof metricsData.discord === 'number' ? metricsData.discord : undefined,
-        facebook: typeof metricsData.facebook === 'number' ? metricsData.facebook : undefined,
-        totalReach: typeof metricsData.totalReach === 'number' ? metricsData.totalReach : undefined,
+      // Build metrics object with strict typing
+      const metricsInput = req.body.metrics || {};
+      const metrics: Record<string, number | undefined> = {
+        website: typeof metricsInput.website === 'number' ? metricsInput.website : undefined,
+        tiktok: typeof metricsInput.tiktok === 'number' ? metricsInput.tiktok : undefined,
+        instagram: typeof metricsInput.instagram === 'number' ? metricsInput.instagram : undefined,
+        youtube: typeof metricsInput.youtube === 'number' ? metricsInput.youtube : undefined,
+        discord: typeof metricsInput.discord === 'number' ? metricsInput.discord : undefined,
+        facebook: typeof metricsInput.facebook === 'number' ? metricsInput.facebook : undefined,
+        totalReach: typeof metricsInput.totalReach === 'number' ? metricsInput.totalReach : undefined,
       };
 
-      const data = insertSponsorshipProposalSchema.parse({
+      // Use type assertion for the validated data
+      const proposalInput: any = {
         title: req.body.title,
         companyName: req.body.companyName,
         companyLogo: req.body.companyLogo,
         contactEmail: req.body.contactEmail,
         tier: req.body.tier,
         status: req.body.status,
-        metrics: typedMetrics,
+        metrics,
         proposalData: req.body.proposalData,
         createdBy: userId,
-      });
+      };
       
+      const data = insertSponsorshipProposalSchema.parse(proposalInput);
       const proposal = await storage.createSponsorshipProposal(data);
       res.json(proposal);
     } catch (error) {
