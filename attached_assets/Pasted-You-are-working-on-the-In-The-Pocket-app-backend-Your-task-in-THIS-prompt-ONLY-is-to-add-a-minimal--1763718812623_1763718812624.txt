@@ -1,0 +1,52 @@
+You are working on the In The Pocket app backend. Your task in THIS prompt ONLY is to add a minimal, production-safe email sending flow for sponsorship proposals using Resend (or a similar transactional email provider).
+
+Do NOT refactor existing code or admin auth. Only extend what’s already there.
+
+==================================================
+1. EMAIL SERVICE UTILITY
+==================================================
+1. In server/services, create a file:
+   - server/services/emailService.ts
+
+2. In that file:
+   - Import Resend (or a generic email sender if Resend is already installed/configured).
+   - Read API key from an environment variable, e.g. RESEND_API_KEY.
+   - Export a function:
+     - async sendSponsorshipProposalEmail(options: {
+         to: string;
+         subject: string;
+         html: string;
+       }): Promise<void>
+
+   - The function should:
+     - No-op (log a warning) if RESEND_API_KEY is missing, instead of throwing.
+     - Otherwise send an email with the given to/subject/html.
+     - Catch errors, log them, and rethrow a generic error.
+
+3. Keep this utility small and focused; no complex template system yet.
+
+==================================================
+2. PROPOSAL EMAIL COMPOSER
+==================================================
+1. In server/services, create:
+   - server/services/proposalEmailTemplate.ts
+
+2. Export a function:
+   - buildProposalEmailHtml(proposal): string
+
+   It should:
+   - Take a sponsorship proposal object (as returned from storage).
+   - Return a simple but readable HTML string including:
+     - Show name: "In The Pocket"
+     - Company name
+     - Tier
+     - Status
+     - Metrics per platform (website, tiktok, instagram, youtube, discord, facebook)
+     - Total reach
+     - Hosts from proposal.proposalData.hosts if present
+
+   Keep formatting simple: headings, paragraphs, and a small table for metrics.
+
+==================================================
+3. NEW SEND ENDPOINT
+=====================================
