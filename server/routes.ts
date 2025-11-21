@@ -1392,8 +1392,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/auth/discord/login", async (req, res) => {
     try {
       const { getDiscordAuthUrl } = await import("./services/discordAuth.js");
-      const host = req.get('host') || req.hostname;
+      // Proper host detection for Replit proxy
+      const host = req.get('x-forwarded-host') || req.get('host') || req.hostname;
       console.log("📱 Discord login initiated from host:", host);
+      console.log("📱 Headers:", { 
+        'x-forwarded-host': req.get('x-forwarded-host'),
+        'host': req.get('host'),
+        'hostname': req.hostname 
+      });
       const authUrl = getDiscordAuthUrl(host);
       console.log("📱 Redirecting to Discord with callback:", authUrl.split('?')[0] + "?...");
       res.redirect(authUrl);
@@ -1404,8 +1410,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/auth/discord/callback", async (req, res) => {
-    const host = req.get('host') || req.hostname;
+    // Proper host detection for Replit proxy
+    const host = req.get('x-forwarded-host') || req.get('host') || req.hostname;
     console.log("🔔 CALLBACK ROUTE HIT from host:", host);
+    console.log("🔔 Headers:", { 
+      'x-forwarded-host': req.get('x-forwarded-host'),
+      'host': req.get('host'),
+      'hostname': req.hostname 
+    });
     console.log("🔔 Query params:", req.query);
     try {
       const code = req.query.code as string;
