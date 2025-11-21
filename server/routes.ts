@@ -1391,17 +1391,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get("/api/auth/discord/login", async (req, res) => {
     try {
-      const { getDiscordAuthUrl } = await import("./services/discordAuth.js");
-      // Proper host detection for Replit proxy
+      const crypto = await import("crypto");
+      
+      // Generate OAuth state and store in session
+      const state = crypto.default.randomBytes(32).toString('hex');
+      if ((req as any).session) {
+        (req as any).session.oauthState = state;
+        (req as any).session.oauthStateCreatedAt = Date.now();
+      }
+      
       const host = req.get('x-forwarded-host') || req.get('host') || req.hostname;
       console.log("📱 Discord login initiated from host:", host);
-      console.log("📱 Headers:", { 
-        'x-forwarded-host': req.get('x-forwarded-host'),
-        'host': req.get('host'),
-        'hostname': req.hostname 
+      console.log("📱 OAuth state stored in session:", state.substring(0, 8) + "...");
+      
+      // Build Discord OAuth URL
+      const clientId = process.env.DISCORD_CLIENT_ID;
+      if (!clientId) {
+        throw new Error('DISCORD_CLIENT_ID not configured');
+      }
+
+      const redirectUri = process.env.DISCORD_REDIRECT_URI || `https://${host}/api/auth/discord/callback`;
+      
+      const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        response_type: 'code',
+        scope: 'identify email',
+        state: state,
       });
-      const authUrl = getDiscordAuthUrl(host);
-      console.log("📱 Redirecting to Discord with callback:", authUrl.split('?')[0] + "?...");
+
+      const authUrl = `https://discord.com/api/oauth2/authorize?${params.toString()}`;
+      console.log("📱 Redirecting to Discord with redirect_uri:", redirectUri);
       res.redirect(authUrl);
     } catch (error) {
       console.error("Error initiating Discord login:", error);
@@ -1445,9 +1465,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.redirect("/board?error=no_state");
       }
 
-      console.log("✅ Code and state present, exchanging for user...");
-      const { exchangeCodeForUser } = await import("./services/discordAuth.js");
-      const discordUser = await exchangeCodeForUser(code, state, host);
+      // Validate OAuth state from session
+      const sessionState = (req as any).session?.oauthState;
+      const sessionStateCreatedAt = (req as any).session?.oauthStateCreatedAt;
+      
+      console.log("Validating state:", {
+        received: state.substring(0, 8) + "...",
+        session: sessionState ? sessionState.substring(0, 8) + "..." : "missing",
+        match: state === sessionState
+      });
+      
+      if (!sessionState || state !== sessionState) {
+        console.error("❌ OAuth state mismatch or missing");
+        return res.redirect("/board?error=state_mismatch");
+      }
+      
+      // Check state age (10 minutes max)
+      if (sessionStateCreatedAt && Date.now() - sessionStateCreatedAt > 10 * 60 * 1000) {
+        console.error("❌ OAuth state expired");
+        return res.redirect("/board?error=state_expired");
+      }
+      
+      // Clear the state after validation (one-time use)
+      delete (req as any).session.oauthState;
+      delete (req as any).session.oauthStateCreatedAt;
+      
+      console.log("✅ OAuth state validated, exchanging code for user...");
+      
+      // Exchange code for Discord user (no state validation needed in the function)
+      const clientId = process.env.DISCORD_CLIENT_ID;
+      const clientSecret = process.env.DISCORD_CLIENT_SECRET;
+
+      if (!clientId || !clientSecret) {
+        console.error("❌ Discord OAuth credentials not configured");
+        return res.redirect("/board?error=config_error");
+      }
+
+      const redirectUri = process.env.DISCORD_REDIRECT_URI || `https://${host}/api/auth/discord/callback`;
+      
+      // Exchange code for access token
+      console.log("🔐 Exchanging code for access token...");
+      const tokenResponse = await fetch('https://discord.com/api/oauth2/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          grant_type: 'authorization_code',
+          code: code,
+          redirect_uri: redirectUri,
+        }),
+      });
+
+      if (!tokenResponse.ok) {
+        const error = await tokenResponse.text();
+        console.error('❌ Discord token exchange failed:', error);
+        return res.redirect("/board?error=token_exchange_failed");
+      }
+
+      const tokenData = await tokenResponse.json();
+      const accessToken = tokenData.access_token;
+      console.log("✅ Access token received");
+
+      // Fetch user data using access token
+      console.log("👤 Fetching Discord user data...");
+      const userResponse = await fetch('https://discord.com/api/users/@me', {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      });
+
+      if (!userResponse.ok) {
+        console.error("❌ Failed to fetch Discord user data:", userResponse.status);
+        return res.redirect("/board?error=user_fetch_failed");
+      }
+
+      const discordUser = await userResponse.json();
       console.log("✅ Discord user retrieved:", discordUser.username, "ID:", discordUser.id);
       
       // Find or create user in database
