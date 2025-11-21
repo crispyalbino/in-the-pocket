@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
 import { generateProposalPdf } from "./services/proposalPdf";
+import { sendSponsorshipProposalEmail } from "./services/emailService";
+import { buildProposalEmailHtml } from "./services/proposalEmailTemplate";
 import { people, episodes, highlights } from "@shared/schema";
 import { requireAdmin } from "./middleware/adminAuth";
 import {
@@ -1694,6 +1696,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating PDF:", error);
       res.status(500).json({ error: "Failed to generate PDF" });
+    }
+  });
+
+  app.post("/api/admin/sponsorship-proposals/:id/send", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const proposal = await storage.getSponsorshipProposalById(id);
+      if (!proposal) {
+        return res.status(404).json({ error: "Proposal not found" });
+      }
+
+      if (!proposal.contactEmail) {
+        return res.status(400).json({ error: "Proposal contact email is required to send" });
+      }
+
+      if (proposal.status === "sent") {
+        return res.status(400).json({ error: "Proposal has already been sent" });
+      }
+
+      // Generate email HTML
+      const emailHtml = buildProposalEmailHtml(proposal);
+
+      // Send email
+      await sendSponsorshipProposalEmail({
+        to: proposal.contactEmail,
+        subject: `In The Pocket Sponsorship Proposal: ${proposal.title}`,
+        html: emailHtml,
+      });
+
+      // Update proposal status to "sent"
+      const updatedProposal = await storage.updateSponsorshipProposal(id, { status: "sent" });
+      if (!updatedProposal) {
+        return res.status(500).json({ error: "Failed to update proposal status" });
+      }
+
+      res.json({ success: true, proposal: updatedProposal });
+    } catch (error) {
+      console.error("Error sending proposal email:", error);
+      res.status(500).json({ error: "Failed to send proposal email" });
     }
   });
 
