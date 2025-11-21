@@ -2,7 +2,8 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import session from "express-session";
-import memorystore from "memorystore";
+import pgSession from "connect-pg-simple";
+import pg from "pg";
 
 const app = express();
 
@@ -133,17 +134,25 @@ app.use((req, res, next) => {
   next();
 });
 
-// Session middleware for Discord OAuth
-const MemoryStore = memorystore(session);
-const sessionStore = new MemoryStore({});
-
+// Session middleware for Discord OAuth - Use PostgreSQL for persistence
 const isProduction = process.env.NODE_ENV === 'production';
+
+// Create PostgreSQL connection pool for sessions
+const pgPool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+const PgStore = pgSession(session);
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "development-secret-change-in-production",
     resave: false,
     saveUninitialized: false, // Don't create session until something stored
-    store: sessionStore,
+    store: new PgStore({
+      pool: pgPool,
+      tableName: 'session', // Default table name
+      createTableIfMissing: true, // Automatically create session table
+    }),
     cookie: {
       secure: isProduction, // HTTPS only in production, HTTP allowed in development
       httpOnly: true,
