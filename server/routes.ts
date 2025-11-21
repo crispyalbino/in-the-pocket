@@ -1402,11 +1402,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/auth/discord/callback", async (req, res) => {
+    console.log("🔔 CALLBACK ROUTE HIT! Query params:", req.query);
     try {
       const code = req.query.code as string;
       const state = req.query.state as string;
       
-      console.log("Discord callback received:", { code: code ? "present" : "missing", state: state ? "present" : "missing" });
+      console.log("✅ Discord callback received:", { code: code ? "present" : "missing", state: state ? "present" : "missing" });
       
       if (!code) {
         throw new Error("No authorization code provided");
