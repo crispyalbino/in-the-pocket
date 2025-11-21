@@ -6,6 +6,7 @@ import { eq, sql } from "drizzle-orm";
 import { generateProposalPdf } from "./services/proposalPdf";
 import { sendSponsorshipProposalEmail } from "./services/emailService";
 import { buildProposalEmailHtml } from "./services/proposalEmailTemplate";
+import { generateShareToken } from "./services/shareToken";
 import { people, episodes, highlights } from "@shared/schema";
 import { requireAdmin } from "./middleware/adminAuth";
 import {
@@ -1735,6 +1736,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error sending proposal email:", error);
       res.status(500).json({ error: "Failed to send proposal email" });
+    }
+  });
+
+  app.post("/api/admin/sponsorship-proposals/:id/share", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const proposal = await storage.getSponsorshipProposalById(id);
+      if (!proposal) {
+        return res.status(404).json({ error: "Proposal not found" });
+      }
+
+      // Generate new share token
+      const token = generateShareToken();
+      const updated = await storage.setProposalShareToken(id, token);
+
+      // Build share URL
+      const publicAppUrl = process.env.PUBLIC_APP_URL || "http://localhost:5000";
+      const shareUrl = `${publicAppUrl}/share/proposal/${token}`;
+
+      res.json({
+        shareToken: token,
+        shareUrl,
+      });
+    } catch (error) {
+      console.error("Error generating share link:", error);
+      res.status(500).json({ error: "Failed to generate share link" });
+    }
+  });
+
+  app.get("/api/public/proposals/:shareToken", async (req, res) => {
+    try {
+      const { shareToken } = req.params;
+      const proposal = await storage.getProposalByShareToken(shareToken);
+      
+      if (!proposal) {
+        return res.status(404).json({ error: "Proposal not found" });
+      }
+
+      // Return only safe/public fields
+      res.json({
+        title: proposal.title,
+        companyName: proposal.companyName,
+        tier: proposal.tier,
+        status: proposal.status,
+        metrics: proposal.metrics,
+        proposalData: proposal.proposalData,
+        companyLogo: proposal.companyLogo,
+      });
+    } catch (error) {
+      console.error("Error fetching proposal by share token:", error);
+      res.status(500).json({ error: "Failed to fetch proposal" });
     }
   });
 
