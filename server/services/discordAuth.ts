@@ -61,16 +61,14 @@ export function getDiscordAuthUrl(): string {
   // Generate state for CSRF protection
   const state = generateOAuthState();
 
-  // ALWAYS use REPLIT_DOMAINS dynamically to ensure we match the request domain
-  const replitDomains = process.env.REPLIT_DOMAINS;
+  // PRIORITIZE DISCORD_REDIRECT_URI - this is what's registered in Discord app
   let redirectUri: string;
   
-  if (replitDomains) {
-    const domain = replitDomains.split(',')[0];
-    redirectUri = `https://${domain}/api/auth/discord/callback`;
-  } else if (process.env.DISCORD_REDIRECT_URI) {
-    // Fallback to env var if REPLIT_DOMAINS not available
+  if (process.env.DISCORD_REDIRECT_URI) {
     redirectUri = process.env.DISCORD_REDIRECT_URI;
+  } else if (process.env.REPLIT_DOMAINS) {
+    const domain = process.env.REPLIT_DOMAINS.split(',')[0];
+    redirectUri = `https://${domain}/api/auth/discord/callback`;
   } else {
     redirectUri = 'http://localhost:5000/api/auth/discord/callback';
   }
@@ -106,16 +104,14 @@ export async function exchangeCodeForUser(code: string, state: string): Promise<
     throw new Error('Discord OAuth credentials not configured');
   }
 
-  // ALWAYS use REPLIT_DOMAINS dynamically to ensure we match the request domain
-  const replitDomains = process.env.REPLIT_DOMAINS;
+  // PRIORITIZE DISCORD_REDIRECT_URI - this is what's registered in Discord app
   let redirectUri: string;
   
-  if (replitDomains) {
-    const domain = replitDomains.split(',')[0];
-    redirectUri = `https://${domain}/api/auth/discord/callback`;
-  } else if (process.env.DISCORD_REDIRECT_URI) {
-    // Fallback to env var if REPLIT_DOMAINS not available
+  if (process.env.DISCORD_REDIRECT_URI) {
     redirectUri = process.env.DISCORD_REDIRECT_URI;
+  } else if (process.env.REPLIT_DOMAINS) {
+    const domain = process.env.REPLIT_DOMAINS.split(',')[0];
+    redirectUri = `https://${domain}/api/auth/discord/callback`;
   } else {
     redirectUri = 'http://localhost:5000/api/auth/discord/callback';
   }
