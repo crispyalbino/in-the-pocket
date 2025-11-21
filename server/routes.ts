@@ -162,7 +162,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/highlights", async (req, res) => {
     try {
-      const data = insertHighlightSchema.parse(req.body);
+      const data = insertHighlightSchema.parse(req.body) as InsertHighlight;
       const highlight = await storage.createHighlight(data);
       res.status(201).json(highlight);
     } catch (error: any) {
