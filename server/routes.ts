@@ -1621,8 +1621,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "Authentication required" });
       }
 
+      // Ensure metrics are properly typed as numbers
+      const metricsData = req.body.metrics || {};
+      const typedMetrics: Record<string, number | undefined> = {
+        website: typeof metricsData.website === 'number' ? metricsData.website : undefined,
+        tiktok: typeof metricsData.tiktok === 'number' ? metricsData.tiktok : undefined,
+        instagram: typeof metricsData.instagram === 'number' ? metricsData.instagram : undefined,
+        youtube: typeof metricsData.youtube === 'number' ? metricsData.youtube : undefined,
+        discord: typeof metricsData.discord === 'number' ? metricsData.discord : undefined,
+        facebook: typeof metricsData.facebook === 'number' ? metricsData.facebook : undefined,
+        totalReach: typeof metricsData.totalReach === 'number' ? metricsData.totalReach : undefined,
+      };
+
       const data = insertSponsorshipProposalSchema.parse({
         ...req.body,
+        metrics: typedMetrics,
         createdBy: userId,
       });
       

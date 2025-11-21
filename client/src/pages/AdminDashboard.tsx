@@ -38,8 +38,6 @@ export default function AdminDashboard() {
     facebook: { reach: 28000, followers: 5600 },
   };
 
-  const totalReach = response?.totalReach || 0;
-
   if (authLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
