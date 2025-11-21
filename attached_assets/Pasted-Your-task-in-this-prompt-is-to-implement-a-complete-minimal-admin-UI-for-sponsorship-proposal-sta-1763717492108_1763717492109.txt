@@ -1,0 +1,66 @@
+Your task in this prompt is to implement a complete, minimal **admin UI for sponsorship proposal status management**, using the existing backend.
+
+Do NOT refactor unrelated code or add new features beyond what is described.
+
+==================================================
+1. CREATE ADMIN PROPOSALS LIST PAGE
+==================================================
+1. Create a new page component, for example:
+   - client/src/pages/AdminProposals.tsx
+
+2. This page should:
+   - Be reachable via route: /admin/proposals
+   - Be protected using the same admin guard used for /admin/dashboard
+   - Fetch proposals from GET /api/admin/sponsorship-proposals
+   - Display a table or list with:
+     - title
+     - companyName
+     - contactEmail
+     - tier
+     - status
+     - createdAt (if available)
+
+3. Add a navigation link:
+   - From the Admin Dashboard (or main admin navigation) to /admin/proposals
+   - Only visible for admin users
+
+==================================================
+2. IMPLEMENT STATUS UPDATE UI
+==================================================
+On the AdminProposals page:
+
+1. For each row, add a status control:
+   - A dropdown or select with options: "draft", "sent", "accepted", "rejected"
+   - The current status should be pre-selected
+
+2. On change:
+   - Call PATCH /api/admin/sponsorship-proposals/:id
+   - Use TanStack Query's useMutation
+   - On success:
+     - Optimistically update the local list, OR
+     - Invalidate and refetch the proposals query
+   - On error:
+     - Show an error toast/message
+
+Make sure the payload for PATCH matches the backend's expectations.
+
+==================================================
+3. ERROR STATES & LOADING
+==================================================
+1. Show a clear loading state while proposals are being fetched.
+2. Show a friendly error message with a retry button if the fetch fails.
+3. Disable the status dropdown while an update is in progress for that row.
+
+==================================================
+4. FINAL CHECK
+==================================================
+1. Ensure TypeScript has no errors in the new files.
+2. Ensure the new route (/admin/proposals) is wired into the router.
+3. Confirm that:
+   - Admins can see the proposals list
+   - Admins can change statuses
+   - Changes persist via the PATCH endpoint
+
+At the end, briefly summarize:
+- Files created/updated
+- How to reach /admin/proposals in the running app
