@@ -15,9 +15,9 @@ NODE_ENV=test npx jest --config jest.config.js --maxWorkers=1
 
 ## Test Summary
 
-**File:** `server/tests/adminRoutes.test.ts` (226 lines)
+**File:** `server/tests/adminRoutes.test.ts` (227 lines)
 **Framework:** Jest + Supertest
-**Total Tests:** 21
+**Total Tests:** 15
 **Coverage:** Admin analytics and sponsorship proposal endpoints
 
 ## Tests by Endpoint

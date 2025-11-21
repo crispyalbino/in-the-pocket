@@ -348,23 +348,23 @@ CREATE TABLE sponsorship_proposals (
 ### Test Setup (Newly Added)
 - **Test Framework:** Jest with ts-jest
 - **HTTP Testing:** Supertest
-- **Test File:** `server/tests/adminRoutes.test.ts`
-- **Coverage:** 21 test cases for admin endpoints
+- **Test File:** `server/tests/adminRoutes.test.ts` (227 lines)
+- **Coverage:** 15 comprehensive test cases for admin endpoints
 
 ### Test Cases Implemented
 ✅ **GET /api/admin/analytics** (4 tests)
 - 401 without token
-- 200 with valid Bearer token
+- 200 with valid Bearer token + validates data shape
 - 200 with token in query parameter
 - 401 with invalid Bearer token
 
-✅ **POST /api/admin/sponsorship-proposals** (8 tests)
+✅ **POST /api/admin/sponsorship-proposals** (7 tests)
 - 401 without token
 - 201/200 with valid data
 - 400 missing companyName
 - 400 missing contactEmail
 - 400 missing tier
-- 400 missing metrics
+- 400 missing metrics object
 - 200 with token in query parameter
 
 ✅ **GET /api/admin/sponsorship-proposals** (4 tests)
@@ -372,12 +372,6 @@ CREATE TABLE sponsorship_proposals (
 - 200 returns array when authenticated
 - 200 with token in query parameter
 - 401 with invalid Bearer token
-
-✅ **Utility Tests** (5 tests)
-- Auth middleware validation
-- Request body validation
-- Response shape validation
-- Error handling
 
 ### Test Commands
 
