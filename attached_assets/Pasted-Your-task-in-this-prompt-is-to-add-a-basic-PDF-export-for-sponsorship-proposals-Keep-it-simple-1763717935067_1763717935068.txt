@@ -1,0 +1,55 @@
+Your task in this prompt is to add a **basic PDF export** for sponsorship proposals.
+
+Keep it simple and focused:
+- One backend endpoint that returns a dynamically generated PDF for a single proposal
+- Text-based layout is fine (no complex graphics)
+- No front-end redesign; just add a download option
+
+==================================================
+1. BACKEND – PDF ENDPOINT
+==================================================
+1. Add a small PDF generation utility using a well-supported Node library (for example: pdfkit).
+   - If pdfkit (or similar) is not installed, install it.
+   - Create a helper module like: server/services/proposalPdf.ts
+
+2. Implement a function:
+   - generateProposalPdf(proposal): Buffer
+   - It should include:
+     - Proposal title
+     - Company name + contact email
+     - Tier
+     - Status
+     - Metrics per platform and totalReach
+     - Show name and hosts from proposalData
+
+3. Add a new admin route:
+   - GET /api/admin/sponsorship-proposals/:id/pdf
+   - Protected by requireAdmin
+   - Loads the proposal by id
+   - Generates a PDF and returns it with:
+     - Content-Type: application/pdf
+     - Content-Disposition: attachment; filename="proposal-{id}.pdf"
+
+==================================================
+2. FRONTEND – DOWNLOAD BUTTON
+==================================================
+In the AdminProposals page:
+
+1. For each proposal row, add a "Download PDF" button.
+2. When clicked:
+   - It should call /api/admin/sponsorship-proposals/:id/pdf
+   - Use a standard browser download behavior (e.g., window.open or creating a temporary link).
+   - No need for advanced state management here.
+
+==================================================
+3. FINAL CHECK
+==================================================
+1. Verify that:
+   - The endpoint returns a valid PDF (non-empty Buffer).
+   - The browser downloads a .pdf file when the button is clicked.
+2. Ensure TypeScript types are clean, and there are no new build errors.
+
+At the end, list:
+- Any new dependencies installed
+- New files created
+- The exact path of the new endpoint

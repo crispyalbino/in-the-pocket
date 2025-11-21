@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/PageMeta";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Link as LinkIcon, Loader2, AlertCircle, RefreshCw, Image as ImageIcon } from "lucide-react";
+import { Link as LinkIcon, Loader2, AlertCircle, RefreshCw, Image as ImageIcon, Download } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -147,7 +147,7 @@ export default function AdminProposals() {
                   className="p-6 hover-elevate transition-all"
                   data-testid={`card-proposal-${proposal.id}`}
                 >
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-4 items-center">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-8 gap-4 items-center">
                     {/* Logo */}
                     <div data-testid={`logo-cell-${proposal.id}`}>
                       <p className="text-xs text-muted-foreground mb-1">Logo</p>
@@ -221,6 +221,22 @@ export default function AdminProposals() {
                       <p className="text-sm">
                         {new Date(proposal.createdAt).toLocaleDateString()}
                       </p>
+                    </div>
+
+                    {/* Download PDF */}
+                    <div data-testid={`download-cell-${proposal.id}`}>
+                      <p className="text-xs text-muted-foreground mb-1">Export</p>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={() => {
+                          window.open(`/api/admin/sponsorship-proposals/${proposal.id}/pdf?admin_token=${localStorage.getItem('admin_token') || ''}`, '_blank');
+                        }}
+                        data-testid={`button-download-pdf-${proposal.id}`}
+                        title="Download PDF"
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
                     </div>
                   </div>
                 </Card>

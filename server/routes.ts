@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
+import { generateProposalPdf } from "./services/proposalPdf";
 import { people, episodes, highlights } from "@shared/schema";
 import { requireAdmin } from "./middleware/adminAuth";
 import {
@@ -1664,6 +1665,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating proposal:", error);
       res.status(500).json({ error: "Failed to update proposal" });
+    }
+  });
+
+  app.get("/api/admin/sponsorship-proposals/:id/pdf", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const proposal = await storage.getSponsorshipProposalById(id);
+      if (!proposal) {
+        return res.status(404).json({ error: "Proposal not found" });
+      }
+      
+      const pdfBuffer = generateProposalPdf(proposal as any);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="proposal-${id}.pdf"`);
+      res.send(pdfBuffer);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      res.status(500).json({ error: "Failed to generate PDF" });
     }
   });
 
