@@ -1,6 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import session from "express-session";
+import memorystore from "memorystore";
 
 const app = express();
 
@@ -127,6 +129,24 @@ app.use((req, res, next) => {
 
   next();
 });
+
+// Session middleware for Discord OAuth
+const MemoryStore = memorystore(session);
+const sessionStore = new MemoryStore();
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || "development-secret-change-in-production",
+    resave: false,
+    saveUninitialized: false,
+    store: sessionStore,
+    cookie: {
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: true,
+      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+      sameSite: "lax",
+    },
+  })
+);
 
 (async () => {
   // Run production initialization (populate highlights from YouTube)
