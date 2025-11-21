@@ -231,3 +231,34 @@ export function createEventSchema(event: {
     },
   };
 }
+
+// Utility function to generate Breadcrumb JSON-LD
+export function createBreadcrumbSchema(items: Array<{ name: string; path: string }>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: `https://inthepocketlive.com${item.path}`,
+    })),
+  };
+}
+
+// Utility function to generate Person JSON-LD
+export function createPersonSchema(person: {
+  name: string;
+  description: string;
+  image?: string;
+  url?: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: person.name,
+    description: person.description,
+    ...(person.image && { image: person.image }),
+    ...(person.url && { url: person.url }),
+  };
+}

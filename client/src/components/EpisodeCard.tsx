@@ -92,7 +92,8 @@ export function EpisodeCard({
               alt={title}
               width="1280"
               height="720"
-              loading="eager"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               onError={handleImageError}
             />
@@ -155,7 +156,7 @@ export function EpisodeCard({
               <div className="flex items-center gap-1" data-testid={`list-guests-${id}`}>
                 {guests.slice(0, 3).map((guest) => (
                   <Avatar key={guest.id} className="h-6 w-6 border border-border">
-                    <AvatarImage src={guest.photo || undefined} alt={guest.name} />
+                    <AvatarImage src={guest.photo || undefined} alt={guest.name} loading="lazy" decoding="async" />
                     <AvatarFallback className="text-xs">
                       <User className="h-3 w-3" />
                     </AvatarFallback>

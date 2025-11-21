@@ -26,10 +26,19 @@ app.use((req, res, next) => {
   else if (req.method === "GET" && req.path.startsWith("/api/")) {
     res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=86400");
   }
+  // Sitemap and robots cache for 24 hours
+  else if (req.path === "/sitemap.xml" || req.path === "/robots.txt") {
+    res.setHeader("Cache-Control", "public, max-age=86400");
+  }
   // Don't cache HTML pages (let browser decide)
   else {
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   }
+  
+  // Add additional performance headers
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  
   next();
 });
 

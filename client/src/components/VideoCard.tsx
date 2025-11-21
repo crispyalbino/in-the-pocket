@@ -85,7 +85,8 @@ export function VideoCard({
               alt={title}
               width="1280"
               height="720"
-              loading="eager"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               onError={handleImageError}
             />
