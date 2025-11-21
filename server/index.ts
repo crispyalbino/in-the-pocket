@@ -3,7 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import session from "express-session";
 import pgSession from "connect-pg-simple";
-import pg from "pg";
+import { pool as dbPool } from "./db";
 
 const app = express();
 
@@ -137,11 +137,7 @@ app.use((req, res, next) => {
 // Session middleware for Discord OAuth - Use PostgreSQL for persistence
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Create PostgreSQL connection pool for sessions
-const pgPool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
-});
-
+// Reuse existing database pool for session storage
 const PgStore = pgSession(session);
 app.use(
   session({
@@ -149,7 +145,7 @@ app.use(
     resave: false,
     saveUninitialized: false, // Don't create session until something stored
     store: new PgStore({
-      pool: pgPool,
+      pool: dbPool,
       tableName: 'session', // Default table name
       createTableIfMissing: true, // Automatically create session table
     }),
