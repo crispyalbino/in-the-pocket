@@ -598,34 +598,29 @@ export class DatabaseStorage implements IStorage {
       .orderBy(analyticsMetrics.platform, analyticsMetrics.metric, analyticsMetrics.accountType, desc(analyticsMetrics.date))
       .limit(500);
     
-    // Aggregate by platform
-    const platforms: any = {
-      website: {},
-      tiktok: {},
-      instagram: {},
-      youtube: {},
-      discord: {},
-      facebook: {},
-    };
+    // Aggregate by platform (only include platforms that have data)
+    const platforms: Record<string, any> = {};
     
     let totalReach = 0;
     
     latestMetrics.forEach(m => {
-      if (m.platform in platforms) {
-        if (!platforms[m.platform][m.metric]) {
-          platforms[m.platform][m.metric] = 0;
-        }
-        platforms[m.platform][m.metric] += m.value;
-        
-        // Calculate total reach (estimate by summing primary metrics)
-        if ((m.platform === 'website' && m.metric === 'views') ||
-            (m.platform === 'tiktok' && m.metric === 'views') ||
-            (m.platform === 'instagram' && m.metric === 'reach') ||
-            (m.platform === 'youtube' && m.metric === 'views') ||
-            (m.platform === 'discord' && m.metric === 'members') ||
-            (m.platform === 'facebook' && m.metric === 'reach')) {
-          totalReach += m.value;
-        }
+      if (!platforms[m.platform]) {
+        platforms[m.platform] = {};
+      }
+
+      if (!platforms[m.platform][m.metric]) {
+        platforms[m.platform][m.metric] = 0;
+      }
+      platforms[m.platform][m.metric] += m.value;
+
+      // Calculate total reach (estimate by summing primary metrics)
+      if ((m.platform === 'website' && m.metric === 'views') ||
+          (m.platform === 'tiktok' && m.metric === 'views') ||
+          (m.platform === 'instagram' && m.metric === 'reach') ||
+          (m.platform === 'youtube' && m.metric === 'views') ||
+          (m.platform === 'discord' && m.metric === 'members') ||
+          (m.platform === 'facebook' && m.metric === 'reach')) {
+        totalReach += m.value;
       }
     });
     

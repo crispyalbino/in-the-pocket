@@ -1695,8 +1695,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const summary = await storage.getLatestAnalyticsSummary({ from, to });
-      
-      // Merge with fallback data if no real data yet
+
       const fallbackData = {
         website: { views: 125430, bounce: 35.2 },
         tiktok: { views: 567890, followers: 12500, engagement: 8.5 },
@@ -1705,18 +1704,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         discord: { members: 3450, activeMonthly: 1200, engagement: 42 },
         facebook: { followers: 5600, reach: 28000, engagement: 3.8 },
       };
-      
-      // Return database data if available, otherwise fallback
-      const platforms = summary.platforms && Object.keys(summary.platforms).length > 0 
-        ? summary.platforms 
-        : fallbackData;
-      
-      const totalReach = summary.totalReach || 
+
+      const hasData = summary.platforms && Object.keys(summary.platforms).length > 0;
+
+      // Fill in any missing platforms with fallback data so admins still see defaults
+      const platforms = hasData ? { ...fallbackData, ...summary.platforms } : fallbackData;
+
+      const totalReach = summary.totalReach ??
         Object.values(platforms).reduce((sum: number, p: any) => {
           const views = (p.views || p.reach || p.members || 0);
           return sum + views;
         }, 0);
-      
+
       res.json({ totalReach, platforms });
     } catch (error) {
       console.error("Error fetching analytics:", error);
