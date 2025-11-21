@@ -50,14 +50,14 @@ export async function validateOAuthState(state: string): Promise<boolean> {
   }
 }
 
-export function getDiscordAuthUrl(host?: string): string {
+export async function getDiscordAuthUrl(host?: string): Promise<string> {
   const clientId = process.env.DISCORD_CLIENT_ID;
   if (!clientId) {
     throw new Error('DISCORD_CLIENT_ID not configured');
   }
 
   // Generate state for CSRF protection
-  const state = generateOAuthState();
+  const state = await generateOAuthState();
 
   // Priority: env var > x-forwarded-host > replit domains > localhost fallback
   let redirectUri: string;
@@ -95,7 +95,7 @@ export async function exchangeCodeForUser(code: string, state: string, host?: st
   console.log("🔄 exchangeCodeForUser called with code and state");
   
   // Validate state to prevent CSRF attacks
-  if (!validateOAuthState(state)) {
+  if (!await validateOAuthState(state)) {
     console.error("❌ OAuth state validation failed");
     throw new Error('Invalid or expired OAuth state');
   }

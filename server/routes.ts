@@ -1393,7 +1393,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { generateOAuthState } = await import("./services/discordAuth.js");
       
-      const state = generateOAuthState();
+      const state = await generateOAuthState();
       const host = req.get('x-forwarded-host') || req.get('host') || req.hostname;
       console.log("📱 Discord login initiated, state stored:", state.substring(0, 8) + "...");
       
@@ -1441,7 +1441,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.redirect("/board?error=no_code");
       }
 
-      if (!state || !validateOAuthState(state)) {
+      if (!state || !await validateOAuthState(state)) {
         console.error("❌ Invalid state");
         return res.redirect("/board?error=state_invalid");
       }
