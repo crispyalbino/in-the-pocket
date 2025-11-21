@@ -1405,6 +1405,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const code = req.query.code as string;
       const state = req.query.state as string;
       
+      console.log("Discord callback received:", { code: code ? "present" : "missing", state: state ? "present" : "missing" });
+      
       if (!code) {
         throw new Error("No authorization code provided");
       }
@@ -1415,6 +1417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { exchangeCodeForUser } = await import("./services/discordAuth.js");
       const discordUser = await exchangeCodeForUser(code, state);
+      console.log("Discord user retrieved:", { id: discordUser.id, username: discordUser.username });
       
       // Find or create user in database
       let user = await storage.getUserByDiscordId(discordUser.id);
@@ -1430,6 +1433,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           avatar: avatarUrl,
           role: "USER",
         });
+        console.log("New user created:", { id: user.id, name: user.name });
+      } else {
+        console.log("Existing user found:", { id: user.id, name: user.name });
       }
 
       // Store user in session
@@ -1438,16 +1444,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         (req as any).session.discordId = user.discordId;
         (req as any).session.userRole = user.role;
         
+        console.log("Session data set, saving session...");
+        
         // Explicitly save session before redirecting
         (req as any).session.save((err: any) => {
           if (err) {
             console.error("Error saving session:", err);
             return res.redirect("/board?error=session_save_failed");
           }
+          console.log("Session saved successfully, redirecting to board");
           // Redirect to board after session is saved
           res.redirect("/board");
         });
       } else {
+        console.error("No session object available");
         res.redirect("/board?error=no_session");
       }
     } catch (error) {

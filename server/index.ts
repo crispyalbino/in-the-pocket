@@ -137,13 +137,13 @@ app.use(
   session({
     secret: process.env.SESSION_SECRET || "development-secret-change-in-production",
     resave: false,
-    saveUninitialized: false,
+    saveUninitialized: true,
     store: sessionStore,
     cookie: {
       secure: process.env.NODE_ENV === "production",
       httpOnly: true,
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
-      sameSite: "lax",
+      sameSite: "none",
     },
   })
 );
