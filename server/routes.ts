@@ -1436,6 +1436,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if ((req as any).session) {
         (req as any).session.userId = user.id;
         (req as any).session.discordId = user.discordId;
+        (req as any).session.userRole = user.role;
       }
 
       // Redirect to board

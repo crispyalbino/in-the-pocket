@@ -167,6 +167,29 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
+  async findUserByDiscordId(discordId: string): Promise<User | undefined> {
+    const [result] = await db.select().from(users).where(eq(users.discordId, discordId));
+    return result || undefined;
+  }
+
+  async createUserFromDiscord(data: {
+    discordId: string;
+    name: string;
+    avatar?: string | null;
+    role?: string;
+  }): Promise<User> {
+    const [result] = await db
+      .insert(users)
+      .values({
+        discordId: data.discordId,
+        name: data.name,
+        avatar: data.avatar || null,
+        role: data.role || "USER",
+      })
+      .returning();
+    return result;
+  }
+
   // People (Hosts & Guests)
   async getPerson(id: number): Promise<Person | undefined> {
     const [person] = await db.select().from(people).where(eq(people.id, id));
