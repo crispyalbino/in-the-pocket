@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink } from "lucide-react";
+import { useState } from "react";
 
 interface SponsorCardProps {
   id: number;
@@ -12,6 +13,7 @@ interface SponsorCardProps {
 }
 
 export function SponsorCard({ id, name, logo, url, tier, blurb }: SponsorCardProps) {
+  const [imageError, setImageError] = useState(false);
   const getTierColor = (tier: string) => {
     switch (tier.toLowerCase()) {
       case "title":
@@ -42,7 +44,7 @@ export function SponsorCard({ id, name, logo, url, tier, blurb }: SponsorCardPro
         )}
 
         <div className="flex items-center justify-center min-h-[100px] mb-4">
-          {logo ? (
+          {logo && !imageError ? (
             <img
               src={logo}
               alt={name}
@@ -52,6 +54,7 @@ export function SponsorCard({ id, name, logo, url, tier, blurb }: SponsorCardPro
               decoding="async"
               className="max-h-20 max-w-full object-contain"
               data-testid={`img-logo-${id}`}
+              onError={() => setImageError(true)}
             />
           ) : (
             <h3 className="font-display text-2xl text-center" data-testid={`text-name-${id}`}>
