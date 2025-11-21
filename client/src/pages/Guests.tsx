@@ -101,3 +101,4 @@ export default function Guests() {
     </div>
   );
 }
+// Auto-exports as default

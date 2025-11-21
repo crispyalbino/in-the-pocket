@@ -52,3 +52,4 @@ export default function HostStreams({ hostSlug }: HostStreamsProps) {
     </div>
   );
 }
+// Auto-exports as default

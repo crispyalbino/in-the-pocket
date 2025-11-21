@@ -106,3 +106,4 @@ export default function ServerError() {
     </div>
   );
 }
+// Auto-exports as default

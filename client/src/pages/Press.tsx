@@ -186,3 +186,4 @@ export default function Press() {
     </div>
   );
 }
+// Auto-exports as default

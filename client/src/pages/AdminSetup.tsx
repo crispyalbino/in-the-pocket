@@ -124,3 +124,4 @@ export default function AdminSetup() {
     </div>
   );
 }
+// Auto-exports as default

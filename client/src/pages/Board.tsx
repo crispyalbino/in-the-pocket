@@ -199,3 +199,4 @@ export default function Board() {
     </div>
   );
 }
+// Auto-exports as default

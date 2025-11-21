@@ -342,3 +342,4 @@ export default function SponsorshipBuilder() {
     </div>
   );
 }
+// Auto-exports as default

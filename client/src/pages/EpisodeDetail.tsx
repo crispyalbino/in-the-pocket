@@ -312,3 +312,4 @@ export default function EpisodeDetail() {
     </div>
   );
 }
+// Auto-exports as default

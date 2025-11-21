@@ -130,3 +130,4 @@ export default function Highlights() {
     </div>
   );
 }
+// Auto-exports as default

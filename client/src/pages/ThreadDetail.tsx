@@ -224,3 +224,4 @@ export default function ThreadDetail(props: any) {
     </div>
   );
 }
+// Auto-exports as default

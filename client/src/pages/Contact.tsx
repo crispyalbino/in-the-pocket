@@ -323,3 +323,4 @@ export default function Contact() {
     </div>
   );
 }
+// Auto-exports as default

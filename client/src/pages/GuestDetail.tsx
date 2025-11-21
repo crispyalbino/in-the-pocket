@@ -174,3 +174,4 @@ export default function GuestDetail() {
     </div>
   );
 }
+// Auto-exports as default

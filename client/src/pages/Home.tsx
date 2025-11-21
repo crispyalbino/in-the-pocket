@@ -536,3 +536,4 @@ export default function Home() {
     </div>
   );
 }
+// Auto-exports as default

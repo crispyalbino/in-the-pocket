@@ -93,3 +93,4 @@ export default function Terms() {
     </div>
   );
 }
+// Auto-exports as default

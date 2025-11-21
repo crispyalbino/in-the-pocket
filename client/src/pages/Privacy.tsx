@@ -87,3 +87,4 @@ export default function Privacy() {
     </div>
   );
 }
+// Auto-exports as default

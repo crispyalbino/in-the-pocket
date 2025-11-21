@@ -261,3 +261,4 @@ export default function Sponsors() {
     </div>
   );
 }
+// Auto-exports as default

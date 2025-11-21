@@ -268,3 +268,4 @@ export default function Watch() {
     </div>
   );
 }
+// Auto-exports as default

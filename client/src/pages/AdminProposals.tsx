@@ -371,3 +371,4 @@ export default function AdminProposals() {
     </div>
   );
 }
+// Auto-exports as default

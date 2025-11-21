@@ -162,3 +162,4 @@ export default function About() {
     </div>
   );
 }
+// Auto-exports as default

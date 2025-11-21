@@ -106,3 +106,4 @@ export default function NotFound() {
     </div>
   );
 }
+// Auto-exports as default

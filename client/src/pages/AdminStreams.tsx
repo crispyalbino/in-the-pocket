@@ -193,3 +193,4 @@ export default function AdminStreams() {
     </div>
   );
 }
+// Auto-exports as default

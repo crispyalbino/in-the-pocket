@@ -115,3 +115,4 @@ export default function Schedule() {
     </div>
   );
 }
+// Auto-exports as default

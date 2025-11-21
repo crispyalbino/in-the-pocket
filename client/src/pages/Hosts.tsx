@@ -244,3 +244,4 @@ export default function Hosts() {
     </div>
   );
 }
+// Auto-exports as default
