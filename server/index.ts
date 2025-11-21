@@ -151,6 +151,17 @@ app.use(
   })
 );
 
+// Log ALL incoming requests to catch redirect from Discord
+app.use((req, res, next) => {
+  if (req.path === '/api/auth/discord/callback' || req.query.code) {
+    console.log("🚨 INCOMING REQUEST TO:", req.method, req.path);
+    console.log("   Full URL:", req.originalUrl);
+    console.log("   Query:", req.query);
+    console.log("   Headers:", { host: req.get('host'), 'x-forwarded-host': req.get('x-forwarded-host') });
+  }
+  next();
+});
+
 (async () => {
   // Run production initialization (populate highlights from YouTube)
   // REPLIT_DEPLOYMENT=1 is set when app is published
