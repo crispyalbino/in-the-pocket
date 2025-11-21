@@ -147,11 +147,11 @@ export default function SponsorshipBuilder() {
       />
       <Header />
 
-      <div className="pt-16 pb-12">
+      <div className="pt-16 pb-16">
         <div className="container mx-auto px-4 max-w-4xl">
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="font-display text-4xl md:text-5xl tracking-tight mb-2">
+          <div className="mb-12 pb-8 border-b border-border/50">
+            <h1 className="font-display text-4xl md:text-5xl tracking-tight mb-3 leading-tight">
               Sponsorship Proposal Builder
             </h1>
             <p className="text-lg text-muted-foreground">
@@ -161,13 +161,13 @@ export default function SponsorshipBuilder() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Builder Form */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="lg:col-span-2 space-y-8">
               {/* Company Info */}
-              <Card className="p-6" data-testid="card-company-info">
-                <h2 className="font-display text-xl mb-4">Company Information</h2>
-                <div className="space-y-4">
+              <Card className="p-8 border-l-4 border-l-primary" data-testid="card-company-info">
+                <h2 className="font-display text-xl mb-6 font-semibold">Company Information</h2>
+                <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Company Name</label>
+                    <label className="text-sm font-semibold mb-2 block text-foreground">Company Name</label>
                     <Input 
                       placeholder="Enter company name"
                       value={companyName}
@@ -176,7 +176,7 @@ export default function SponsorshipBuilder() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Contact Email</label>
+                    <label className="text-sm font-semibold mb-2 block text-foreground">Contact Email</label>
                     <Input 
                       type="email"
                       placeholder="contact@company.com"
@@ -186,7 +186,7 @@ export default function SponsorshipBuilder() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Company Logo</label>
+                    <label className="text-sm font-semibold mb-2 block text-foreground">Company Logo</label>
                     <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-primary/50 transition-colors cursor-pointer" data-testid="area-logo-upload">
                       {logo ? (
                         <img src={logo} alt="Company logo" className="h-20 w-auto mx-auto" />
@@ -202,9 +202,9 @@ export default function SponsorshipBuilder() {
               </Card>
 
               {/* Sponsorship Tier */}
-              <Card className="p-6" data-testid="card-tier-selection">
-                <h2 className="font-display text-xl mb-4">Sponsorship Tier</h2>
-                <div className="grid grid-cols-2 gap-3">
+              <Card className="p-8 border-l-4 border-l-primary" data-testid="card-tier-selection">
+                <h2 className="font-display text-xl mb-6 font-semibold">Sponsorship Tier</h2>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   {["bronze", "silver", "gold", "title"].map((t) => (
                     <button
                       key={t}
@@ -223,9 +223,9 @@ export default function SponsorshipBuilder() {
               </Card>
 
               {/* Metrics Selection */}
-              <Card className="p-6" data-testid="card-metrics-selection">
-                <h2 className="font-display text-xl mb-4">Select Metrics to Include</h2>
-                <div className="space-y-3">
+              <Card className="p-8 border-l-4 border-l-primary" data-testid="card-metrics-selection">
+                <h2 className="font-display text-xl mb-6 font-semibold">Select Metrics to Include</h2>
+                <div className="space-y-4">
                   {[
                     { key: "website", label: "Website (inthepocketlive.com)", value: "125K views" },
                     { key: "tiktok", label: "TikTok (All Host Accounts)", value: "567K views" },
@@ -251,33 +251,33 @@ export default function SponsorshipBuilder() {
             </div>
 
             {/* Preview Panel */}
-            <div className="space-y-4">
+            <div className="space-y-6">
               {/* Summary Card */}
-              <Card className="p-6 bg-gradient-to-br from-primary/5 to-primary/10" data-testid="card-proposal-summary">
-                <h3 className="font-display text-lg mb-4">Proposal Summary</h3>
+              <Card className="p-8 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20 sticky top-24" data-testid="card-proposal-summary">
+                <h3 className="font-display text-lg mb-6 font-semibold">Proposal Summary</h3>
                 
-                <div className="space-y-4">
+                <div className="space-y-5">
                   {companyName && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Company</p>
-                      <p className="font-semibold">{companyName}</p>
+                    <div className="pb-4 border-b border-border/50">
+                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Company</p>
+                      <p className="font-semibold text-base">{companyName}</p>
                     </div>
                   )}
 
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Tier</p>
+                  <div className="pb-4 border-b border-border/50">
+                    <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Tier</p>
                     <Badge className="capitalize">{tier}</Badge>
                   </div>
 
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Total Combined Reach</p>
-                    <p className="font-display text-2xl font-bold">
+                  <div className="pb-4 border-b border-border/50">
+                    <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Total Reach</p>
+                    <p className="font-display text-3xl font-bold text-primary">
                       {(calculateTotalReach() / 1000).toFixed(0)}K
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-muted-foreground mb-2">Included Platforms</p>
+                    <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">Included Platforms</p>
                     <div className="flex flex-wrap gap-2">
                       {Object.entries(selectedMetrics)
                         .filter(([_, selected]) => selected)
@@ -290,7 +290,7 @@ export default function SponsorshipBuilder() {
                   </div>
                 </div>
 
-                <div className="pt-6 space-y-2">
+                <div className="pt-8 space-y-3 border-t border-border/50">
                   <Button 
                     className="w-full" 
                     onClick={handleGenerateProposal}
@@ -317,9 +317,9 @@ export default function SponsorshipBuilder() {
               </Card>
 
               {/* Info */}
-              <Card className="p-4 text-sm text-muted-foreground" data-testid="card-info">
-                <p className="mb-2 font-semibold">About This Tool</p>
-                <p className="mb-2">
+              <Card className="p-6 text-sm text-muted-foreground bg-muted/30" data-testid="card-info">
+                <p className="mb-3 font-semibold text-foreground">About This Tool</p>
+                <p className="mb-3 leading-relaxed">
                   Select which platforms to include in the proposal. Metrics are automatically aggregated from all host accounts and official show pages.
                 </p>
                 <p>

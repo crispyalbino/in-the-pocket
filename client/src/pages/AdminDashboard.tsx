@@ -69,11 +69,11 @@ export default function AdminDashboard() {
       />
       <Header />
 
-      <div className="pt-16 pb-12">
+      <div className="pt-16 pb-16">
         <div className="container mx-auto px-4">
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="font-display text-4xl md:text-5xl tracking-tight mb-2">
+          <div className="mb-12 pb-8 border-b border-border/50">
+            <h1 className="font-display text-4xl md:text-5xl tracking-tight mb-3 leading-tight">
               Admin Dashboard
             </h1>
             <p className="text-lg text-muted-foreground">
@@ -82,7 +82,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Summary Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
             <Card className="p-6" data-testid="stat-total-reach">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-sm text-muted-foreground">Total Reach</h3>
@@ -139,13 +139,13 @@ export default function AdminDashboard() {
           </div>
 
           {/* Platform Breakdown */}
-          <div className="mb-8">
-            <h2 className="font-display text-2xl mb-4">Platform Metrics</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="mb-12 pb-8 border-b border-border/50">
+            <h2 className="font-display text-2xl mb-6 font-semibold">Platform Metrics</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {/* Website */}
-              <Card className="p-6 hover-elevate" data-testid="card-platform-website">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">Website (inthepocketlive.com)</h3>
+              <Card className="p-6 hover-elevate transition-all" data-testid="card-platform-website">
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="font-semibold text-base">Website (inthepocketlive.com)</h3>
                   <Badge variant="secondary">Primary</Badge>
                 </div>
                 <div className="space-y-2 text-sm">
@@ -157,9 +157,9 @@ export default function AdminDashboard() {
               </Card>
 
               {/* TikTok */}
-              <Card className="p-6 hover-elevate" data-testid="card-platform-tiktok">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">TikTok</h3>
+              <Card className="p-6 hover-elevate transition-all" data-testid="card-platform-tiktok">
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="font-semibold text-base">TikTok</h3>
                   <Badge variant="outline">All Hosts</Badge>
                 </div>
                 <div className="space-y-2 text-sm">
@@ -175,9 +175,9 @@ export default function AdminDashboard() {
               </Card>
 
               {/* Instagram */}
-              <Card className="p-6 hover-elevate" data-testid="card-platform-instagram">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">Instagram</h3>
+              <Card className="p-6 hover-elevate transition-all" data-testid="card-platform-instagram">
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="font-semibold text-base">Instagram</h3>
                   <Badge variant="outline">Show + Hosts</Badge>
                 </div>
                 <div className="space-y-2 text-sm">
@@ -193,9 +193,9 @@ export default function AdminDashboard() {
               </Card>
 
               {/* YouTube */}
-              <Card className="p-6 hover-elevate" data-testid="card-platform-youtube">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">YouTube</h3>
+              <Card className="p-6 hover-elevate transition-all" data-testid="card-platform-youtube">
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="font-semibold text-base">YouTube</h3>
                   <Badge variant="outline">Show + Hosts</Badge>
                 </div>
                 <div className="space-y-2 text-sm">
@@ -211,9 +211,9 @@ export default function AdminDashboard() {
               </Card>
 
               {/* Discord */}
-              <Card className="p-6 hover-elevate" data-testid="card-platform-discord">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">Discord</h3>
+              <Card className="p-6 hover-elevate transition-all" data-testid="card-platform-discord">
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="font-semibold text-base">Discord</h3>
                   <Badge variant="outline">Community</Badge>
                 </div>
                 <div className="space-y-2 text-sm">
@@ -225,9 +225,9 @@ export default function AdminDashboard() {
               </Card>
 
               {/* Facebook */}
-              <Card className="p-6 hover-elevate" data-testid="card-platform-facebook">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">Facebook</h3>
+              <Card className="p-6 hover-elevate transition-all" data-testid="card-platform-facebook">
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="font-semibold text-base">Facebook</h3>
                   <Badge variant="outline">All Pages</Badge>
                 </div>
                 <div className="space-y-2 text-sm">
@@ -245,7 +245,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Actions */}
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-wrap gap-4 pt-4">
             <Link href="/admin/sponsorship-builder">
               <Button data-testid="button-new-proposal">
                 <FileText className="h-4 w-4 mr-2" />
