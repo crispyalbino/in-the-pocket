@@ -1,0 +1,56 @@
+You are working on the In The Pocket frontend. Your task in THIS prompt ONLY is to add a minimal “Log in with Discord” admin entry point, wired to the new backend routes:
+
+- GET /auth/discord/login
+- GET /auth/discord/callback
+
+Do NOT redesign the whole auth system.
+
+==================================================
+1. ADD “ADMIN LOGIN” ENTRY POINT
+==================================================
+1. In the main header or footer component (where it makes sense), add a small link or button:
+
+   - Label: “Admin Login”
+   - Only show it when the user is NOT recognized as an admin.
+
+2. Clicking it should simply redirect to /auth/discord/login:
+   - Use window.location.href = "/auth/discord/login" or a normal <a href="/auth/discord/login">.
+
+==================================================
+2. HANDLE CALLBACK (OPTIONAL LIGHT FRONTEND)
+==================================================
+If the callback route returns an HTML redirect to the app, this may be enough.
+
+If there is a dedicated frontend page for the callback, e.g. /admin/auth/callback:
+
+1. Create a simple page:
+   - client/src/pages/AdminAuthCallback.tsx
+
+2. On mount:
+   - Optionally call an endpoint like /api/auth/me to confirm the user is logged in and isAdmin.
+   - Show a loading message while checking.
+   - On success, navigate to /admin/dashboard.
+   - On failure, show an error and a link back to Home.
+
+==================================================
+3. REQUIRE ADMIN HOOK
+==================================================
+1. If there is a custom useRequireAdmin hook already (the state report suggests something similar), ensure it:
+
+   - Checks either:
+     - ADMIN_TOKEN flow (if still used in dev), OR
+     - Logged-in user with isAdmin = true (from /api/auth/me).
+
+2. You do NOT need to implement the /api/auth/me route in this prompt if it already exists. If it does not exist, simply leave the hook as-is and focus ONLY on the login entry point.
+
+==================================================
+4. FINAL CHECK
+==================================================
+1. Ensure:
+   - The new button/link renders correctly.
+   - Clicking it redirects to /auth/discord/login.
+   - Existing admin pages (/admin/dashboard, etc.) still behave correctly.
+
+2. Summarize:
+   - Files updated/created
+   - How an admin now logs in via Discord from the UI
