@@ -89,12 +89,10 @@ export default function Board() {
                   variant="default"
                   data-testid="button-login-discord"
                   className="flex items-center gap-2"
-                  asChild
+                  onClick={() => window.location.href = '/api/auth/discord/login'}
                 >
-                  <a href="/api/auth/discord/login">
-                    <SiDiscord className="h-5 w-5" />
-                    Sign In with Discord
-                  </a>
+                  <SiDiscord className="h-5 w-5" />
+                  Sign In with Discord
                 </Button>
               )}
             </div>
