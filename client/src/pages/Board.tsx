@@ -84,17 +84,18 @@ export default function Board() {
                   </Button>
                 </div>
               ) : (
-                <a href="/api/auth/discord/login">
-                  <Button
-                    size="lg"
-                    variant="default"
-                    data-testid="button-login-discord"
-                    className="flex items-center gap-2"
-                  >
+                <Button
+                  size="lg"
+                  variant="default"
+                  data-testid="button-login-discord"
+                  className="flex items-center gap-2"
+                  asChild
+                >
+                  <a href="/api/auth/discord/login">
                     <SiDiscord className="h-5 w-5" />
                     Sign In with Discord
-                  </Button>
-                </a>
+                  </a>
+                </Button>
               )}
             </div>
           </div>
