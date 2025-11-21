@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/PageMeta";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Link as LinkIcon, Loader2, AlertCircle, RefreshCw, Image as ImageIcon, Download } from "lucide-react";
+import { Link as LinkIcon, Loader2, AlertCircle, RefreshCw, Image as ImageIcon, Download, Mail } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -42,6 +42,18 @@ export default function AdminProposals() {
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to update proposal status", variant: "destructive" });
+    },
+  });
+
+  const sendProposal = useMutation({
+    mutationFn: (id: number) =>
+      apiRequest("POST", `/api/admin/sponsorship-proposals/${id}/send`, {}).then(res => res.json()),
+    onSuccess: (data, variables) => {
+      toast({ title: "Success", description: "Proposal email sent successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/sponsorship-proposals"] });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to send proposal email", variant: "destructive" });
     },
   });
 
@@ -223,20 +235,39 @@ export default function AdminProposals() {
                       </p>
                     </div>
 
-                    {/* Download PDF */}
-                    <div data-testid={`download-cell-${proposal.id}`}>
-                      <p className="text-xs text-muted-foreground mb-1">Export</p>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        onClick={() => {
-                          window.open(`/api/admin/sponsorship-proposals/${proposal.id}/pdf?admin_token=${localStorage.getItem('admin_token') || ''}`, '_blank');
-                        }}
-                        data-testid={`button-download-pdf-${proposal.id}`}
-                        title="Download PDF"
-                      >
-                        <Download className="h-4 w-4" />
-                      </Button>
+                    {/* Actions */}
+                    <div className="flex gap-2" data-testid={`actions-cell-${proposal.id}`}>
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-1">Email</p>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          onClick={() => sendProposal.mutate(proposal.id)}
+                          disabled={sendProposal.isPending || !proposal.contactEmail || proposal.status === "sent"}
+                          data-testid={`button-send-email-${proposal.id}`}
+                          title={!proposal.contactEmail ? "No contact email" : proposal.status === "sent" ? "Already sent" : "Send email"}
+                        >
+                          {sendProposal.isPending ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Mail className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-1">PDF</p>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          onClick={() => {
+                            window.open(`/api/admin/sponsorship-proposals/${proposal.id}/pdf?admin_token=${localStorage.getItem('admin_token') || ''}`, '_blank');
+                          }}
+                          data-testid={`button-download-pdf-${proposal.id}`}
+                          title="Download PDF"
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </Card>
