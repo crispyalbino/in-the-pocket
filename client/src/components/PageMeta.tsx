@@ -25,7 +25,7 @@ export function PageMeta({
   modifiedTime,
 }: PageMetaProps) {
   const [location] = useLocation();
-  const canonicalUrl = `https://InThePocketLive.com${location}`;
+  const canonicalUrl = `https://inthepocketlive.com${location}`;
   const fullTitle = title.includes('In The Pocket') ? title : `${title} | In The Pocket`;
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export function PageMeta({
     updateMetaTag('og:description', description, true);
     updateMetaTag('og:type', ogType, true);
     updateMetaTag('og:url', canonicalUrl, true);
-    updateMetaTag('og:image', ogImage.startsWith('http') ? ogImage : `https://InThePocketLive.com${ogImage}`, true);
+    updateMetaTag('og:image', ogImage.startsWith('http') ? ogImage : `https://inthepocketlive.com${ogImage}`, true);
     updateMetaTag('og:image:width', '1200', true);
     updateMetaTag('og:image:height', '630', true);
     updateMetaTag('og:site_name', 'In The Pocket', true);
@@ -114,7 +114,7 @@ export function PageMeta({
     updateMetaTag('twitter:card', 'summary_large_image');
     updateMetaTag('twitter:title', fullTitle);
     updateMetaTag('twitter:description', description);
-    updateMetaTag('twitter:image', ogImage.startsWith('http') ? ogImage : `https://InThePocketLive.com${ogImage}`);
+    updateMetaTag('twitter:image', ogImage.startsWith('http') ? ogImage : `https://inthepocketlive.com${ogImage}`);
     updateMetaTag('twitter:image:alt', fullTitle);
     updateMetaTag('twitter:site', '@inthepocketshow');
     updateMetaTag('twitter:creator', '@inthepocketshow');
@@ -162,8 +162,8 @@ export function createOrganizationSchema() {
     '@type': 'Organization',
     name: 'In The Pocket',
     description: 'The worlds most electrifying live drumming show, featuring world-class drummers and industry professionals',
-    url: 'https://InThePocketLive.com',
-    logo: 'https://InThePocketLive.com/logo.png',
+    url: 'https://inthepocketlive.com',
+    logo: 'https://inthepocketlive.com/logo.png',
     sameAs: [
       'https://www.tiktok.com/@inthepocketshow',
       'https://www.youtube.com/@inthepocketshow',
@@ -178,7 +178,7 @@ export function createWebSiteSchema() {
     '@type': 'WebSite',
     name: 'In The Pocket',
     description: 'The worlds most electrifying live drumming show',
-    url: 'https://InThePocketLive.com',
+    url: 'https://inthepocketlive.com',
   };
 }
 
@@ -227,7 +227,7 @@ export function createEventSchema(event: {
     organizer: {
       '@type': 'Organization',
       name: 'In The Pocket',
-      url: 'https://InThePocketLive.com',
+      url: 'https://inthepocketlive.com',
     },
   };
 }
