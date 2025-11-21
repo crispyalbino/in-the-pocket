@@ -1410,38 +1410,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/auth/discord/callback", async (req, res) => {
+    console.log("\n========================================");
+    console.log("🔔 DISCORD CALLBACK ROUTE HIT");
+    console.log("========================================");
+    
     // Proper host detection for Replit proxy
     const host = req.get('x-forwarded-host') || req.get('host') || req.hostname;
-    console.log("🔔 CALLBACK ROUTE HIT from host:", host);
-    console.log("🔔 Headers:", { 
+    console.log("Host detection:", { 
       'x-forwarded-host': req.get('x-forwarded-host'),
       'host': req.get('host'),
-      'hostname': req.hostname 
+      'hostname': req.hostname,
+      'final': host
     });
-    console.log("🔔 Query params:", req.query);
+    console.log("Query params:", JSON.stringify(req.query, null, 2));
+    console.log("Has session?", !!(req as any).session);
+    
     try {
       const code = req.query.code as string;
       const state = req.query.state as string;
+      const error = req.query.error as string;
       
-      console.log("✅ Discord callback received:", { code: code ? "present" : "missing", state: state ? "present" : "missing" });
+      if (error) {
+        console.error("❌ Discord returned error:", error);
+        return res.redirect("/board?error=discord_" + error);
+      }
       
       if (!code) {
-        throw new Error("No authorization code provided");
+        console.error("❌ No authorization code in callback");
+        return res.redirect("/board?error=no_code");
       }
 
       if (!state) {
-        throw new Error("No state parameter provided");
+        console.error("❌ No state parameter in callback");
+        return res.redirect("/board?error=no_state");
       }
 
+      console.log("✅ Code and state present, exchanging for user...");
       const { exchangeCodeForUser } = await import("./services/discordAuth.js");
-      console.log("🔄 Calling exchangeCodeForUser with host:", host);
       const discordUser = await exchangeCodeForUser(code, state, host);
-      console.log("✅ Discord user retrieved:", { id: discordUser.id, username: discordUser.username });
+      console.log("✅ Discord user retrieved:", discordUser.username, "ID:", discordUser.id);
       
       // Find or create user in database
+      console.log("Looking up user by Discord ID:", discordUser.id);
       let user = await storage.getUserByDiscordId(discordUser.id);
+      
       if (!user) {
-        // Create avatar URL if available
+        console.log("User not found, creating new user...");
         const avatarUrl = discordUser.avatar 
           ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png`
           : null;
@@ -1452,9 +1466,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           avatar: avatarUrl,
           role: "USER",
         });
-        console.log("New user created:", { id: user.id, name: user.name });
+        console.log("✅ New user created:", user.id, user.name);
       } else {
-        console.log("Existing user found:", { id: user.id, name: user.name });
+        console.log("✅ Existing user found:", user.id, user.name, "Role:", user.role);
       }
 
       // Store user in session
@@ -1463,24 +1477,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         (req as any).session.discordId = user.discordId;
         (req as any).session.userRole = user.role;
         
-        console.log("Session data set, saving session...");
+        console.log("Session data set:", {
+          userId: user.id,
+          discordId: user.discordId,
+          role: user.role
+        });
         
         // Explicitly save session before redirecting
         (req as any).session.save((err: any) => {
           if (err) {
-            console.error("Error saving session:", err);
+            console.error("❌ Error saving session:", err);
             return res.redirect("/board?error=session_save_failed");
           }
-          console.log("Session saved successfully, redirecting to board");
-          // Redirect to board after session is saved
+          console.log("✅ Session saved successfully!");
+          console.log("Redirecting to /board");
+          console.log("========================================\n");
           res.redirect("/board");
         });
       } else {
-        console.error("No session object available");
+        console.error("❌ No session object available!");
+        console.log("========================================\n");
         res.redirect("/board?error=no_session");
       }
-    } catch (error) {
-      console.error("Error handling Discord callback:", error);
+    } catch (error: any) {
+      console.error("❌ ERROR in Discord callback:");
+      console.error("Error name:", error.name);
+      console.error("Error message:", error.message);
+      console.error("Error stack:", error.stack);
+      console.log("========================================\n");
       res.redirect("/board?error=auth_failed");
     }
   });
