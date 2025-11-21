@@ -1431,7 +1431,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/auth/discord/callback", async (req, res) => {
     console.log("\n========================================");
-    console.log("🔔 DISCORD CALLBACK ROUTE HIT");
+    console.log("🔔 DISCORD CALLBACK ROUTE HIT - TIMESTAMP:", new Date().toISOString());
     console.log("========================================");
     
     // Proper host detection for Replit proxy
