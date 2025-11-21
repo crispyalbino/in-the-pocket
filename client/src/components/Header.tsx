@@ -1,12 +1,22 @@
 import { Link, useLocation } from "wouter";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { User } from "@shared/schema";
 
 export function Header() {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // Check if user is logged in as admin
+  const { data: authData } = useQuery<{ user: User | null }>({
+    queryKey: ['/api/auth/me'],
+  });
+
+  const user = authData?.user;
+  const isAdmin = user?.role === 'ADMIN';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,6 +65,23 @@ export function Header() {
                 </Button>
               </Link>
             ))}
+            
+            {/* Admin Login Button */}
+            {!isAdmin && (
+              <div className="ml-2 pl-2 border-l border-border">
+                <a href="/api/auth/discord/login">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    data-testid="button-admin-login"
+                    className="text-sm font-medium text-muted-foreground hover:text-foreground"
+                  >
+                    <LogIn className="h-4 w-4 mr-1.5" />
+                    Admin Login
+                  </Button>
+                </a>
+              </div>
+            )}
           </nav>
 
           {/* Mobile Menu Button */}
@@ -88,6 +115,21 @@ export function Header() {
                   </Button>
                 </Link>
               ))}
+              
+              {/* Admin Login Button (Mobile) */}
+              {!isAdmin && (
+                <a href="/api/auth/discord/login">
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start text-muted-foreground hover:text-foreground"
+                    data-testid="button-mobile-admin-login"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <LogIn className="h-4 w-4 mr-2" />
+                    Admin Login
+                  </Button>
+                </a>
+              )}
             </div>
           </nav>
         )}
