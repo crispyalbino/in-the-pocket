@@ -6,6 +6,9 @@ import memorystore from "memorystore";
 
 const app = express();
 
+// Trust proxy - required for Replit to get correct host headers
+app.set('trust proxy', true);
+
 declare module 'http' {
   interface IncomingMessage {
     rawBody: unknown
@@ -137,13 +140,13 @@ app.use(
   session({
     secret: process.env.SESSION_SECRET || "development-secret-change-in-production",
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false, // Don't create session until something stored
     store: sessionStore,
     cookie: {
-      secure: process.env.NODE_ENV === "production",
+      secure: true, // Required for SameSite=None
       httpOnly: true,
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
-      sameSite: "none",
+      sameSite: "lax", // Use lax instead of none for better compatibility
     },
   })
 );
