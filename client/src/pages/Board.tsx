@@ -23,10 +23,6 @@ export default function Board() {
   const user = authData?.user;
   const categories = categoriesData || [];
 
-  const handleLogin = () => {
-    window.location.href = "/api/auth/discord/login";
-  };
-
   const handleLogout = async () => {
     try {
       await apiRequest("POST", "/api/auth/logout");
@@ -88,16 +84,17 @@ export default function Board() {
                   </Button>
                 </div>
               ) : (
-                <Button
-                  size="lg"
-                  variant="default"
-                  onClick={handleLogin}
-                  data-testid="button-login-discord"
-                  className="flex items-center gap-2"
-                >
-                  <SiDiscord className="h-5 w-5" />
-                  Sign In with Discord
-                </Button>
+                <a href="/api/auth/discord/login">
+                  <Button
+                    size="lg"
+                    variant="default"
+                    data-testid="button-login-discord"
+                    className="flex items-center gap-2"
+                  >
+                    <SiDiscord className="h-5 w-5" />
+                    Sign In with Discord
+                  </Button>
+                </a>
               )}
             </div>
           </div>
