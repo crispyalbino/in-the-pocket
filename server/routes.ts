@@ -1391,20 +1391,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get("/api/auth/discord/login", async (req, res) => {
     try {
-      const crypto = await import("crypto");
+      const { generateOAuthState } = await import("./services/discordAuth.js");
       
-      // Generate OAuth state and store in session
-      const state = crypto.default.randomBytes(32).toString('hex');
-      if ((req as any).session) {
-        (req as any).session.oauthState = state;
-        (req as any).session.oauthStateCreatedAt = Date.now();
-      }
-      
+      const state = generateOAuthState();
       const host = req.get('x-forwarded-host') || req.get('host') || req.hostname;
-      console.log("📱 Discord login initiated from host:", host);
-      console.log("📱 OAuth state stored in session:", state.substring(0, 8) + "...");
+      console.log("📱 Discord login initiated, state stored:", state.substring(0, 8) + "...");
       
-      // Build Discord OAuth URL
       const clientId = process.env.DISCORD_CLIENT_ID;
       if (!clientId) {
         throw new Error('DISCORD_CLIENT_ID not configured');
@@ -1421,7 +1413,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const authUrl = `https://discord.com/api/oauth2/authorize?${params.toString()}`;
-      console.log("📱 Redirecting to Discord with redirect_uri:", redirectUri);
+      console.log("📱 Redirecting to Discord:", redirectUri);
       res.redirect(authUrl);
     } catch (error) {
       console.error("Error initiating Discord login:", error);
@@ -1430,67 +1422,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/auth/discord/callback", async (req, res) => {
-    console.log("\n========================================");
-    console.log("🔔 DISCORD CALLBACK ROUTE HIT - TIMESTAMP:", new Date().toISOString());
-    console.log("========================================");
-    
-    // Proper host detection for Replit proxy
-    const host = req.get('x-forwarded-host') || req.get('host') || req.hostname;
-    console.log("Host detection:", { 
-      'x-forwarded-host': req.get('x-forwarded-host'),
-      'host': req.get('host'),
-      'hostname': req.hostname,
-      'final': host
-    });
-    console.log("Query params:", JSON.stringify(req.query, null, 2));
-    console.log("Has session?", !!(req as any).session);
+    console.log("\n🔔 DISCORD CALLBACK - Code:", (req.query.code as string)?.substring(0, 8) + "...");
     
     try {
+      const { validateOAuthState } = await import("./services/discordAuth.js");
+      
       const code = req.query.code as string;
       const state = req.query.state as string;
       const error = req.query.error as string;
       
       if (error) {
-        console.error("❌ Discord returned error:", error);
+        console.error("❌ Discord error:", error);
         return res.redirect("/board?error=discord_" + error);
       }
       
       if (!code) {
-        console.error("❌ No authorization code in callback");
+        console.error("❌ No code");
         return res.redirect("/board?error=no_code");
       }
 
-      if (!state) {
-        console.error("❌ No state parameter in callback");
-        return res.redirect("/board?error=no_state");
-      }
-
-      // Validate OAuth state from session
-      const sessionState = (req as any).session?.oauthState;
-      const sessionStateCreatedAt = (req as any).session?.oauthStateCreatedAt;
-      
-      console.log("Validating state:", {
-        received: state.substring(0, 8) + "...",
-        session: sessionState ? sessionState.substring(0, 8) + "..." : "missing",
-        match: state === sessionState
-      });
-      
-      if (!sessionState || state !== sessionState) {
-        console.error("❌ OAuth state mismatch or missing");
-        return res.redirect("/board?error=state_mismatch");
+      if (!state || !validateOAuthState(state)) {
+        console.error("❌ Invalid state");
+        return res.redirect("/board?error=state_invalid");
       }
       
-      // Check state age (10 minutes max)
-      if (sessionStateCreatedAt && Date.now() - sessionStateCreatedAt > 10 * 60 * 1000) {
-        console.error("❌ OAuth state expired");
-        return res.redirect("/board?error=state_expired");
-      }
-      
-      // Clear the state after validation (one-time use)
-      delete (req as any).session.oauthState;
-      delete (req as any).session.oauthStateCreatedAt;
-      
-      console.log("✅ OAuth state validated, exchanging code for user...");
+      console.log("✅ State validated, exchanging code...");
       
       // Exchange code for Discord user (no state validation needed in the function)
       const clientId = process.env.DISCORD_CLIENT_ID;
