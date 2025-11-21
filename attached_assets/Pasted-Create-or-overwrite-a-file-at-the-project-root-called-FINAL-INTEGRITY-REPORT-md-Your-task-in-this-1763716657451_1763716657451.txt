@@ -1,0 +1,97 @@
+Create or overwrite a file at the project root called:
+
+FINAL_INTEGRITY_REPORT.md
+
+Your task in this prompt is ONLY to perform a final integrity verification of the existing In The Pocket application and summarize the results. You may make SMALL, MINIMAL fixes if you encounter a blocking error, but do NOT refactor or add new features.
+
+Follow these steps:
+
+==================================================
+1. TYPE CHECK & BUILD
+==================================================
+1. Run a full TypeScript check:
+   - Command: npx tsc --noEmit
+2. Run a full production build:
+   - Command: npm run build
+
+In FINAL_INTEGRITY_REPORT.md, record:
+- The exact commands you ran
+- Whether each command succeeded or failed
+- Any errors or warnings, if they occurred
+
+If you encounter errors:
+- Make only the smallest possible code changes to fix them
+- Re-run the commands and record the updated results
+
+==================================================
+2. BACKEND ROUTES & TESTS
+==================================================
+1. Run the backend/admin test suite using Jest (already configured):
+   - Command: npx jest --config jest.config.js --maxWorkers=1
+
+2. In FINAL_INTEGRITY_REPORT.md, document:
+   - Total number of test suites and tests
+   - Whether all tests passed
+   - Any failing tests and the reason, IF there are failures
+
+If a test fails:
+- Apply the smallest possible fix to the test or implementation to resolve it
+- Re-run Jest and record the updated outcome
+
+==================================================
+3. ADMIN FLOWS SMOKE CHECK (STATIC ANALYSIS)
+==================================================
+Without adding new features, verify (by reading the code, not running the browser) that:
+
+1. Admin Dashboard page:
+   - Fetches data from GET /api/admin/analytics
+   - Handles loading and error states
+   - Displays totalReach and per-platform metrics
+   - Has a way to navigate to the Sponsorship Builder
+
+2. Sponsorship Builder page:
+   - Uses the same analytics data to compute total reach
+   - Contains fields for companyName, contactEmail, tier, and platform selection
+   - Submits to POST /api/admin/sponsorship-proposals with valid payload
+   - Shows success and error feedback (toasts or messages)
+
+In FINAL_INTEGRITY_REPORT.md, summarize:
+- Any mismatches between frontend expectations and backend responses you find
+- Any obviously unreachable code paths or dead code related to admin flows
+
+Do NOT redesign UI. Only note issues unless they are hard errors.
+
+==================================================
+4. TODO / FIXME AUDIT
+==================================================
+Scan the codebase for:
+- "TODO"
+- "FIXME"
+
+For each TODO/FIXME, record in FINAL_INTEGRITY_REPORT.md:
+- File path
+- Line (approximate)
+- A short description of what is pending
+
+Do NOT implement these TODOs in this prompt. Just list them.
+
+==================================================
+5. FINAL SUMMARY
+==================================================
+At the end of FINAL_INTEGRITY_REPORT.md, include:
+
+- "FINAL INTEGRITY VERDICT:"
+  - Either "PASS – Application is production-ready for current feature set"
+  - Or "WARN – Application has issues that should be addressed before deployment"
+
+- A short bullet list of:
+  - Confirmed working areas (build, tests, admin endpoints, admin pages)
+  - Any remaining risks (known TODOs, future Phase 2/3 items)
+
+IMPORTANT:
+- Keep changes minimal.
+- Focus on verification, not new features.
+- When finished, ensure FINAL_INTEGRITY_REPORT.md clearly shows the commands run and their outcomes.
+
+Finally, print:
+"FINAL_INTEGRITY_REPORT.md has been generated and integrity checks are complete."
