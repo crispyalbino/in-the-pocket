@@ -1393,6 +1393,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { getDiscordAuthUrl } = await import("./services/discordAuth.js");
       const authUrl = await getDiscordAuthUrl();
+      console.log("📱 Discord login initiated, redirecting to:", authUrl.split('?')[0] + "?...");
       res.redirect(authUrl);
     } catch (error) {
       console.error("Error initiating Discord login:", error);

@@ -61,17 +61,21 @@ export function getDiscordAuthUrl(): string {
   // Generate state for CSRF protection
   const state = generateOAuthState();
 
-  // Get the redirect URI from environment or construct from REPLIT_DOMAINS
-  let redirectUri = process.env.DISCORD_REDIRECT_URI;
-  if (!redirectUri) {
-    const replitDomains = process.env.REPLIT_DOMAINS;
-    if (replitDomains) {
-      const domain = replitDomains.split(',')[0];
-      redirectUri = `https://${domain}/api/auth/discord/callback`;
-    } else {
-      redirectUri = 'http://localhost:5000/api/auth/discord/callback';
-    }
+  // ALWAYS use REPLIT_DOMAINS dynamically to ensure we match the request domain
+  const replitDomains = process.env.REPLIT_DOMAINS;
+  let redirectUri: string;
+  
+  if (replitDomains) {
+    const domain = replitDomains.split(',')[0];
+    redirectUri = `https://${domain}/api/auth/discord/callback`;
+  } else if (process.env.DISCORD_REDIRECT_URI) {
+    // Fallback to env var if REPLIT_DOMAINS not available
+    redirectUri = process.env.DISCORD_REDIRECT_URI;
+  } else {
+    redirectUri = 'http://localhost:5000/api/auth/discord/callback';
   }
+  
+  console.log("🔗 Auth URL redirect URI:", redirectUri);
 
   // Build Discord OAuth URL
   const params = new URLSearchParams({
@@ -86,8 +90,11 @@ export function getDiscordAuthUrl(): string {
 }
 
 export async function exchangeCodeForUser(code: string, state: string): Promise<DiscordUser> {
+  console.log("🔄 exchangeCodeForUser called with code and state");
+  
   // Validate state to prevent CSRF attacks
   if (!validateOAuthState(state)) {
+    console.error("❌ OAuth state validation failed");
     throw new Error('Invalid or expired OAuth state');
   }
 
@@ -95,22 +102,28 @@ export async function exchangeCodeForUser(code: string, state: string): Promise<
   const clientSecret = process.env.DISCORD_CLIENT_SECRET;
 
   if (!clientId || !clientSecret) {
+    console.error("❌ Discord OAuth credentials not configured");
     throw new Error('Discord OAuth credentials not configured');
   }
 
-  // Get the redirect URI (must match what was used in authorization)
-  let redirectUri = process.env.DISCORD_REDIRECT_URI;
-  if (!redirectUri) {
-    const replitDomains = process.env.REPLIT_DOMAINS;
-    if (replitDomains) {
-      const domain = replitDomains.split(',')[0];
-      redirectUri = `https://${domain}/api/auth/discord/callback`;
-    } else {
-      redirectUri = 'http://localhost:5000/api/auth/discord/callback';
-    }
+  // ALWAYS use REPLIT_DOMAINS dynamically to ensure we match the request domain
+  const replitDomains = process.env.REPLIT_DOMAINS;
+  let redirectUri: string;
+  
+  if (replitDomains) {
+    const domain = replitDomains.split(',')[0];
+    redirectUri = `https://${domain}/api/auth/discord/callback`;
+  } else if (process.env.DISCORD_REDIRECT_URI) {
+    // Fallback to env var if REPLIT_DOMAINS not available
+    redirectUri = process.env.DISCORD_REDIRECT_URI;
+  } else {
+    redirectUri = 'http://localhost:5000/api/auth/discord/callback';
   }
+  
+  console.log("🔗 Token exchange redirect URI:", redirectUri);
 
   // Exchange code for access token
+  console.log("🔐 Exchanging code for access token...");
   const tokenResponse = await fetch('https://discord.com/api/oauth2/token', {
     method: 'POST',
     headers: {
@@ -127,14 +140,16 @@ export async function exchangeCodeForUser(code: string, state: string): Promise<
 
   if (!tokenResponse.ok) {
     const error = await tokenResponse.text();
-    console.error('Discord token exchange failed:', error);
+    console.error('❌ Discord token exchange failed:', error);
     throw new Error(`Failed to exchange code for token: ${tokenResponse.statusText}`);
   }
 
   const tokenData = await tokenResponse.json();
   const accessToken = tokenData.access_token;
+  console.log("✅ Access token received");
 
   // Fetch user data using access token
+  console.log("👤 Fetching Discord user data...");
   const userResponse = await fetch('https://discord.com/api/users/@me', {
     headers: {
       'Authorization': `Bearer ${accessToken}`,
@@ -142,9 +157,11 @@ export async function exchangeCodeForUser(code: string, state: string): Promise<
   });
 
   if (!userResponse.ok) {
+    console.error("❌ Failed to fetch Discord user data:", userResponse.status);
     throw new Error('Failed to fetch Discord user data');
   }
 
   const user: DiscordUser = await userResponse.json();
+  console.log("✅ Discord user retrieved:", user.username);
   return user;
 }
