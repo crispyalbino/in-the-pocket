@@ -1,4 +1,7 @@
 import crypto from 'crypto';
+import { db } from '../db';
+import { oauthStates } from '@shared/schema';
+import { eq, lt } from 'drizzle-orm';
 
 interface DiscordUser {
   id: string;
@@ -8,48 +11,43 @@ interface DiscordUser {
   email?: string;
 }
 
-interface OAuthState {
-  state: string;
-  createdAt: number;
-}
-
-// Store OAuth states temporarily (in production, use Redis or database)
-const oauthStates = new Map<string, OAuthState>();
-
 // Clean up old states every 10 minutes
-setInterval(() => {
-  const now = Date.now();
-  const entries = Array.from(oauthStates.entries());
-  for (const [state, data] of entries) {
-    // Remove states older than 10 minutes
-    if (now - data.createdAt > 10 * 60 * 1000) {
-      oauthStates.delete(state);
-    }
+setInterval(async () => {
+  try {
+    const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+    await db.delete(oauthStates).where(lt(oauthStates.createdAt, tenMinutesAgo));
+  } catch (error) {
+    console.error('Error cleaning up OAuth states:', error);
   }
 }, 10 * 60 * 1000);
 
-export function generateOAuthState(): string {
+export async function generateOAuthState(): Promise<string> {
   const state = crypto.randomBytes(32).toString('hex');
-  oauthStates.set(state, {
+  await db.insert(oauthStates).values({
     state,
-    createdAt: Date.now(),
   });
   return state;
 }
 
-export function validateOAuthState(state: string): boolean {
-  const stored = oauthStates.get(state);
-  if (!stored) {
+export async function validateOAuthState(state: string): Promise<boolean> {
+  try {
+    const stored = await db.select().from(oauthStates).where(eq(oauthStates.state, state));
+    
+    if (stored.length === 0) {
+      return false;
+    }
+    
+    const createdAt = stored[0].createdAt;
+    const isValid = Date.now() - createdAt.getTime() < 10 * 60 * 1000;
+    
+    // Delete after validation (one-time use)
+    await db.delete(oauthStates).where(eq(oauthStates.state, state));
+    
+    return isValid;
+  } catch (error) {
+    console.error('Error validating OAuth state:', error);
     return false;
   }
-  
-  // Check if state is still valid (not older than 10 minutes)
-  const isValid = Date.now() - stored.createdAt < 10 * 60 * 1000;
-  
-  // Delete after validation (one-time use)
-  oauthStates.delete(state);
-  
-  return isValid;
 }
 
 export function getDiscordAuthUrl(host?: string): string {

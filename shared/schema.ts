@@ -13,6 +13,12 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// OAuth States table for CSRF protection (stores temporary state tokens)
+export const oauthStates = pgTable("oauth_states", {
+  state: text("state").primaryKey(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // People (Hosts and Guests)
 export const people = pgTable("people", {
   id: serial("id").primaryKey(),
