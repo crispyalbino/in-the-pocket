@@ -8,6 +8,7 @@ import { MessageCircle, Users, Lock, LogOut } from "lucide-react";
 import { SiDiscord } from "react-icons/si";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Link } from "wouter";
 import type { ForumCategory, User } from "@shared/schema";
 
 export default function Board() {
@@ -133,15 +134,11 @@ export default function Board() {
                 </Card>
               ) : (
                 categories.map((category) => (
-                  <Card
-                    key={category.id}
-                    className="p-6 hover-elevate cursor-pointer min-h-[88px]"
-                    data-testid={`card-category-${category.slug}`}
-                    onClick={() => {
-                      // TODO: Navigate to category page when implemented
-                      console.log("Navigate to category:", category.slug);
-                    }}
-                  >
+                  <Link key={category.id} href={`/board/${category.slug}`} data-testid={`link-category-${category.slug}`}>
+                    <Card
+                      className="p-6 hover-elevate cursor-pointer min-h-[88px]"
+                      data-testid={`card-category-${category.slug}`}
+                    >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
@@ -164,7 +161,8 @@ export default function Board() {
                         View
                       </Badge>
                     </div>
-                  </Card>
+                    </Card>
+                  </Link>
                 ))
               )}
             </div>

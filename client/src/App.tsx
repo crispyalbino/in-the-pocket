@@ -21,6 +21,7 @@ import Schedule from "@/pages/Schedule";
 import Sponsors from "@/pages/Sponsors";
 import Contact from "@/pages/Contact";
 import Board from "@/pages/Board";
+import CategoryPage from "@/pages/CategoryPage";
 import About from "@/pages/About";
 import Press from "@/pages/Press";
 import Privacy from "@/pages/Privacy";
@@ -61,6 +62,7 @@ function Router() {
         <Route path="/sponsors" component={Sponsors} />
         <Route path="/contact" component={Contact} />
         <Route path="/board" component={Board} />
+        <Route path="/board/:slug" component={CategoryPage} />
         <Route path="/about" component={About} />
         <Route path="/press" component={Press} />
         <Route path="/privacy" component={Privacy} />
