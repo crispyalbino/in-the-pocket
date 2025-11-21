@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/PageMeta";
-import { MessageCircle, Users, Lock, LogOut } from "lucide-react";
+import { MessageCircle, Users, Lock, LogOut, Settings } from "lucide-react";
 import { SiDiscord } from "react-icons/si";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -69,9 +69,25 @@ export default function Board() {
                     )}
                     <div>
                       <p className="font-semibold" data-testid="text-username">{user.name}</p>
-                      <p className="text-sm text-muted-foreground">Logged in</p>
+                      <p className="text-sm text-muted-foreground">
+                        {user.role === 'ADMIN' && <Badge variant="default" className="mr-2">Admin</Badge>}
+                        Logged in
+                      </p>
                     </div>
                   </div>
+                  {user.role === 'ADMIN' && (
+                    <Link href="/admin/dashboard">
+                      <Button
+                        size="lg"
+                        variant="default"
+                        data-testid="button-admin-dashboard"
+                        className="flex items-center gap-2"
+                      >
+                        <Settings className="h-5 w-5" />
+                        Admin
+                      </Button>
+                    </Link>
+                  )}
                   <Button
                     size="lg"
                     variant="outline"

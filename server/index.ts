@@ -136,6 +136,8 @@ app.use((req, res, next) => {
 // Session middleware for Discord OAuth
 const MemoryStore = memorystore(session);
 const sessionStore = new MemoryStore({});
+
+const isProduction = process.env.NODE_ENV === 'production';
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "development-secret-change-in-production",
@@ -143,10 +145,10 @@ app.use(
     saveUninitialized: false, // Don't create session until something stored
     store: sessionStore,
     cookie: {
-      secure: true, // Required for SameSite=None
+      secure: isProduction, // HTTPS only in production, HTTP allowed in development
       httpOnly: true,
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
-      sameSite: "lax", // Use lax instead of none for better compatibility
+      sameSite: isProduction ? "none" : "lax", // "none" for cross-origin in production, "lax" for development
     },
   })
 );
