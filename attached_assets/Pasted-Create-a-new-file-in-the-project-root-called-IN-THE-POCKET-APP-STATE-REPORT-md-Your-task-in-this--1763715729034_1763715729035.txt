@@ -1,0 +1,82 @@
+Create a new file in the project root called:
+
+IN_THE_POCKET_APP_STATE_REPORT.md
+
+Your task in this prompt is ONLY to generate a comprehensive overview of the current state of the entire In The Pocket web application. Do NOT modify or refactor any working code.
+
+Include in the report:
+
+==================================================
+1. BACKEND STRUCTURE
+==================================================
+- List all backend folders and key files (routes.ts, storage.ts, server entrypoint, middleware, etc.)
+- For EVERY admin-related endpoint that currently exists, list:
+  - Route path
+  - HTTP method
+  - Middleware required
+  - Which storage layer function it calls
+- List all non-admin endpoints (brief summary only)
+- List every Drizzle schema table currently defined
+- List all Drizzle migrations (filenames + what they create/alter)
+- List any TypeScript errors or warnings Replit detects in backend files
+
+==================================================
+2. STORAGE LAYER STATUS
+==================================================
+For each storage function:
+- Exact function name
+- Input types and return types
+- Tables it interacts with
+- Whether the function appears complete or missing logic
+- Identify any referenced functions that do not exist
+
+==================================================
+3. FRONTEND STRUCTURE
+==================================================
+- List main frontend directories and key files (pages, components, lib, hooks, context, etc.)
+- Check whether the following exist and describe their state:
+  - /admin/dashboard page
+  - /admin/sponsorship-builder page
+- For each admin page, report:
+  - Whether it compiles
+  - Whether it fetches analytics
+  - Whether it displays analytics
+  - Whether proposal submission is implemented
+  - Any TypeScript errors or missing imports
+
+==================================================
+4. ANALYTICS + SPONSORSHIP IMPLEMENTATION
+==================================================
+Confirm whether the following exist and match the documentation:
+- analyticsMetrics table
+- sponsorshipProposals table
+- Their Zod schemas
+- Their Drizzle schemas
+- Related CRUD storage functions
+- Admin analytics routes
+- Admin proposal creation routes
+
+==================================================
+5. TODO / INCOMPLETE ITEMS
+==================================================
+Detect and list:
+- TODO, FIXME, or incomplete comments
+- Unused or missing imports
+- Empty components or placeholder files
+- Schema fields referenced but not implemented
+- Any TS errors relating to the admin features
+
+==================================================
+6. FINAL SUMMARY
+==================================================
+Generate a final section containing:
+- What is fully implemented
+- What remains incomplete
+- Any runtime or TS errors that may block future development
+- Recommended next steps based on actual code state
+
+IMPORTANT:
+Do NOT change or fix any code in this prompt. ONLY document.
+
+When finished, write at the bottom:
+"IN_THE_POCKET_APP_STATE_REPORT.md has been generated."
