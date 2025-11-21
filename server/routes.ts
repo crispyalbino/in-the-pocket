@@ -1561,7 +1561,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
     try {
-      const summary = await storage.getLatestAnalyticsSummary();
+      const from = req.query.from as string | undefined;
+      const to = req.query.to as string | undefined;
+
+      // Validate date format if provided
+      if (from && isNaN(Date.parse(from))) {
+        return res.status(400).json({ error: "Invalid 'from' date format. Use ISO date string (YYYY-MM-DD)." });
+      }
+      if (to && isNaN(Date.parse(to))) {
+        return res.status(400).json({ error: "Invalid 'to' date format. Use ISO date string (YYYY-MM-DD)." });
+      }
+
+      const summary = await storage.getLatestAnalyticsSummary({ from, to });
       
       // Merge with fallback data if no real data yet
       const fallbackData = {

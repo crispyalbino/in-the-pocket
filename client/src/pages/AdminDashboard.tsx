@@ -3,11 +3,13 @@ import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { PageMeta } from "@/components/PageMeta";
-import { Users, TrendingUp, BarChart3, FileText, Link as LinkIcon, Loader2 } from "lucide-react";
+import { Users, TrendingUp, BarChart3, FileText, Link as LinkIcon, Loader2, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
+import { useState } from "react";
 
 interface AnalyticsData {
   totalReach: number;
@@ -23,9 +25,19 @@ interface AnalyticsData {
 
 export default function AdminDashboard() {
   const { isLoading: authLoading, isAdmin } = useRequireAdmin();
+  const [fromDate, setFromDate] = useState<string>("");
+  const [toDate, setToDate] = useState<string>("");
 
   const { data: response, isLoading: analyticsLoading } = useQuery<AnalyticsData>({
-    queryKey: ["/api/admin/analytics"],
+    queryKey: ["/api/admin/analytics", fromDate, toDate],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (fromDate) params.append("from", fromDate);
+      if (toDate) params.append("to", toDate);
+      const res = await fetch(`/api/admin/analytics?${params}`);
+      if (!res.ok) throw new Error("Failed to fetch analytics");
+      return res.json();
+    },
     enabled: isAdmin,
   });
 
@@ -78,6 +90,55 @@ export default function AdminDashboard() {
             </h1>
             <p className="text-lg text-muted-foreground">
               Track traffic metrics and manage sponsorship proposals
+            </p>
+          </div>
+
+          {/* Date Range Filter */}
+          <div className="mb-8 p-6 bg-card border border-border/50 rounded-lg">
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
+              <div className="flex-1">
+                <label className="block text-sm font-semibold mb-2" htmlFor="from-date">
+                  From Date
+                </label>
+                <Input
+                  id="from-date"
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  data-testid="input-from-date"
+                />
+              </div>
+              <div className="flex-1">
+                <label className="block text-sm font-semibold mb-2" htmlFor="to-date">
+                  To Date
+                </label>
+                <Input
+                  id="to-date"
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  data-testid="input-to-date"
+                />
+              </div>
+              {(fromDate || toDate) && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setFromDate("");
+                    setToDate("");
+                  }}
+                  data-testid="button-clear-dates"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Clear
+                </Button>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground mt-3" data-testid="text-date-range-label">
+              {fromDate || toDate
+                ? `Showing metrics from ${fromDate || "earliest"} to ${toDate || "latest"}`
+                : "Showing all-time metrics"}
             </p>
           </div>
 

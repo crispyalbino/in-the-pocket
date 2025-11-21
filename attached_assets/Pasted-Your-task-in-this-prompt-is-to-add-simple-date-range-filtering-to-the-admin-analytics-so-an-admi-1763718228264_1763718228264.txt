@@ -1,0 +1,55 @@
+Your task in this prompt is to add **simple date range filtering** to the admin analytics so an admin can view metrics for a selected period.
+
+Keep it minimal:
+- Backend: optional from/to query params
+- Frontend: simple date inputs on the dashboard
+
+==================================================
+1. BACKEND – SUPPORT OPTIONAL DATE FILTERS
+==================================================
+In the GET /api/admin/analytics route:
+
+1. Accept optional query parameters:
+   - from (ISO date string)
+   - to (ISO date string)
+
+2. When these are provided:
+   - Filter analyticsMetrics rows by recordedAt BETWEEN from and to (inclusive).
+   - If only from is provided, filter >= from.
+   - If only to is provided, filter <= to.
+   - If neither is provided, keep the current behavior (all-time summary).
+
+3. Keep the response shape exactly the same:
+   - { totalReach, platforms: { ... } }
+
+4. Validate query param formats and handle invalid dates gracefully:
+   - If invalid, return 400 with a helpful message.
+
+==================================================
+2. FRONTEND – ADMIN DASHBOARD DATE FILTER UI
+==================================================
+On AdminDashboard:
+
+1. Add two new controls near the top:
+   - "From" date (input type="date")
+   - "To" date (input type="date")
+
+2. Wire these to the analytics query:
+   - When the admin changes dates, refetch /api/admin/analytics with ?from=...&to=...
+   - Use TanStack Query’s queryKey to include the date range so caching behaves correctly.
+
+3. Show a small label:
+   - If a date range is active, show something like: "Showing metrics from {from} to {to}".
+   - If none is active, show: "Showing all-time metrics".
+
+==================================================
+3. FINAL CHECK
+==================================================
+1. Ensure that:
+   - Without dates, dashboard behaves exactly as before.
+   - With dates, analytics change according to the filtered range.
+2. No TypeScript errors and no build errors.
+
+At the end, summarize:
+- New query params supported
+- How admins should use the date filters in the UI

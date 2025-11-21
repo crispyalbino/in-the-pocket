@@ -549,11 +549,29 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getLatestAnalyticsSummary(): Promise<any> {
+  async getLatestAnalyticsSummary(filters?: { from?: string; to?: string }): Promise<any> {
     // Get latest metric for each (platform, metric, accountType) combination
-    const latestMetrics = await db
+    let query = db
       .selectDistinctOn([analyticsMetrics.platform, analyticsMetrics.metric, analyticsMetrics.accountType])
-      .from(analyticsMetrics)
+      .from(analyticsMetrics);
+    
+    // Apply date filters if provided
+    if (filters?.from || filters?.to) {
+      const conditions = [];
+      if (filters.from) {
+        conditions.push(gte(analyticsMetrics.date, new Date(filters.from)));
+      }
+      if (filters.to) {
+        const toDate = new Date(filters.to);
+        toDate.setHours(23, 59, 59, 999); // Include the entire day
+        conditions.push(lte(analyticsMetrics.date, toDate));
+      }
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions)) as any;
+      }
+    }
+    
+    const latestMetrics = await query
       .orderBy(analyticsMetrics.platform, analyticsMetrics.metric, analyticsMetrics.accountType, desc(analyticsMetrics.date))
       .limit(500);
     
