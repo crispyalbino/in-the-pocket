@@ -379,12 +379,25 @@ CREATE TABLE sponsorship_proposals (
 - Response shape validation
 - Error handling
 
-### Test Command
+### Test Commands
+
+**Note:** Due to package.json restrictions, use these direct commands:
+
 ```bash
-npm run test                    # Run all tests once
-npm run test:watch             # Run tests in watch mode
-npx jest --config jest.config.js  # Direct Jest execution
+# Run all tests
+npx jest --config jest.config.js
+
+# Run tests in watch mode (for development)
+NODE_ENV=test npx jest --config jest.config.js --watch
+
+# Run with single worker (most reliable for CI)
+NODE_ENV=test npx jest --config jest.config.js --maxWorkers=1
+
+# Run specific test suite
+npx jest --config jest.config.js -t "analytics"
 ```
+
+**Detailed test documentation:** See `TESTS.md` for full commands and output examples
 
 ---
 
