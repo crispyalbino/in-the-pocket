@@ -135,33 +135,35 @@ export default function Board() {
               ) : (
                 categories.map((category) => (
                   <Link key={category.id} href={`/board/${category.slug}`} data-testid={`link-category-${category.slug}`}>
-                    <Card
-                      className="p-6 hover-elevate cursor-pointer min-h-[88px]"
-                      data-testid={`card-category-${category.slug}`}
-                    >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <MessageCircle className="h-5 w-5 text-primary" />
-                          <h3 className="font-semibold text-xl">{category.title}</h3>
-                        </div>
-                        <p className="text-muted-foreground text-sm mb-3">
-                          {category.description}
-                        </p>
-                        
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-1.5">
-                            <MessageCircle className="h-4 w-4" />
-                            <span>Coming soon</span>
+                    <a>
+                      <Card
+                        className="p-6 hover-elevate cursor-pointer min-h-[88px]"
+                        data-testid={`card-category-${category.slug}`}
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <MessageCircle className="h-5 w-5 text-primary" />
+                              <h3 className="font-semibold text-xl">{category.title}</h3>
+                            </div>
+                            <p className="text-muted-foreground text-sm mb-3">
+                              {category.description}
+                            </p>
+                            
+                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                              <div className="flex items-center gap-1.5">
+                                <MessageCircle className="h-4 w-4" />
+                                <span>Coming soon</span>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </div>
 
-                      <Badge variant="secondary" className="shrink-0 min-h-8">
-                        View
-                      </Badge>
-                    </div>
-                    </Card>
+                          <Badge variant="secondary" className="shrink-0 min-h-8">
+                            View
+                          </Badge>
+                        </div>
+                      </Card>
+                    </a>
                   </Link>
                 ))
               )}
