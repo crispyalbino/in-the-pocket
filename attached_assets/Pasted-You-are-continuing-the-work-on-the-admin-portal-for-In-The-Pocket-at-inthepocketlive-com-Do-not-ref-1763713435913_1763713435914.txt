@@ -1,0 +1,58 @@
+You are continuing the work on the admin portal for In The Pocket at inthepocketlive.com. Do not refactor the whole app; instead, carefully extend the existing architecture exactly as documented in IN_THE_POCKET_APP_DOCUMENTATION.md.
+Goal of this prompt: Finish the backend + data plumbing for admin analytics and sponsorship proposals so that:
+Admins can store and read analytics metrics for all major platforms
+Admins can create sponsorship proposals that aggregate those metrics
+The API is clean, type-safe, and ready for the frontend UI to consume
+1. Align with existing schema & storage
+Open shared/schema.ts and confirm that the following tables exist and match the documentation (create or fix them if needed):
+analyticsMetrics
+sponsorshipProposals
+Each should match the fields and types described in the app documentation (platform/metric/value/date/accountType for analytics, and title/companyName/contactEmail/tier/status/metrics/proposalData/createdBy/timestamps for sponsorship proposals).
+Make sure corresponding Drizzle table definitions and Zod schemas exist, including insert/update schemas (e.g. insertAnalyticsMetricSchema, insertSponsorshipProposalSchema).
+Run or define migrations so these tables are actually created in PostgreSQL (use the existing Drizzle migration pattern already used in this project).
+2. Extend storage layer
+In server/storage.ts, extend the IStorage interface and DatabaseStorage implementation with the following methods (names can follow project conventions, but keep them clear):
+recordMetric(metric: InsertAnalyticsMetric) – insert a single analytics metric row.
+getLatestAnalyticsSummary() – return one latest row per (platform, metric, accountType) and also compute combined totals per platform and an overall totalReach number.
+createSponsorshipProposal(data: InsertSponsorshipProposal) – insert a proposal.
+listSponsorshipProposals(filter?) – minimal filtering by status (optional for now).
+Keep these functions small and declarative, using Drizzle query helpers.
+3. Implement admin API routes
+In server/routes.ts (or wherever routes are defined), using the existing requireAdmin middleware:
+Implement:
+POST /api/admin/record-metric
+Body validated with the analytics metric Zod schema.
+Uses storage.recordMetric.
+Returns the inserted metric.
+GET /api/admin/analytics
+Calls storage.getLatestAnalyticsSummary().
+Returns a JSON object shaped for the dashboard, for example:
+{
+  "totalReach": 1234567,
+  "platforms": {
+    "website": { "views": 1234, "followers": 0, "engagement": 0 },
+    "tiktok": { "views": 567890, "followers": 300000, "engagement": 0.12 },
+    "instagram": { ... },
+    "youtube": { ... },
+    "discord": { ... },
+    "facebook": { ... }
+  }
+}
+If there is no data yet, return a reasonable empty/default structure instead of failing.
+GET /api/admin/sponsorship-proposals (admin only, simple list)
+POST /api/admin/sponsorship-proposals (admin only) using the sponsorship proposal insert schema.
+Make sure all new routes:
+Use requireAdmin
+Have proper try/catch and consistent error responses like the existing routes
+Are exported and mounted correctly on the Express app.
+4. Fix existing TypeScript issues related to Sponsorship Builder
+The documentation mentions a TypeScript error in SponsorshipBuilder.tsx related to the apiRequest signature. Make backend-compatible fixes:
+Ensure apiRequest usage matches its definition in client/src/lib/queryClient.ts (especially HTTP method and body types).
+Update types in SponsorshipBuilder to match the new /api/admin/sponsorship-proposals response shape.
+Do not redesign the frontend here; just ensure types compile and calls align with the API you just implemented.
+5. Optional: quick seeding endpoint (only if easy)
+If it is straightforward and low-risk within this prompt, add a temporary admin-only endpoint like POST /api/admin/seed-analytics that inserts a small set of example metrics for each platform (TikTok/Instagram/YouTube/Discord/Facebook/website) so the dashboard and builder have real numbers to show. Keep it simple and clearly commented as “temporary seed helper”.
+6. Final checks
+Run TypeScript checks and ensure there are no new errors.
+Make sure the app builds and runs in the Replit environment.
+At the end, summarise exactly which files you changed and what new endpoints exist, so the next prompt can focus purely on the frontend admin UI.

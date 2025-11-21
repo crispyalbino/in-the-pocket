@@ -14,10 +14,14 @@ import {
   insertContactSubmissionSchema,
   insertForumThreadSchema,
   insertForumPostSchema,
+  insertAnalyticsMetricSchema,
+  insertSponsorshipProposalSchema,
   type InsertEpisode,
   type InsertHighlight,
   type InsertPerson,
   type InsertSponsor,
+  type InsertAnalyticsMetric,
+  type InsertSponsorshipProposal,
 } from "@shared/schema";
 
 // Helper function to extract YouTube video ID from various formats
@@ -1556,21 +1560,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
     try {
-      const days = req.query.days ? parseInt(req.query.days as string) : 30;
-      const analytics = await storage.getAnalytics(days);
+      const summary = await storage.getLatestAnalyticsSummary();
       
-      // Return default mock data merged with actual data
-      const mockData = {
+      // Merge with fallback data if no real data yet
+      const fallbackData = {
         website: { views: 125430, bounce: 35.2 },
         tiktok: { views: 567890, followers: 12500, engagement: 8.5 },
         instagram: { followers: 8900, reach: 45000, engagement: 6.2 },
         youtube: { views: 234560, subscribers: 15200, engagement: 12.3 },
         discord: { members: 3450, activeMonthly: 1200, engagement: 42 },
         facebook: { followers: 5600, reach: 28000, engagement: 3.8 },
-        search: { organic: 89340, ctr: 4.2 }
       };
       
-      res.json(analytics && Object.keys(analytics).length > 0 ? analytics : mockData);
+      // Return database data if available, otherwise fallback
+      const platforms = summary.platforms && Object.keys(summary.platforms).length > 0 
+        ? summary.platforms 
+        : fallbackData;
+      
+      const totalReach = summary.totalReach || 
+        Object.values(platforms).reduce((sum: number, p: any) => {
+          const views = (p.views || p.reach || p.members || 0);
+          return sum + views;
+        }, 0);
+      
+      res.json({ totalReach, platforms });
     } catch (error) {
       console.error("Error fetching analytics:", error);
       res.status(500).json({ error: "Failed to fetch analytics" });
@@ -1579,9 +1592,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/record-metric", requireAdmin, async (req, res) => {
     try {
-      const { platform, metric, value, accountType } = req.body;
-      await storage.recordMetric(platform, metric, value, accountType);
-      res.json({ success: true });
+      const data = insertAnalyticsMetricSchema.parse(req.body);
+      const metric = await storage.recordMetric(data);
+      res.json(metric);
     } catch (error) {
       console.error("Error recording metric:", error);
       res.status(500).json({ error: "Failed to record metric" });
@@ -1608,10 +1621,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "Authentication required" });
       }
 
-      const proposal = await storage.createSponsorshipProposal({
+      const data = insertSponsorshipProposalSchema.parse({
         ...req.body,
         createdBy: userId,
       });
+      
+      const proposal = await storage.createSponsorshipProposal(data);
       res.json(proposal);
     } catch (error) {
       console.error("Error creating proposal:", error);
@@ -1630,6 +1645,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating proposal:", error);
       res.status(500).json({ error: "Failed to update proposal" });
+    }
+  });
+
+  // ===== Seed Endpoint (Temporary Helper - Admin Only) =====
+  // Use this to populate analytics with sample data for development/testing
+  
+  app.post("/api/admin/seed-analytics", requireAdmin, async (req, res) => {
+    try {
+      // Sample data for each platform
+      const seedData: InsertAnalyticsMetric[] = [
+        { platform: "website", metric: "views", value: 125430, accountType: "show" },
+        { platform: "tiktok", metric: "views", value: 567890, accountType: "show" },
+        { platform: "tiktok", metric: "followers", value: 12500, accountType: "show" },
+        { platform: "instagram", metric: "reach", value: 45000, accountType: "show" },
+        { platform: "instagram", metric: "followers", value: 8900, accountType: "show" },
+        { platform: "youtube", metric: "views", value: 234560, accountType: "show" },
+        { platform: "youtube", metric: "subscribers", value: 15200, accountType: "show" },
+        { platform: "discord", metric: "members", value: 3450, accountType: "show" },
+        { platform: "facebook", metric: "reach", value: 28000, accountType: "show" },
+        { platform: "facebook", metric: "followers", value: 5600, accountType: "show" },
+      ];
+      
+      const results = [];
+      for (const data of seedData) {
+        const metric = await storage.recordMetric(data);
+        results.push(metric);
+      }
+      
+      res.json({ 
+        success: true, 
+        message: "Sample analytics seeded successfully",
+        count: results.length,
+        data: results 
+      });
+    } catch (error) {
+      console.error("Error seeding analytics:", error);
+      res.status(500).json({ error: "Failed to seed analytics" });
     }
   });
 

@@ -379,6 +379,19 @@ export const insertReactionSchema = createInsertSchema(reactions).omit({
   id: true,
 });
 
+// Analytics Metrics
+export const insertAnalyticsMetricSchema = createInsertSchema(analyticsMetrics).omit({
+  id: true,
+  date: true,
+});
+
+// Sponsorship Proposals
+export const insertSponsorshipProposalSchema = createInsertSchema(sponsorshipProposals).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // TypeScript types
 // Select types - for reading from DB
 export type User = typeof users.$inferSelect;
@@ -407,3 +420,9 @@ export type InsertForumCategory = typeof forumCategories.$inferInsert;
 export type InsertForumThread = typeof forumThreads.$inferInsert;
 export type InsertForumPost = typeof forumPosts.$inferInsert;
 export type InsertReaction = typeof reactions.$inferInsert;
+export type InsertAnalyticsMetric = typeof analyticsMetrics.$inferInsert;
+export type InsertSponsorshipProposal = typeof sponsorshipProposals.$inferInsert;
+
+// Select types
+export type AnalyticsMetric = typeof analyticsMetrics.$inferSelect;
+export type SponsorshipProposal = typeof sponsorshipProposals.$inferSelect;

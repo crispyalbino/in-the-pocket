@@ -19,6 +19,10 @@ import {
   analyticsMetrics,
   sponsorshipProposals,
   type User,
+  type AnalyticsMetric,
+  type InsertAnalyticsMetric,
+  type SponsorshipProposal,
+  type InsertSponsorshipProposal,
   type InsertUser,
   type Person,
   type InsertPerson,
@@ -132,13 +136,13 @@ export interface IStorage {
   getPostReactions(postId: number): Promise<Reaction[]>;
 
   // Analytics
-  recordMetric(platform: string, metric: string, value: number, accountType?: string): Promise<void>;
-  getAnalytics(days?: number): Promise<any>;
+  recordMetric(metric: InsertAnalyticsMetric): Promise<AnalyticsMetric>;
+  getLatestAnalyticsSummary(): Promise<any>;
 
   // Sponsorship Proposals
-  createSponsorshipProposal(proposal: any): Promise<any>;
-  getSponsorshipProposals(filters?: { status?: string }): Promise<any[]>;
-  updateSponsorshipProposal(id: number, updates: any): Promise<any>;
+  createSponsorshipProposal(proposal: InsertSponsorshipProposal): Promise<SponsorshipProposal>;
+  getSponsorshipProposals(filters?: { status?: string }): Promise<SponsorshipProposal[]>;
+  updateSponsorshipProposal(id: number, updates: Partial<InsertSponsorshipProposal>): Promise<SponsorshipProposal | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -537,54 +541,66 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Analytics
-  async recordMetric(platform: string, metric: string, value: number, accountType?: string): Promise<void> {
-    await db.insert(analyticsMetrics).values({
-      platform,
-      metric,
-      value,
-      accountType,
+  async recordMetric(metric: InsertAnalyticsMetric): Promise<AnalyticsMetric> {
+    const [result] = await db.insert(analyticsMetrics).values({
+      ...metric,
       date: new Date(),
-    });
+    }).returning();
+    return result;
   }
 
-  async getAnalytics(days: number = 30): Promise<any> {
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - days);
-    const metrics = await db
-      .select()
+  async getLatestAnalyticsSummary(): Promise<any> {
+    // Get latest metric for each (platform, metric, accountType) combination
+    const latestMetrics = await db
+      .selectDistinctOn([analyticsMetrics.platform, analyticsMetrics.metric, analyticsMetrics.accountType])
       .from(analyticsMetrics)
-      .where(gte(analyticsMetrics.date, cutoffDate));
+      .orderBy(analyticsMetrics.platform, analyticsMetrics.metric, analyticsMetrics.accountType, desc(analyticsMetrics.date))
+      .limit(500);
     
-    // Aggregate metrics by platform
-    const aggregated: any = {};
-    metrics.forEach(m => {
-      if (!aggregated[m.platform]) aggregated[m.platform] = {};
-      if (!aggregated[m.platform][m.metric]) aggregated[m.platform][m.metric] = 0;
-      aggregated[m.platform][m.metric] += m.value;
+    // Aggregate by platform
+    const platforms: any = {
+      website: {},
+      tiktok: {},
+      instagram: {},
+      youtube: {},
+      discord: {},
+      facebook: {},
+    };
+    
+    let totalReach = 0;
+    
+    latestMetrics.forEach(m => {
+      if (m.platform in platforms) {
+        if (!platforms[m.platform][m.metric]) {
+          platforms[m.platform][m.metric] = 0;
+        }
+        platforms[m.platform][m.metric] += m.value;
+        
+        // Calculate total reach (estimate by summing primary metrics)
+        if ((m.platform === 'website' && m.metric === 'views') ||
+            (m.platform === 'tiktok' && m.metric === 'views') ||
+            (m.platform === 'instagram' && m.metric === 'reach') ||
+            (m.platform === 'youtube' && m.metric === 'views') ||
+            (m.platform === 'discord' && m.metric === 'members') ||
+            (m.platform === 'facebook' && m.metric === 'reach')) {
+          totalReach += m.value;
+        }
+      }
     });
-    return aggregated;
+    
+    return { totalReach, platforms };
   }
 
   // Sponsorship Proposals
-  async createSponsorshipProposal(proposal: any): Promise<any> {
+  async createSponsorshipProposal(proposal: InsertSponsorshipProposal): Promise<SponsorshipProposal> {
     const [result] = await db
       .insert(sponsorshipProposals)
-      .values({
-        title: proposal.title,
-        companyName: proposal.companyName,
-        companyLogo: proposal.companyLogo,
-        contactEmail: proposal.contactEmail,
-        tier: proposal.tier || "bronze",
-        status: proposal.status || "draft",
-        metrics: proposal.metrics || {},
-        proposalData: proposal.proposalData || {},
-        createdBy: proposal.createdBy,
-      })
+      .values(proposal)
       .returning();
     return result;
   }
 
-  async getSponsorshipProposals(filters?: { status?: string }): Promise<any[]> {
+  async getSponsorshipProposals(filters?: { status?: string }): Promise<SponsorshipProposal[]> {
     let query = db.select().from(sponsorshipProposals);
     if (filters?.status) {
       query = query.where(eq(sponsorshipProposals.status, filters.status)) as any;
@@ -592,7 +608,7 @@ export class DatabaseStorage implements IStorage {
     return query.orderBy(desc(sponsorshipProposals.createdAt));
   }
 
-  async updateSponsorshipProposal(id: number, updates: any): Promise<any> {
+  async updateSponsorshipProposal(id: number, updates: Partial<InsertSponsorshipProposal>): Promise<SponsorshipProposal | undefined> {
     const [result] = await db
       .update(sponsorshipProposals)
       .set({ ...updates, updatedAt: new Date() })

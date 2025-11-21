@@ -39,7 +39,7 @@ export default function SponsorshipBuilder() {
 
   const createProposal = useMutation({
     mutationFn: (proposalData: any) => 
-      apiRequest("/api/admin/sponsorship-proposals", { method: "POST", body: JSON.stringify(proposalData) }),
+      apiRequest("POST", "/api/admin/sponsorship-proposals", proposalData).then(res => res.json()),
     onSuccess: (data) => {
       toast({ title: "Success", description: "Sponsorship proposal created!" });
       console.log("Created proposal:", data);
