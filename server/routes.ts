@@ -1634,8 +1634,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const data = insertSponsorshipProposalSchema.parse({
-        ...req.body,
+        title: req.body.title,
+        companyName: req.body.companyName,
+        companyLogo: req.body.companyLogo,
+        contactEmail: req.body.contactEmail,
+        tier: req.body.tier,
+        status: req.body.status,
         metrics: typedMetrics,
+        proposalData: req.body.proposalData,
         createdBy: userId,
       });
       

@@ -92,7 +92,7 @@ export default function AdminDashboard() {
                 {analyticsLoading ? (
                   <Loader2 className="h-8 w-8 animate-spin inline" />
                 ) : (
-                  `${(totalReach / 1000000).toFixed(1)}M`
+                  `${((response?.totalReach || 0) / 1000000).toFixed(1)}M`
                 )}
               </p>
               <p className="text-xs text-muted-foreground mt-2">Across all platforms</p>
