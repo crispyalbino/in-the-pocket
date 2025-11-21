@@ -1,0 +1,54 @@
+Continue working on the same project and codebase as before. Do not refactor unrelated parts of the app.
+Goal of this prompt: Finish a minimal but fully functional admin UI for:
+/admin/dashboard – analytics overview
+/admin/sponsorship-builder – proposal builder that uses those analytics
+Use the existing design system and architecture exactly as described in IN_THE_POCKET_APP_DOCUMENTATION.md (React + TypeScript + TanStack Query + Tailwind + shadcn/ui).
+1. Admin auth guard (frontend)
+In the main app/router (client/src/App.tsx or equivalent), ensure both /admin/dashboard and /admin/sponsorship-builder routes exist and render their respective page components.
+Implement or reuse a simple hook / wrapper that:
+Calls /api/auth/me with TanStack Query.
+If the user is not logged in as an ADMIN, either redirect them to a safe page (e.g., home) or show a “Admins only” message.
+Avoid infinite loading loops; show a spinner while loading.
+2. Admin Dashboard page (/admin/dashboard)
+Build a clean, responsive page using existing UI components (Card, Button, etc.) that calls GET /api/admin/analytics and displays metrics:
+Use useQuery to fetch from /api/admin/analytics.
+Layout:
+A page title like “Admin Dashboard – Analytics”.
+A row/grid of summary cards (e.g., total reach, total website views, total social reach).
+A section with one card per platform (Website, TikTok, Instagram, YouTube, Discord, Facebook) showing the key numbers (views, followers, engagement, etc.) from the API response.
+A primary button that links to /admin/sponsorship-builder (e.g., “Create Sponsorship Proposal”).
+Handle loading and error states gracefully with skeletons / text, but keep styling simple and consistent with the rest of the app.
+3. Sponsorship Proposal Builder page (/admin/sponsorship-builder)
+Implement the key UX described in the documentation in a minimal but usable way:
+Fetch analytics:
+Use useQuery to call /api/admin/analytics and make platform metrics available in this page.
+Form structure (React Hook Form + Zod if already used here; otherwise keep it consistent with the existing pattern):
+Company info: companyName, contactEmail.
+Tier selection: radio buttons or toggle group for bronze, silver, gold, title.
+Platform selection: checkboxes for Website, TikTok, Instagram, YouTube, Discord, Facebook.
+Live metrics + total reach:
+When platforms are selected, derive a selectedMetrics object using the analytics data.
+Show a “Live Preview” panel that displays:
+Company name
+Selected tier
+List of selected platforms with their reach numbers
+A computed totalReach (sum of selected platform reach values).
+Submitting the proposal:
+On submit, call POST /api/admin/sponsorship-proposals with a body that matches the backend schema you implemented in the previous prompt, including:
+title (e.g., ${companyName} Sponsorship Proposal)
+companyName, contactEmail, tier, status: "draft"
+metrics object containing per-platform numbers and totalReach.
+proposalData with basic structured info (show name, hosts list, selected platforms, etc.).
+Use useMutation from TanStack Query and show success/error toasts using the existing toast hook.
+On success, optionally navigate back to /admin/dashboard or just reset the form and show a confirmation.
+No need to implement PDF export or email sending here; just make sure proposals are saved correctly and there is clear visual feedback.
+4. UI polish and safety
+Use existing shadcn/ui Card, Button, Input, Label, etc., and Tailwind spacing utilities so the pages visually match the rest of the site.
+Ensure all new components are strongly typed and have no TypeScript errors.
+Avoid introducing any new global state management; keep everything local to these pages and TanStack Query.
+5. Final checks
+Confirm there are no TypeScript errors or build errors.
+Test that, when logged in as an admin, you can:
+Load /admin/dashboard and see analytics.
+Go to /admin/sponsorship-builder, select platforms and tier, and submit a proposal successfully.
+At the end, briefly list the new/updated React components and how to reach these pages in the running app.

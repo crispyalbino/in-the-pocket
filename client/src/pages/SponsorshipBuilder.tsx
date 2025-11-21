@@ -6,12 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/PageMeta";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Plus, Download, Eye, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 
 interface MetricsSelection {
   website: boolean;
@@ -24,6 +24,8 @@ interface MetricsSelection {
 
 export default function SponsorshipBuilder() {
   const { toast } = useToast();
+  const { isLoading: authLoading, isAdmin } = useRequireAdmin();
+  
   const [companyName, setCompanyName] = useState("");
   const [companyEmail, setCompanyEmail] = useState("");
   const [logo, setLogo] = useState<string | null>(null);
@@ -37,19 +39,13 @@ export default function SponsorshipBuilder() {
     facebook: true,
   });
 
-  const createProposal = useMutation({
-    mutationFn: (proposalData: any) => 
-      apiRequest("POST", "/api/admin/sponsorship-proposals", proposalData).then(res => res.json()),
-    onSuccess: (data) => {
-      toast({ title: "Success", description: "Sponsorship proposal created!" });
-      console.log("Created proposal:", data);
-    },
-    onError: (error) => {
-      toast({ title: "Error", description: "Failed to create proposal", variant: "destructive" });
-    },
+  // Fetch analytics data
+  const { data: analyticsResponse } = useQuery<any>({
+    queryKey: ["/api/admin/analytics"],
+    enabled: isAdmin,
   });
 
-  const analyticsData = {
+  const analyticsData = analyticsResponse?.platforms || {
     website: { views: 125430 },
     tiktok: { views: 567890, followers: 12500 },
     instagram: { reach: 45000, followers: 8900 },
@@ -57,6 +53,21 @@ export default function SponsorshipBuilder() {
     discord: { members: 3450 },
     facebook: { reach: 28000 },
   };
+
+  const createProposal = useMutation({
+    mutationFn: (proposalData: any) => 
+      apiRequest("POST", "/api/admin/sponsorship-proposals", proposalData).then(res => res.json()),
+    onSuccess: (data) => {
+      toast({ title: "Success", description: "Sponsorship proposal created!" });
+      // Reset form
+      setCompanyName("");
+      setCompanyEmail("");
+      setTier("bronze");
+    },
+    onError: (error) => {
+      toast({ title: "Error", description: "Failed to create proposal", variant: "destructive" });
+    },
+  });
 
   const toggleMetric = (platform: keyof MetricsSelection) => {
     setSelectedMetrics(prev => ({
@@ -104,6 +115,29 @@ export default function SponsorshipBuilder() {
     };
     createProposal.mutate(proposal);
   };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="pt-32 pb-12">
+          <div className="container mx-auto px-4 text-center">
+            <h1 className="text-2xl font-bold mb-2">Admin Access Required</h1>
+            <p className="text-muted-foreground">You need admin privileges to access this page.</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">

@@ -4,39 +4,64 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/PageMeta";
-import { Users, TrendingUp, BarChart3, FileText, Link as LinkIcon } from "lucide-react";
+import { Users, TrendingUp, BarChart3, FileText, Link as LinkIcon, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 
-interface PlatformMetrics {
-  platform: string;
-  icon: string;
-  views: number;
-  followers?: number;
-  engagement?: number;
-  reach?: number;
+interface AnalyticsData {
+  totalReach: number;
+  platforms: {
+    website?: Record<string, number>;
+    tiktok?: Record<string, number>;
+    instagram?: Record<string, number>;
+    youtube?: Record<string, number>;
+    discord?: Record<string, number>;
+    facebook?: Record<string, number>;
+  };
 }
 
 export default function AdminDashboard() {
-  const { data: analyticsData = {
-    website: { views: 125430, bounce: 35.2 },
-    tiktok: { views: 567890, followers: 12500, engagement: 8.5 },
-    instagram: { followers: 8900, reach: 45000, engagement: 6.2 },
-    youtube: { views: 234560, subscribers: 15200, engagement: 12.3 },
-    discord: { members: 3450, activeMonthly: 1200, engagement: 42 },
-    facebook: { followers: 5600, reach: 28000, engagement: 3.8 },
-    search: { organic: 89340, ctr: 4.2 }
-  } } = useQuery<any>({
-    queryKey: ['/api/admin/analytics'],
+  const { isLoading: authLoading, isAdmin } = useRequireAdmin();
+
+  const { data: response, isLoading: analyticsLoading } = useQuery<AnalyticsData>({
+    queryKey: ["/api/admin/analytics"],
+    enabled: isAdmin,
   });
 
-  const totalReach = (analyticsData.website?.views || 0) + 
-                     (analyticsData.tiktok?.views || 0) + 
-                     (analyticsData.instagram?.reach || 0) + 
-                     (analyticsData.youtube?.views || 0) + 
-                     (analyticsData.discord?.members || 0) * 100 +
-                     (analyticsData.facebook?.reach || 0) +
-                     (analyticsData.search?.organic || 0);
+  const analyticsData = response?.platforms || {
+    website: { views: 125430 },
+    tiktok: { views: 567890, followers: 12500 },
+    instagram: { reach: 45000, followers: 8900 },
+    youtube: { views: 234560, subscribers: 15200 },
+    discord: { members: 3450 },
+    facebook: { reach: 28000, followers: 5600 },
+  };
+
+  const totalReach = response?.totalReach || 0;
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="pt-32 pb-12">
+          <div className="container mx-auto px-4 text-center">
+            <h1 className="text-2xl font-bold mb-2">Admin Access Required</h1>
+            <p className="text-muted-foreground">You need admin privileges to access this page.</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -65,7 +90,13 @@ export default function AdminDashboard() {
                 <h3 className="font-semibold text-sm text-muted-foreground">Total Reach</h3>
                 <Users className="h-4 w-4 text-primary" />
               </div>
-              <p className="font-display text-3xl font-bold">{(totalReach / 1000000).toFixed(1)}M</p>
+              <p className="font-display text-3xl font-bold">
+                {analyticsLoading ? (
+                  <Loader2 className="h-8 w-8 animate-spin inline" />
+                ) : (
+                  `${(totalReach / 1000000).toFixed(1)}M`
+                )}
+              </p>
               <p className="text-xs text-muted-foreground mt-2">Across all platforms</p>
             </Card>
 
@@ -74,7 +105,13 @@ export default function AdminDashboard() {
                 <h3 className="font-semibold text-sm text-muted-foreground">Website</h3>
                 <BarChart3 className="h-4 w-4 text-primary" />
               </div>
-              <p className="font-display text-3xl font-bold">{(analyticsData.website?.views / 1000).toFixed(0)}K</p>
+              <p className="font-display text-3xl font-bold">
+                {analyticsLoading ? (
+                  <Loader2 className="h-6 w-6 animate-spin inline" />
+                ) : (
+                  `${((analyticsData.website?.views || 0) / 1000).toFixed(0)}K`
+                )}
+              </p>
               <p className="text-xs text-muted-foreground mt-2">Views this month</p>
             </Card>
 
@@ -83,7 +120,13 @@ export default function AdminDashboard() {
                 <h3 className="font-semibold text-sm text-muted-foreground">YouTube</h3>
                 <TrendingUp className="h-4 w-4 text-primary" />
               </div>
-              <p className="font-display text-3xl font-bold">{(analyticsData.youtube?.views / 1000).toFixed(0)}K</p>
+              <p className="font-display text-3xl font-bold">
+                {analyticsLoading ? (
+                  <Loader2 className="h-6 w-6 animate-spin inline" />
+                ) : (
+                  `${((analyticsData.youtube?.views || 0) / 1000).toFixed(0)}K`
+                )}
+              </p>
               <p className="text-xs text-muted-foreground mt-2">Views</p>
             </Card>
 
@@ -110,11 +153,7 @@ export default function AdminDashboard() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Views</span>
-                    <span className="font-semibold">{analyticsData.website?.views?.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Bounce Rate</span>
-                    <span className="font-semibold">{analyticsData.website?.bounce}%</span>
+                    <span className="font-semibold">{(analyticsData.website?.views || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </Card>
@@ -128,15 +167,11 @@ export default function AdminDashboard() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Views</span>
-                    <span className="font-semibold">{analyticsData.tiktok?.views?.toLocaleString()}</span>
+                    <span className="font-semibold">{(analyticsData.tiktok?.views || 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Followers</span>
-                    <span className="font-semibold">{analyticsData.tiktok?.followers?.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Engagement</span>
-                    <span className="font-semibold">{analyticsData.tiktok?.engagement}%</span>
+                    <span className="font-semibold">{(analyticsData.tiktok?.followers || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </Card>
@@ -150,15 +185,11 @@ export default function AdminDashboard() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Reach</span>
-                    <span className="font-semibold">{analyticsData.instagram?.reach?.toLocaleString()}</span>
+                    <span className="font-semibold">{(analyticsData.instagram?.reach || 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Followers</span>
-                    <span className="font-semibold">{analyticsData.instagram?.followers?.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Engagement</span>
-                    <span className="font-semibold">{analyticsData.instagram?.engagement}%</span>
+                    <span className="font-semibold">{(analyticsData.instagram?.followers || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </Card>
@@ -172,15 +203,11 @@ export default function AdminDashboard() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Views</span>
-                    <span className="font-semibold">{analyticsData.youtube?.views?.toLocaleString()}</span>
+                    <span className="font-semibold">{(analyticsData.youtube?.views || 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Subscribers</span>
-                    <span className="font-semibold">{analyticsData.youtube?.subscribers?.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Engagement</span>
-                    <span className="font-semibold">{analyticsData.youtube?.engagement}%</span>
+                    <span className="font-semibold">{(analyticsData.youtube?.subscribers || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </Card>
@@ -194,15 +221,7 @@ export default function AdminDashboard() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Members</span>
-                    <span className="font-semibold">{analyticsData.discord?.members?.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Active Monthly</span>
-                    <span className="font-semibold">{analyticsData.discord?.activeMonthly?.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Engagement</span>
-                    <span className="font-semibold">{analyticsData.discord?.engagement}%</span>
+                    <span className="font-semibold">{(analyticsData.discord?.members || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </Card>
@@ -216,15 +235,11 @@ export default function AdminDashboard() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Reach</span>
-                    <span className="font-semibold">{analyticsData.facebook?.reach?.toLocaleString()}</span>
+                    <span className="font-semibold">{(analyticsData.facebook?.reach || 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Followers</span>
-                    <span className="font-semibold">{analyticsData.facebook?.followers?.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Engagement</span>
-                    <span className="font-semibold">{analyticsData.facebook?.engagement}%</span>
+                    <span className="font-semibold">{(analyticsData.facebook?.followers || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </Card>
