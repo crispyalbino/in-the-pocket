@@ -15,6 +15,7 @@ import {
   insertForumThreadSchema,
   insertForumPostSchema,
   type InsertEpisode,
+  type InsertHighlight,
   type InsertPerson,
   type InsertSponsor,
 } from "@shared/schema";

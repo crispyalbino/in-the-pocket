@@ -16,6 +16,23 @@ app.use(express.json({
 }));
 app.use(express.urlencoded({ extended: false }));
 
+// Caching middleware for static assets and API responses
+app.use((req, res, next) => {
+  // Cache static assets for 7 days
+  if (req.path.match(/\.(js|css|png|jpg|jpeg|gif|webp|woff|woff2|ttf|eot|svg)$/i)) {
+    res.setHeader("Cache-Control", "public, max-age=604800, immutable");
+  }
+  // Cache API responses (GET only) for 5 minutes
+  else if (req.method === "GET" && req.path.startsWith("/api/")) {
+    res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=86400");
+  }
+  // Don't cache HTML pages (let browser decide)
+  else {
+    res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+  }
+  next();
+});
+
 // Security headers middleware
 app.use((req, res, next) => {
   const isDevelopment = process.env.NODE_ENV === "development";
