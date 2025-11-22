@@ -23,13 +23,17 @@ export default function Board() {
   const user = authData?.user;
   const categories = categoriesData || [];
 
-  const handleLogout = async () => {
+  const handleLogout = async (e?: React.MouseEvent) => {
+    e?.preventDefault();
     try {
       await apiRequest("POST", "/api/auth/logout");
       queryClient.clear();
-      window.location.href = "/board";
+      setTimeout(() => {
+        window.location.href = "/board";
+      }, 100);
     } catch (error) {
       console.error("Logout failed:", error);
+      window.location.href = "/board";
     }
   };
 
@@ -92,9 +96,10 @@ export default function Board() {
                   <Button
                     size="lg"
                     variant="outline"
-                    onClick={handleLogout}
+                    onClick={(e) => handleLogout(e)}
                     data-testid="button-logout"
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 cursor-pointer"
+                    type="button"
                   >
                     <LogOut className="h-5 w-5" />
                     Logout
