@@ -814,63 +814,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // REPLACE production episodes/highlights with development data
+  // REPLACE production content tables with development data
+  // Syncs all content tables (episodes, highlights, sponsors, people, analytics, etc.)
+  // NEVER syncs user data, sessions, or forum posts - those remain production-only
   app.get("/api/admin/sync-all-dev-to-prod", requireAdmin, async (req, res) => {
     try {
-      const devDbUrl = process.env.DEV_DATABASE_URL;
-      if (!devDbUrl) {
-        return res.status(400).json({ 
-          error: "DEV_DATABASE_URL not set",
-          message: "Set DEV_DATABASE_URL to your development database connection string"
+      // Import the sync service
+      const { syncDevToProduction } = await import("./services/syncService");
+      
+      console.log("[Admin] Starting dev-to-prod database sync...");
+      
+      // Run the comprehensive sync
+      const summary = await syncDevToProduction();
+      
+      if (!summary.success) {
+        console.error("[Admin] Sync failed:", summary.error);
+        return res.status(500).json({
+          success: false,
+          error: summary.error || "Sync failed",
+          details: summary.results.filter(r => !r.success)
         });
       }
       
-      // Use standard PostgreSQL pool for dev connection (consistent with production)
-      const pg = await import("pg");
-      const { drizzle } = await import("drizzle-orm/node-postgres");
-      const { sponsors, episodes, highlights } = await import("@shared/schema");
+      console.log(`[Admin] Sync complete: ${summary.totalRowsCopied} rows across ${summary.successfulTables} tables`);
       
-      // Create standard connection pool for dev database
-      const devPool = new pg.Pool({ connectionString: devDbUrl });
-      const devDb = drizzle(devPool);
-      
-      try {
-        // Get ALL data from development
-        const devSponsors = await devDb.select().from(sponsors);
-        const devEpisodes = await devDb.select().from(episodes);
-        const devHighlights = await devDb.select().from(highlights);
-        
-        // CLEAR and REPLACE production data
-        await db.delete(episodes);
-        await db.delete(highlights);
-        await db.delete(sponsors);
-        
-        // Insert fresh development data
-        if (devSponsors.length > 0) {
-          await db.insert(sponsors).values(devSponsors);
-        }
-        if (devEpisodes.length > 0) {
-          await db.insert(episodes).values(devEpisodes);
-        }
-        if (devHighlights.length > 0) {
-          await db.insert(highlights).values(devHighlights);
-        }
-        
-        res.json({
-          success: true,
-          replaced: {
-            episodes: devEpisodes.length,
-            highlights: devHighlights.length,
-            sponsors: devSponsors.length
-          }
-        });
-      } finally {
-        // Clean up dev pool connection
-        await devPool.end();
-      }
+      // Return detailed summary
+      res.json({
+        success: true,
+        summary: {
+          totalTables: summary.totalTables,
+          successfulTables: summary.successfulTables,
+          failedTables: summary.failedTables,
+          totalRowsCopied: summary.totalRowsCopied,
+        },
+        results: summary.results.map(r => ({
+          table: r.table,
+          rowsCopied: r.rowsCopied,
+          success: r.success,
+          error: r.error
+        }))
+      });
     } catch (error: any) {
-      console.error("Sync dev to prod error:", error);
-      res.status(500).json({ error: error.message });
+      console.error("[Admin] Sync error:", error);
+      res.status(500).json({ 
+        success: false,
+        error: error.message 
+      });
     }
   });
 
