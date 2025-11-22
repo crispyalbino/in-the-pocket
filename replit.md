@@ -20,9 +20,13 @@ Preferred communication style: Simple, everyday language.
 - **Business Logic Layer:** `IStorage` abstraction using Drizzle ORM for data operations.
 
 ### Data Storage
-- **Database:** PostgreSQL (Neon serverless) with Drizzle ORM.
+- **Database Architecture:** Dual-database system with separate development and production databases
+  - **Development Database** (DEV_DATABASE_URL): Source of truth for all content
+  - **Production Database** (PROD_DATABASE_URL): Synchronized copy of development content
+  - **Database Technology:** PostgreSQL (Neon serverless) with Drizzle ORM
 - **Schema Design:** Tables for Users, People (hosts/guests), Episodes, Highlights, Sponsors, Show Events, Forum (categories, threads, posts, reactions), and junction tables for relationships.
 - **Migrations:** Drizzle Kit for schema management.
+- **Environment-Aware Connections:** Application automatically connects to the correct database based on NODE_ENV
 
 ### Authentication & Authorization
 - **Discord OAuth Integration:** Discord.js for OAuth, `express-session` with MemoryStore for session management.
@@ -65,73 +69,108 @@ Preferred communication style: Simple, everyday language.
 ### API Integrations
 - **YouTube Data API v3:** `server/youtube.ts` module handles OAuth and API calls for live status, video fetching, and channel data. Endpoints include `/api/live`, `/api/youtube/videos`, `/api/youtube/channel`, `/api/cron/refresh-youtube`.
 
-## Development to Production Data Sync
+## Development to Production Database Synchronization
 
-### Overview
-The platform includes a special endpoint for syncing data from the development database to the production database. This is particularly useful for syncing sponsors, episodes, and highlights that are curated in development before publishing to production.
+### Architecture Overview
+The application uses a **dual-database architecture**:
+- **Development Database** (`DEV_DATABASE_URL`): Source of truth for all content, used during development
+- **Production Database** (`PROD_DATABASE_URL`): Synchronized copy that serves the live site
 
-### Prerequisites
-1. **Admin Access:** You must be logged in as an admin user in the production environment
-2. **Environment Variable:** The `DEV_DATABASE_URL` secret must be set in the production environment pointing to the development database connection string
+### Database Connection Behavior
+- **Development Mode** (`NODE_ENV=development`): Connects to `DEV_DATABASE_URL`
+- **Production Mode** (`NODE_ENV=production`): Connects to `PROD_DATABASE_URL`
+- **Configuration:** Managed by `server/config/database.ts` module
 
-### Sync Endpoint
-**Endpoint:** `GET /api/admin/sync-all-dev-to-prod`  
-**Authentication:** Requires admin authentication  
-**Method:** GET (can be accessed via browser when logged in as admin)
+### Environment Variables Required
+Both environments must have these secrets configured:
+- `DEV_DATABASE_URL`: Development database connection string
+- `PROD_DATABASE_URL`: Production database connection string
 
-### What It Does
-The sync endpoint performs the following operations:
-1. Connects to both development database (via `DEV_DATABASE_URL`) and production database (via `DATABASE_URL`)
-2. Retrieves all records from development database for:
-   - Sponsors
-   - Episodes
-   - Highlights
-3. **Clears all existing data** in production for these tables
-4. Inserts the development data into production
-5. Returns a JSON response with counts of records replaced
+> **Important:** The two URLs must point to different databases to prevent self-sync
 
-### How to Use
+### Content Tables (Synchronized from Dev → Prod)
+The following tables are automatically synced:
+- `people` - Hosts and guests
+- `sponsors` - Sponsor information  
+- `show_events` - Live event schedule
+- `episodes` - Episode metadata
+- `highlights` - Featured clips
+- `episode_hosts`, `episode_guests`, `event_guests` - Relationship tables
+- `settings` - Application configuration
+- `analytics_metrics` - Analytics data
 
-#### Step 1: Set Environment Variables in Production
-In the production environment, add the `DEV_DATABASE_URL` secret:
-1. Go to Replit Secrets tab
-2. Add secret: `DEV_DATABASE_URL` with the value of your development database connection string
-3. The development database URL can be found in your development environment's `DATABASE_URL` secret
+### Production-Only Tables (Never Synchronized)
+These tables remain production-only and are NEVER synced:
+- `users` - User accounts
+- `session` - User sessions
+- `oauth_states` - OAuth tokens
+- `forum_categories`, `forum_threads`, `forum_posts`, `reactions` - Forum data
+- `sponsorship_proposals` - Proposal documents (user-generated)
+- `contact_submissions` - Contact form submissions (user data)
 
-#### Step 2: Login as Admin in Production
-1. Navigate to production URL: `https://inthepocketlive.com/board`
-2. Click "Sign In with Discord"
-3. Authenticate with Discord account: `streamingartistagency_15789`
-4. Verify you see the "Admin" badge and "Admin" button after login
+### How to Synchronize
 
-#### Step 3: Run the Sync
-1. While logged in as admin, navigate to: `https://inthepocketlive.com/api/admin/sync-all-dev-to-prod`
-2. The browser will display a JSON response showing how many records were replaced:
+#### Method 1: Admin API Endpoint (Production)
+1. Log in to production as admin (`streamingartistagency_15789`)
+2. Navigate to: `https://inthepocketlive.com/api/admin/sync-all-dev-to-prod`
+3. Review the JSON response showing sync results:
    ```json
    {
      "success": true,
-     "replaced": {
-       "episodes": 15,
-       "highlights": 20,
-       "sponsors": 3
-     }
+     "summary": {
+       "totalTables": 13,
+       "successfulTables": 13,
+       "totalRowsCopied": 150
+     },
+     "results": [...]
    }
    ```
 
-#### Step 4: Verify the Sync
-1. Navigate to the production homepage: `https://inthepocketlive.com`
-2. Verify that sponsors appear in the footer/sponsor section
-3. Check that episodes and highlights are displayed correctly
+#### Method 2: Command Line Script
+```bash
+tsx scripts/sync-to-production.ts --force
+```
 
-### Current Development Database Content
-As of the latest sync, the development database contains:
-- **3 Sponsors:** Drumeo, Streaming Artist Agency, Zildjian
-- **Episodes:** Imported from YouTube channel
-- **Highlights:** Curated episode highlights
+The `--force` flag is required as a safety confirmation.
+
+### Sync Process Details
+1. Validates both `DEV_DATABASE_URL` and `PROD_DATABASE_URL` are set and different
+2. Connects to both databases
+3. For each content table (in dependency order):
+   - Truncates production table (CASCADE to handle foreign keys)
+   - Copies all rows from development to production
+4. Returns detailed summary with row counts per table
+5. Closes connections safely
+
+### Safety Features
+- ✅ **Admin-only access** - API endpoint requires admin authentication
+- ✅ **Explicit confirmation** - CLI requires `--force` flag
+- ✅ **User data protection** - Never touches user accounts, sessions, or forum posts
+- ✅ **Environment validation** - Ensures URLs exist and are different
+- ✅ **Detailed logging** - Full visibility into sync operations
+- ✅ **Dependency ordering** - Tables synced in correct order to respect foreign keys
+
+### File Locations
+- **Configuration:** `server/config/database.ts` - Database URL resolution
+- **Sync Service:** `server/services/syncService.ts` - Core sync logic
+- **CLI Script:** `scripts/sync-to-production.ts` - Command-line interface
+- **API Endpoint:** `server/routes.ts` - `/api/admin/sync-all-dev-to-prod`
+- **Deployment:** `deploy.sh` - Build and sync automation script
+- **Documentation:** `DATABASE_SYNC_GUIDE.md` - Complete sync guide
+
+### Deployment Integration
+For automatic sync during deployment, update `.replit` file:
+```toml
+[deployment]
+build = ["sh", "deploy.sh"]
+```
+
+The `deploy.sh` script handles:
+1. Application build (`npm run build`)
+2. Database synchronization (if URLs are configured)
 
 ### Important Notes
-- ⚠️ **WARNING:** This endpoint **completely replaces** all sponsors, episodes, and highlights in production with development data
-- The sync is destructive - all existing production data for these tables is deleted before inserting development data
-- Forum data (categories, threads, posts) is NOT affected by this sync
-- User accounts and authentication data is NOT affected by this sync
-- Always verify development data is correct before syncing to production
+- ⚠️ **Development is source of truth** - All content changes should be made in dev database
+- ⚠️ **Production data is overwritten** - Sync completely replaces production content tables
+- ⚠️ **User data stays in production** - No risk of losing user accounts or forum posts
+- ⚠️ **Test before syncing** - Always verify dev database content before production sync

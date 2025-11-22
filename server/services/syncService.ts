@@ -5,29 +5,26 @@
  * Used by both the CLI script and the admin API endpoint.
  */
 
-import { Pool, neonConfig } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import ws from 'ws';
+import pg from 'pg';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../../shared/schema';
 import { getDevAndProdUrls } from '../config/database';
 
-neonConfig.webSocketConstructor = ws;
-
 // Tables to sync (in dependency order - respect foreign keys)
+// ONLY content tables managed in development - NO user-generated production data
 const TABLES_TO_SYNC = [
-  'people',
-  'sponsors',
-  'show_events',
-  'episodes',
-  'highlights',
-  'episode_hosts',
-  'episode_guests',
-  'event_guests',
-  'event_hosts',
-  'settings',
-  'analytics_metrics',
-  'sponsorship_proposals',
-  'contact_submissions',
+  'people',              // Content: Hosts and guests
+  'sponsors',            // Content: Sponsor info
+  'show_events',         // Content: Scheduled events
+  'episodes',            // Content: Episode metadata
+  'highlights',          // Content: Featured clips
+  'episode_hosts',       // Content: Episode-host relationships
+  'episode_guests',      // Content: Episode-guest relationships
+  'event_guests',        // Content: Event-guest relationships
+  'settings',            // Content: App configuration
+  'analytics_metrics',   // Content: Analytics data
+  // NOTE: sponsorship_proposals and contact_submissions are EXCLUDED
+  // They contain production user-generated data and should not be overwritten
 ] as const;
 
 export interface SyncResult {
@@ -48,42 +45,76 @@ export interface SyncSummary {
 }
 
 async function syncTable(
-  devDb: ReturnType<typeof drizzle>,
-  prodDb: ReturnType<typeof drizzle>,
+  devPool: pg.Pool,
+  prodPool: pg.Pool,
   tableName: string
 ): Promise<SyncResult> {
+  const client = await prodPool.connect();
+  
   try {
-    // Fetch all data from development
-    const devData = await devDb.execute(`SELECT * FROM "${tableName}"`);
-    const rowCount = devData.rows.length;
+    // Fetch all data from development using raw query
+    const devResult = await devPool.query(`SELECT * FROM "${tableName}"`);
+    const rowCount = devResult.rows.length;
     
-    if (rowCount === 0) {
-      return { table: tableName, rowsCopied: 0, success: true };
+    // Start transaction for atomic operation (always needed, even for empty tables)
+    await client.query('BEGIN');
+    
+    try {
+      // Always truncate production table to mirror development state
+      await client.query(`TRUNCATE TABLE "${tableName}" CASCADE`);
+      
+      // If development table is empty, production is now also empty (committed below)
+      if (rowCount === 0) {
+        await client.query('COMMIT');
+        return { table: tableName, rowsCopied: 0, success: true };
+      }
+      
+      // Get column names from the first row
+      const columns = Object.keys(devResult.rows[0]);
+      const columnsList = columns.map(col => `"${col}"`).join(', ');
+      
+      // Batch insert using multi-row VALUES
+      const BATCH_SIZE = 100;
+      let copied = 0;
+      
+      for (let i = 0; i < devResult.rows.length; i += BATCH_SIZE) {
+        const batch = devResult.rows.slice(i, i + BATCH_SIZE);
+        
+        // Build multi-row VALUES clause
+        const valueClauses = [];
+        const allValues = [];
+        let paramIndex = 1;
+        
+        for (const row of batch) {
+          const rowPlaceholders = columns.map(() => `$${paramIndex++}`).join(', ');
+          valueClauses.push(`(${rowPlaceholders})`);
+          allValues.push(...columns.map(col => row[col]));
+        }
+        
+        const insertSql = `
+          INSERT INTO "${tableName}" (${columnsList}) 
+          VALUES ${valueClauses.join(', ')}
+        `;
+        
+        await client.query(insertSql, allValues);
+        copied += batch.length;
+      }
+      
+      // Commit transaction - data is only visible after this succeeds
+      await client.query('COMMIT');
+      
+      return { table: tableName, rowsCopied: copied, success: true };
+      
+    } catch (error: any) {
+      // Rollback transaction on any error - production data remains intact
+      await client.query('ROLLBACK');
+      throw error;
     }
-    
-    // Truncate production table (CASCADE to handle foreign keys)
-    await prodDb.execute(`TRUNCATE TABLE "${tableName}" CASCADE`);
-    
-    // Get column names from the first row
-    const columns = Object.keys(devData.rows[0]);
-    const columnsList = columns.join(', ');
-    const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
-    
-    // Insert data into production
-    let copied = 0;
-    for (const row of devData.rows) {
-      const values = columns.map(col => row[col]);
-      await prodDb.execute({
-        sql: `INSERT INTO "${tableName}" (${columnsList}) VALUES (${placeholders})`,
-        args: values,
-      });
-      copied++;
-    }
-    
-    return { table: tableName, rowsCopied: copied, success: true };
     
   } catch (error: any) {
     return { table: tableName, rowsCopied: 0, success: false, error: error.message };
+  } finally {
+    client.release();
   }
 }
 
@@ -93,25 +124,22 @@ async function syncTable(
  * @returns Promise<SyncSummary> Summary of the sync operation
  */
 export async function syncDevToProduction(): Promise<SyncSummary> {
-  let devPool: Pool | null = null;
-  let prodPool: Pool | null = null;
+  let devPool: pg.Pool | null = null;
+  let prodPool: pg.Pool | null = null;
   
   try {
     // Get database URLs
     const { devUrl, prodUrl } = getDevAndProdUrls();
     
-    // Create database connections
-    devPool = new Pool({ connectionString: devUrl });
-    prodPool = new Pool({ connectionString: prodUrl });
-    
-    const devDb = drizzle({ client: devPool, schema });
-    const prodDb = drizzle({ client: prodPool, schema });
+    // Create standard PostgreSQL connections (node-postgres)
+    devPool = new pg.Pool({ connectionString: devUrl });
+    prodPool = new pg.Pool({ connectionString: prodUrl });
     
     // Sync each table
     const results: SyncResult[] = [];
     
     for (const table of TABLES_TO_SYNC) {
-      const result = await syncTable(devDb, prodDb, table);
+      const result = await syncTable(devPool, prodPool, table);
       results.push(result);
     }
     

@@ -80,5 +80,3 @@ if (require.main === module) {
   
   main();
 }
-
-export { syncTable, TABLES_TO_SYNC, EXCLUDED_TABLES };

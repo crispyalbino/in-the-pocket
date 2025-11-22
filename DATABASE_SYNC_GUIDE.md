@@ -52,22 +52,24 @@ The following content tables are synchronized from development to production:
 - ✅ `episode_hosts` - Episode-host relationships
 - ✅ `episode_guests` - Episode-guest relationships
 - ✅ `event_guests` - Event-guest relationships
-- ✅ `event_hosts` - Event-host relationships
 - ✅ `settings` - Application settings
 - ✅ `analytics_metrics` - Analytics data
-- ✅ `sponsorship_proposals` - Proposal documents
-- ✅ `contact_submissions` - Contact form submissions
 
-### User Data Tables (NOT SYNCED - Production Only)
+### Production-Only Tables (NOT SYNCED)
 The following tables are NEVER synchronized and remain production-only:
 
+**User Authentication & Sessions:**
 - ❌ `users` - User accounts
 - ❌ `session` - User sessions
 - ❌ `oauth_states` - OAuth tokens
+
+**User-Generated Content:**
 - ❌ `forum_categories` - Forum structure
 - ❌ `forum_threads` - User-created threads
 - ❌ `forum_posts` - User-created posts
 - ❌ `reactions` - User reactions/likes
+- ❌ `sponsorship_proposals` - Proposal documents (created by users)
+- ❌ `contact_submissions` - Contact form submissions (user data)
 
 ## How to Sync Development to Production
 
