@@ -1,0 +1,77 @@
+Create or overwrite a file named:
+
+DISCORD_OAUTH_DIAGNOSTIC.md
+
+Your task is to run a full live diagnostic on the Discord OAuth flow WITHOUT making any code changes.
+
+Perform these checks and record the results in DISCORD_OAUTH_DIAGNOSTIC.md:
+
+==================================================
+1. LOG THE ACTUAL REDIRECT URI THE SERVER IS USING
+==================================================
+1. Hit this endpoint internally and capture output:
+   GET /api/auth/discord
+
+2. In the diagnostic file, record:
+   - The EXACT authorization URL the backend generated
+   - The EXACT redirect_uri parameter included in that URL
+   - The FULL state value generated
+
+==================================================
+2. EXTRACT REDIRECT URI LOGIC
+==================================================
+In your server logs, extract the line that looks like:
+   "🔗 Using redirect URI: ______"
+
+Include that exact line in DISCORD_OAUTH_DIAGNOSTIC.md.
+
+If logs do not show it, temporarily add a console.log at the point redirect URI is selected (but DO NOT modify any other logic).
+
+==================================================
+3. VERIFY DISCORD APP MATCH
+==================================================
+1. Compare the backend-generated redirect URI with what is currently configured in the Discord Developer Portal OAuth settings.
+2. In the diagnostic file, state:
+   - If they match 100%
+   - If they mismatch (record the difference)
+
+==================================================
+4. CHECK OAUTH STATE STORAGE
+==================================================
+Run this SQL and include the output:
+
+   SELECT * FROM oauth_states ORDER BY created_at DESC LIMIT 5;
+
+Record:
+- State values
+- Expiry times
+- Whether new states are generated
+
+==================================================
+5. TEST CALLBACK ENDPOINT
+==================================================
+Simulate a callback test:
+
+1. Copy the real redirect URI you saw the server generate.
+2. Hit the callback manually using a fake code and state:
+   GET /api/auth/discord/callback?code=FAKE&state=FAKE
+
+Record:
+- The HTTP status code returned
+- The JSON error message
+
+==================================================
+6. FINAL SUMMARY
+==================================================
+In the diagnostic file, summarize:
+- What redirect URI the server actually uses
+- What redirect URIs Discord expects
+- Whether state tokens are being generated correctly
+- Whether callback endpoint is reachable
+- The next required fix (if any)
+
+At end, print:
+
+"DISCORD_OAUTH_DIAGNOSTIC.md has been generated."
+
+Do NOT fix code in this prompt. Only diagnose and document.
