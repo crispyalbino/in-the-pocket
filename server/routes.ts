@@ -825,43 +825,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Import neon and drizzle for dev connection
-      const { neon } = await import("@neondatabase/serverless");
-      const { drizzle } = await import("drizzle-orm/neon-http");
+      // Use standard PostgreSQL pool for dev connection (consistent with production)
+      const pg = await import("pg");
+      const { drizzle } = await import("drizzle-orm/node-postgres");
       const { sponsors, episodes, highlights } = await import("@shared/schema");
       
-      const devSql = neon(devDbUrl);
-      const devDb = drizzle(devSql);
+      // Create standard connection pool for dev database
+      const devPool = new pg.Pool({ connectionString: devDbUrl });
+      const devDb = drizzle(devPool);
       
-      // Get ALL data from development
-      const devSponsors = await devDb.select().from(sponsors);
-      const devEpisodes = await devDb.select().from(episodes);
-      const devHighlights = await devDb.select().from(highlights);
-      
-      // CLEAR and REPLACE production data
-      await db.delete(episodes);
-      await db.delete(highlights);
-      await db.delete(sponsors);
-      
-      // Insert fresh development data
-      if (devSponsors.length > 0) {
-        await db.insert(sponsors).values(devSponsors);
-      }
-      if (devEpisodes.length > 0) {
-        await db.insert(episodes).values(devEpisodes);
-      }
-      if (devHighlights.length > 0) {
-        await db.insert(highlights).values(devHighlights);
-      }
-      
-      res.json({
-        success: true,
-        replaced: {
-          episodes: devEpisodes.length,
-          highlights: devHighlights.length,
-          sponsors: devSponsors.length
+      try {
+        // Get ALL data from development
+        const devSponsors = await devDb.select().from(sponsors);
+        const devEpisodes = await devDb.select().from(episodes);
+        const devHighlights = await devDb.select().from(highlights);
+        
+        // CLEAR and REPLACE production data
+        await db.delete(episodes);
+        await db.delete(highlights);
+        await db.delete(sponsors);
+        
+        // Insert fresh development data
+        if (devSponsors.length > 0) {
+          await db.insert(sponsors).values(devSponsors);
         }
-      });
+        if (devEpisodes.length > 0) {
+          await db.insert(episodes).values(devEpisodes);
+        }
+        if (devHighlights.length > 0) {
+          await db.insert(highlights).values(devHighlights);
+        }
+        
+        res.json({
+          success: true,
+          replaced: {
+            episodes: devEpisodes.length,
+            highlights: devHighlights.length,
+            sponsors: devSponsors.length
+          }
+        });
+      } finally {
+        // Clean up dev pool connection
+        await devPool.end();
+      }
     } catch (error: any) {
       console.error("Sync dev to prod error:", error);
       res.status(500).json({ error: error.message });
