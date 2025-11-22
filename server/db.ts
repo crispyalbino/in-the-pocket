@@ -1,16 +1,17 @@
-// Database connection using blueprint from javascript_database integration
+// Database connection using environment-aware configuration
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-serverless';
 import ws from "ws";
 import * as schema from "@shared/schema";
+import { getDatabaseUrl, getDatabaseConfig } from './config/database';
 
 neonConfig.webSocketConstructor = ws;
 
-if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
-  );
-}
+// Get the appropriate database URL based on environment (DEV or PROD)
+const databaseUrl = getDatabaseUrl();
+const config = getDatabaseConfig();
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+console.log(`[Database] Connecting to ${config.environment} database`);
+
+export const pool = new Pool({ connectionString: databaseUrl });
 export const db = drizzle({ client: pool, schema });

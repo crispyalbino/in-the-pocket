@@ -1,0 +1,123 @@
+Your task in THIS prompt ONLY is to fix and standardize the database setup so that:
+
+- There is exactly ONE development database and ONE production database.
+- The development database is the source of truth.
+- Whenever the app is “published” / deployed, the production database is automatically synchronized to match the development database (dev → prod, never the other way around).
+
+Do NOT change any app features or admin routes beyond what is needed for this db sync and configuration cleanup.
+
+==================================================
+1. STANDARDIZE DATABASE ENVIRONMENT VARIABLES
+==================================================
+1. Search the entire project for any database connection strings or env vars, including:
+   - DATABASE_URL
+   - DEV_DATABASE_URL
+   - PROD_DATABASE_URL
+   - NEON_DATABASE_URL
+   - Any other pg / Neon URLs
+
+2. Normalize to the following environment variables:
+
+   - DEV_DATABASE_URL     → the development database connection string
+   - PROD_DATABASE_URL    → the production database connection string
+
+3. Update:
+   - drizzle.config.* (if present)
+   - server/db.ts or equivalent database connection module
+   - Any scripts that currently read DATABASE_URL or similar
+
+Rules:
+- In development (NODE_ENV !== 'production'):
+  - The app should connect to DEV_DATABASE_URL.
+- In production (NODE_ENV === 'production'):
+  - The app should connect to PROD_DATABASE_URL.
+
+4. Ensure there are no leftover, unused DB URL env vars that might cause confusion. If you cannot delete them (because they’re referenced in comments), at least clearly comment which ones are legacy and which ones are authoritative.
+
+==================================================
+2. CREATE A DEV → PROD SYNC SCRIPT
+==================================================
+Create a Node/TypeScript script dedicated to synchronizing the production database from the development database.
+
+1. Create a new file, for example:
+   - server/syncDevToProd.ts
+
+2. In this script:
+   - Import the pg client (or the same db client used elsewhere).
+   - Read both connection strings:
+       const devUrl = process.env.DEV_DATABASE_URL;
+       const prodUrl = process.env.PROD_DATABASE_URL;
+
+   - Establish TWO separate connections:
+       - devClient (source)
+       - prodClient (target)
+
+3. Implement a CLEAR, ONE-WAY sync process:
+   - This MUST treat DEV as the “master” and PROD as a disposable copy.
+   - At a minimum:
+     - Truncate or delete all application tables in the production database (EXCEPT any migration history tables if needed).
+     - Copy all rows from the development database to production for all relevant tables (episodes, people, sponsorshipProposals, analyticsMetrics, etc.).
+
+   You can:
+   - Either use a list of known tables from the Drizzle schema, OR
+   - Read from information_schema.tables and filter out migration/system tables.
+
+   Preferred approach (simple and explicit):
+   - Create an ordered array of table names in code (e.g. ['people', 'episodes', 'highlights', 'sponsorshipProposals', 'analyticsMetrics', ...]).
+   - For each table:
+     - On prod: TRUNCATE TABLE table_name CASCADE;
+     - On dev: SELECT * FROM table_name;
+     - Insert all rows into prod using parameterized INSERTs.
+
+4. Wrap the whole process in a transaction per table or a clear sequence with robust error handling:
+   - Log progress (e.g. “Syncing table people (X rows)…”).
+   - If anything fails, log the error, rollback if necessary, and exit with a non-zero status code.
+
+5. Add a very clear warning comment at the top of the script:
+
+   // WARNING:
+   // This script will DELETE all data from the production database tables
+   // and replace it with data from the development database.
+   // Use with extreme caution.
+
+==================================================
+3. ADD NPM SCRIPTS AND PUBLISH HOOK
+==================================================
+Open package.json and:
+
+1. Add a script to run the sync:
+
+   "scripts": {
+     ...
+     "sync:dev-to-prod": "ts-node server/syncDevToProd.ts",
+     ...
+   }
+
+   If you’re using a specific runner (tsx, ts-node, or compiled JS), adjust accordingly.
+
+2. Wire this script to run automatically when the app is published/deployed.
+
+   - If there is already a deploy or build script that Replit uses on “Publish”, hook into that.
+   - For example:
+     - If "build" is the publish entry, add a postbuild script:
+         "postbuild": "npm run sync:dev-to-prod"
+     - Or, if there is a "deploy" script, make it:
+         "deploy": "npm run build && npm run sync:dev-to-prod"
+
+   The goal:
+   - Whenever Replit’s “Publish” process runs the build/deploy command, the sync script is executed AFTER migrations and BEFORE or AFTER deployment as appropriate.
+
+3. Be sure the sync script is NEVER run automatically in local dev unless explicitly requested:
+   - i.e., only as part of deploy / publish scripts, not "dev" or "start".
+
+==================================================
+4. ENSURE ONLY ONE DEV DB & ONE PROD DB ARE ACTUALLY USED
+==================================================
+1. Check all places that create a db connection (backend server, migrations, test scripts, seed scripts, etc.) and ensure they use:
+
+   - DEV_DATABASE_URL for development, tests, and local seeding.
+   - PROD_DATABASE_URL only in:
+       - The live production server environment
+       - The sync script
+
+2. Remove or clearly comment out any u
