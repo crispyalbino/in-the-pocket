@@ -1,0 +1,53 @@
+Your task in THIS prompt ONLY is to implement and verify ALL frontend changes required to complete the Discord OAuth login flow.
+
+You do NOT need to modify backend redirect logic, session storage, or state storage. These are already working. You ONLY need to fix and finalize the front-end login triggers and perform post-login validation.
+
+Here are the required steps:
+
+==================================================
+1. UPDATE ALL "SIGN IN WITH DISCORD" ENTRY POINTS
+==================================================
+Search the entire frontend codebase for ANY of the following patterns:
+
+- "/api/auth/discord"
+- "auth/discord"
+- window.location.href = "/api/auth/discord"
+- <a href="/api/auth/discord">
+
+Replace ALL of them with the correct login endpoint:
+
+   /api/auth/discord/login
+
+The correct behavior:
+- Clicking "Sign in with Discord" MUST ALWAYS hit:
+    GET /api/auth/discord/login
+  which returns an HTTP 302 redirect to Discord’s OAuth authorization URL.
+
+Make sure:
+- Buttons, links, icons, and mobile nav all use the same route.
+- No remnants of the old incorrect URL remain.
+
+==================================================
+2. ADD OR VERIFY A SINGLE CONSISTENT LOGIN COMPONENT
+==================================================
+If the frontend has multiple login buttons (Header, Board page, Footer, etc.):
+
+1. Create a small utility function or component:
+   - Name example: `redirectToDiscordLogin()`
+   - Implementation:
+       window.location.href = "/api/auth/discord/login";
+
+2. Replace all login triggers across the frontend to call that function.
+
+Goal: one source of truth so the endpoint never gets out of sync again.
+
+==================================================
+3. VERIFY CALLBACK FLOW (NO CODE CHANGES UNLESS BROKEN)
+==================================================
+1. Locate the frontend route/page that handles login redirect after callback.
+   Examples:
+   - /admin/auth/callback
+   - /auth/callback
+   - or it may simply rely on backend redirecting to a page.
+
+2. Ensure the callback hand
