@@ -107,4 +107,9 @@ integrations = ["resend:1.0.0", "discord:1.0.0", "javascript_database:1.0.0", "y
 [userenv.shared]
 DISCORD_CLIENT_ID = "1441548942709096498"
 DISCORD_CLIENT_SECRET = "vAVGSh4pVSvik2O2w7CxmYA5o_l2sQW3"
-DISCORD_REDIRECT_URI = "https://replit-a-iagent-crispyalbinomus.replit.app/api/auth/discord/callback"
+
+[userenv.development]
+DISCORD_REDIRECT_URI = "https://9788e8b3-5830-4470-a673-099e659ab18e-00-2eis9a6ueoa9h.spock.replit.dev/api/auth/discord/callback"
+
+[userenv.production]
+DISCORD_REDIRECT_URI = "https://inthepocketlive.com/api/auth/discord/callback"

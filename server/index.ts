@@ -5,6 +5,7 @@ import { setupVite, serveStatic, log } from "./vite";
 import session from "express-session";
 import pgSession from "connect-pg-simple";
 import pg from "pg";
+import { getDatabaseUrl } from "./config/database";
 
 const app = express();
 
@@ -152,10 +153,12 @@ app.use((req, res, next) => {
 // Session middleware for Discord OAuth - Use PostgreSQL for persistence
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Create standard PostgreSQL pool for session store
+// Create standard PostgreSQL pool for session store using environment-aware config
+const sessionDatabaseUrl = getDatabaseUrl();
 const sessionPool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: sessionDatabaseUrl,
 });
+log(`[Session] Using ${isProduction ? 'production' : 'development'} database for sessions`);
 
 const PgStore = pgSession(session);
 app.use(
