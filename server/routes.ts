@@ -1964,6 +1964,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { loc: '/about', changefreq: 'monthly', priority: 0.5 },
         { loc: '/board', changefreq: 'weekly', priority: 0.5 },
         { loc: '/press', changefreq: 'monthly', priority: 0.4 },
+        { loc: '/dorothea-streams', changefreq: 'weekly', priority: 0.7 },
+        { loc: '/jaime-streams', changefreq: 'weekly', priority: 0.7 },
+        { loc: '/darren-streams', changefreq: 'weekly', priority: 0.7 },
+        { loc: '/privacy', changefreq: 'yearly', priority: 0.3 },
+        { loc: '/terms', changefreq: 'yearly', priority: 0.3 },
         ...episodes.map(ep => ({
           loc: `/episodes/${ep.slug}`,
           changefreq: 'monthly',
@@ -1997,13 +2002,22 @@ ${urls.map(url => `  <url>
   
   // Robots.txt
   app.get("/robots.txt", (req, res) => {
-    const robotsTxt = `# In The Pocket - Robots.txt
+    const robotsTxt = `# In The Pocket - Live Drumming Show
+# https://inthepocketlive.com
+
 User-agent: *
 Allow: /
-Disallow: /api/
-Disallow: /admin/
 
-# Sitemaps
+# Disallow admin and private areas
+Disallow: /admin/
+Disallow: /api/
+
+# Allow specific public API endpoints for better SEO indexing
+Allow: /api/episodes
+Allow: /api/highlights
+Allow: /api/people
+
+# Sitemap
 Sitemap: https://inthepocketlive.com/sitemap.xml
 
 # Crawl-delay for polite bots

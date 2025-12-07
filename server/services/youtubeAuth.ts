@@ -13,7 +13,72 @@ interface YouTubeTokens {
   expiry_date: number;
 }
 
-// Create OAuth2 client for YouTube API
+// Replit Connector integration for YouTube
+// Handles OAuth token management automatically
+let connectionSettings: any;
+
+async function getReplitAccessToken(): Promise<string | null> {
+  try {
+    // Check cached token
+    if (connectionSettings?.settings?.expires_at && 
+        new Date(connectionSettings.settings.expires_at).getTime() > Date.now()) {
+      return connectionSettings.settings.access_token;
+    }
+    
+    const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+    if (!hostname) {
+      return null;
+    }
+    
+    const xReplitToken = process.env.REPL_IDENTITY 
+      ? 'repl ' + process.env.REPL_IDENTITY 
+      : process.env.WEB_REPL_RENEWAL 
+      ? 'depl ' + process.env.WEB_REPL_RENEWAL 
+      : null;
+
+    if (!xReplitToken) {
+      return null;
+    }
+
+    const response = await fetch(
+      'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=youtube',
+      {
+        headers: {
+          'Accept': 'application/json',
+          'X_REPLIT_TOKEN': xReplitToken
+        }
+      }
+    );
+    
+    const data = await response.json();
+    connectionSettings = data.items?.[0];
+
+    const accessToken = connectionSettings?.settings?.access_token || 
+                        connectionSettings?.settings?.oauth?.credentials?.access_token;
+
+    return accessToken || null;
+  } catch (error) {
+    console.log('[YouTube] Replit connector not available, using fallback auth');
+    return null;
+  }
+}
+
+// Get YouTube client using Replit's managed connection
+async function getReplitYouTubeClient() {
+  const accessToken = await getReplitAccessToken();
+  if (!accessToken) {
+    return null;
+  }
+  
+  // Create an OAuth2 client with the access token
+  // The SDK treats bare string auth as API key, so we need a proper OAuth2Client
+  const oauth2Client = new google.auth.OAuth2();
+  oauth2Client.setCredentials({ access_token: accessToken });
+  
+  return google.youtube({ version: 'v3', auth: oauth2Client });
+}
+
+// Create OAuth2 client for YouTube API (fallback)
 function createOAuth2Client(): OAuth2Client {
   const clientId = process.env.YOUTUBE_CLIENT_ID;
   const clientSecret = process.env.YOUTUBE_CLIENT_SECRET;
@@ -153,10 +218,24 @@ async function refreshTokenIfNeeded(oauth2Client: OAuth2Client, tokens: YouTubeT
 
 /**
  * Get authenticated YouTube client
- * Automatically loads tokens from database and refreshes if needed
+ * Priority order:
+ * 1. Replit managed connection (recommended - handles token refresh automatically)
+ * 2. Manual OAuth tokens from database
+ * 3. API key fallback
  */
 export async function getYouTubeClient() {
-  // Try OAuth first
+  // Try Replit managed connection first (recommended)
+  try {
+    const replitClient = await getReplitYouTubeClient();
+    if (replitClient) {
+      console.log('[YouTube] Using Replit managed connection');
+      return replitClient;
+    }
+  } catch (error) {
+    console.log('[YouTube] Replit connection unavailable, trying fallback methods');
+  }
+
+  // Try manual OAuth tokens from database
   const tokens = await loadTokens();
   
   if (tokens) {
@@ -165,25 +244,27 @@ export async function getYouTubeClient() {
       const validTokens = await refreshTokenIfNeeded(oauth2Client, tokens);
       oauth2Client.setCredentials(validTokens);
       
+      console.log('[YouTube] Using manual OAuth tokens');
       return google.youtube({ 
         version: 'v3',
         auth: oauth2Client
       });
     } catch (error) {
-      console.error('OAuth authentication failed, falling back to API key:', error);
+      console.error('[YouTube] OAuth authentication failed, falling back to API key:', error);
     }
   }
 
   // Fall back to API key
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (apiKey) {
+    console.log('[YouTube] Using API key authentication');
     return google.youtube({ 
       version: 'v3',
       auth: apiKey
     });
   }
   
-  throw new Error('YouTube API authentication not configured. Please add YOUTUBE_API_KEY or complete OAuth setup.');
+  throw new Error('YouTube API authentication not configured. Please connect YouTube via Replit integrations, add YOUTUBE_API_KEY, or complete OAuth setup.');
 }
 
 /**

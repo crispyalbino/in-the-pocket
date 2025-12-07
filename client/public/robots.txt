@@ -1,14 +1,20 @@
 # In The Pocket - Live Drumming Show
-# https://inthepocket.live
+# https://inthepocketlive.com
 
 User-agent: *
 Allow: /
 
-# Disallow admin and private areas (when implemented)
-# Disallow: /admin/
+# Disallow admin and private areas
+Disallow: /admin/
+Disallow: /api/
+
+# Allow specific API endpoints for indexing
+Allow: /api/episodes
+Allow: /api/highlights
+Allow: /api/people
 
 # Sitemap
-Sitemap: https://inthepocket.live/sitemap.xml
+Sitemap: https://inthepocketlive.com/sitemap.xml
 
 # Crawl-delay for polite bots
 Crawl-delay: 1
