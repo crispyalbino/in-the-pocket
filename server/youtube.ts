@@ -100,24 +100,71 @@ export async function checkLiveStatus(channelId?: string): Promise<YouTubeLiveSt
   }
 }
 
+// Fetch videos using YouTube RSS feed (no API quota used!)
+async function getVideosFromRSS(channelId: string, maxResults: number = 15): Promise<YouTubeVideo[]> {
+  try {
+    const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+    const response = await fetch(rssUrl);
+    
+    if (!response.ok) {
+      throw new Error(`RSS fetch failed: ${response.status}`);
+    }
+    
+    const xmlText = await response.text();
+    
+    // Simple XML parsing for YouTube RSS feed
+    const videos: YouTubeVideo[] = [];
+    const entryRegex = /<entry>([\s\S]*?)<\/entry>/g;
+    let match;
+    
+    while ((match = entryRegex.exec(xmlText)) !== null && videos.length < maxResults) {
+      const entry = match[1];
+      
+      const videoIdMatch = entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/);
+      const titleMatch = entry.match(/<title>([^<]+)<\/title>/);
+      const publishedMatch = entry.match(/<published>([^<]+)<\/published>/);
+      const descriptionMatch = entry.match(/<media:description>([^<]*)<\/media:description>/);
+      const viewsMatch = entry.match(/<media:statistics views="(\d+)"/);
+      
+      if (videoIdMatch && titleMatch) {
+        const videoId = videoIdMatch[1];
+        videos.push({
+          videoId,
+          title: titleMatch[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"'),
+          description: descriptionMatch ? descriptionMatch[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>') : '',
+          thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+          publishedAt: publishedMatch ? publishedMatch[1] : new Date().toISOString(),
+          viewCount: viewsMatch ? parseInt(viewsMatch[1]) : 0,
+          duration: '', // RSS doesn't include duration
+        });
+      }
+    }
+    
+    console.log(`[YouTube RSS] Fetched ${videos.length} videos from channel ${channelId}`);
+    return videos;
+  } catch (error) {
+    console.error('[YouTube RSS] Error:', error);
+    throw error;
+  }
+}
+
 export async function getLatestVideos(channelId?: string, maxResults: number = 10): Promise<YouTubeVideo[]> {
+  // Default to In The Pocket channel
+  const targetChannelId = channelId || 'UCCFXkCAexT-PL72qOzT_k3w';
+  
+  // Try RSS feed first (no quota!)
+  try {
+    const rssVideos = await getVideosFromRSS(targetChannelId, maxResults);
+    if (rssVideos.length > 0) {
+      return rssVideos;
+    }
+  } catch (rssError) {
+    console.log('[YouTube] RSS feed failed, trying API...');
+  }
+  
+  // Fall back to API if RSS fails
   try {
     const youtube = await getYouTubeClient();
-    
-    // Get the authenticated user's channel if no channelId provided
-    let targetChannelId = channelId;
-    if (!targetChannelId) {
-      const channelsResponse = await youtube.channels.list({
-        part: ['id'],
-        mine: true,
-      });
-      
-      if (!channelsResponse.data.items || channelsResponse.data.items.length === 0) {
-        throw new Error('No channel found for authenticated user');
-      }
-      
-      targetChannelId = channelsResponse.data.items[0].id!;
-    }
 
     // Search for recent videos
     const searchResponse = await youtube.search.list({
