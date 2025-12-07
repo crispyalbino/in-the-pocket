@@ -219,20 +219,19 @@ async function refreshTokenIfNeeded(oauth2Client: OAuth2Client, tokens: YouTubeT
 /**
  * Get authenticated YouTube client
  * Priority order:
- * 1. Replit managed connection (recommended - handles token refresh automatically)
+ * 1. User's own API key (YOUTUBE_API_KEY)
  * 2. Manual OAuth tokens from database
- * 3. API key fallback
+ * 3. Replit managed connection (fallback)
  */
 export async function getYouTubeClient() {
-  // Try Replit managed connection first (recommended)
-  try {
-    const replitClient = await getReplitYouTubeClient();
-    if (replitClient) {
-      console.log('[YouTube] Using Replit managed connection');
-      return replitClient;
-    }
-  } catch (error) {
-    console.log('[YouTube] Replit connection unavailable, trying fallback methods');
+  // Try user's own API key first
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  if (apiKey) {
+    console.log('[YouTube] Using your API key');
+    return google.youtube({ 
+      version: 'v3',
+      auth: apiKey
+    });
   }
 
   // Try manual OAuth tokens from database
@@ -250,21 +249,22 @@ export async function getYouTubeClient() {
         auth: oauth2Client
       });
     } catch (error) {
-      console.error('[YouTube] OAuth authentication failed, falling back to API key:', error);
+      console.error('[YouTube] OAuth authentication failed:', error);
     }
   }
 
-  // Fall back to API key
-  const apiKey = process.env.YOUTUBE_API_KEY;
-  if (apiKey) {
-    console.log('[YouTube] Using API key authentication');
-    return google.youtube({ 
-      version: 'v3',
-      auth: apiKey
-    });
+  // Fall back to Replit managed connection
+  try {
+    const replitClient = await getReplitYouTubeClient();
+    if (replitClient) {
+      console.log('[YouTube] Using Replit managed connection');
+      return replitClient;
+    }
+  } catch (error) {
+    console.log('[YouTube] Replit connection unavailable');
   }
   
-  throw new Error('YouTube API authentication not configured. Please connect YouTube via Replit integrations, add YOUTUBE_API_KEY, or complete OAuth setup.');
+  throw new Error('YouTube API authentication not configured. Please add YOUTUBE_API_KEY to your secrets.');
 }
 
 /**
