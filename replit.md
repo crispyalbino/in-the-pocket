@@ -43,7 +43,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Technical Implementations
 - **SEO Optimization:** Comprehensive meta tags (theme-color, robots, keywords, author, Open Graph, Twitter Card), structured data schemas (VideoObject, Event, Organization), optimized meta descriptions. Dynamic sitemap.xml and robots.txt served via Express routes.
-- **YouTube API Optimization:** Reduced quota consumption through time-window live status checking and 30-minute caching; OAuth2 for secure access and automatic token refresh; direct YouTube URL generation for thumbnails with quality fallback. Supports Replit managed connection for automatic token handling.
+- **YouTube API Optimization:** Reduced quota consumption through time-window live status checking and 30-minute caching; OAuth2 for secure access and automatic token refresh; direct YouTube URL generation for thumbnails with quality fallback. Supports Replit managed connection for automatic token handling. **New episodes from YouTube refresh are automatically marked as featured** to appear on the home page.
 - **Multi-Platform Live Streaming:** Support for Restream video embeds alongside YouTube.
 - **Performance Optimizations:** 
   - Gzip compression enabled (level 6, 1KB threshold)

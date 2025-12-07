@@ -1020,6 +1020,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             publishedAt: new Date(video.publishedAt),
             season: 1,
             episodeNumber: 0,
+            isFeatured: true,
           });
           newCount++;
         }
