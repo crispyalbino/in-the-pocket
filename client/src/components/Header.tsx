@@ -66,9 +66,20 @@ export function Header() {
               </Link>
             ))}
             
-            {/* Admin Login Button */}
-            {!isAdmin && (
-              <div className="ml-2 pl-2 border-l border-border">
+            {/* Admin Button or Admin Login */}
+            <div className="ml-2 pl-2 border-l border-border">
+              {isAdmin ? (
+                <Link href="/admin/dashboard">
+                  <Button
+                    variant="default"
+                    size="sm"
+                    data-testid="button-admin-dashboard"
+                    className="text-sm font-medium"
+                  >
+                    Admin
+                  </Button>
+                </Link>
+              ) : (
                 <a href="/api/auth/discord/login">
                   <Button
                     variant="ghost"
@@ -80,8 +91,8 @@ export function Header() {
                     Admin Login
                   </Button>
                 </a>
-              </div>
-            )}
+              )}
+            </div>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -116,8 +127,19 @@ export function Header() {
                 </Link>
               ))}
               
-              {/* Admin Login Button (Mobile) */}
-              {!isAdmin && (
+              {/* Admin Button or Admin Login (Mobile) */}
+              {isAdmin ? (
+                <Link href="/admin/dashboard">
+                  <Button
+                    variant="default"
+                    className="w-full justify-start"
+                    data-testid="button-mobile-admin-dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Admin
+                  </Button>
+                </Link>
+              ) : (
                 <a href="/api/auth/discord/login">
                   <Button
                     variant="ghost"
